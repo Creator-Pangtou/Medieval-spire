@@ -2,7 +2,7 @@
 
 《杀戮尖塔 2》模组，包含瘟疫医生、吟游诗人、盗贼、圣骑士和学者。[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3796794054)
 
-当前源码包含学者智慧重构，早于下一次正式发布。发布版本以创意工坊更新日志为准。卡牌插画使用 AI 制作。
+当前版本为 v5.7.0，包含五位角色的 Spine 战斗动画和动态选人场景。发布版本以创意工坊更新日志为准。卡牌插画使用 AI 制作。
 
 ## 开发环境
 
@@ -37,6 +37,7 @@ dotnet build StS2Mod.csproj -c Debug "-p:ModsPath=$PWD/build/"
 
 - StS2ModCode 包含角色、卡牌、遗物、战斗逻辑和补丁。学者智慧计算入口在 ScholarCode/Utils/SpellWisdom.cs。
 - StS2Mod 包含场景、音效、美术和本地化。编辑 StS2Mod/localization，导出时会生成 StS2ModBeta/localization 别名。
+- 选人骨骼数据由 `python tools/selection_spine.py` 生成。修改后重新导出资源包。战斗骨骼资源位于 StS2ModCode/Animation/Spine。
 - CardEffects 包含卡牌特效和嵌入资源。tools 和 docs 包含回归检查与翻译工具。
 - 海克斯拓展包在同账号的 MedievalHextech 仓库。将两个仓库并排克隆，保留本仓库目录名 StS2Mod-beta，先编译本项目，再编译拓展包。
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wf3jnjwl46dr"
-path="res://.godot/imported/text_energy_blue.png-25bd571b69907bdaf2391f1a4e56ce5b.ctex"
+uid="uid://onlnxv4u1xoi"
+path="res://.godot/imported/gleam.png-b80a67b1d51bc1beef0611818af92169.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://StS2Mod/images/charui/scholar/text_energy_blue.png"
-dest_files=["res://.godot/imported/text_energy_blue.png-25bd571b69907bdaf2391f1a4e56ce5b.ctex"]
+source_file="res://StS2Mod/images/char_select/gleam.png"
+dest_files=["res://.godot/imported/gleam.png-b80a67b1d51bc1beef0611818af92169.ctex"]
 
 [params]
 

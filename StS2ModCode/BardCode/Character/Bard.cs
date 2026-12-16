@@ -4,6 +4,7 @@ using BaseLib.Extensions;
 using BaseLib.Patches.UI;
 using BaseLib.Utils.NodeFactories;
 using Godot;
+using StS2Mod.StS2ModCode.Utils;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -28,15 +29,23 @@ namespace StS2Mod.BardCode.Character;
 /// 命名空间第一段，所以本角色的 ID 是 STS2MOD-BARD，与瘟疫医生同前缀。
 /// 将来合并进 StS2Mod 工程时命名空间一个字都不用改，存档/解锁数据无缝。
 ///
-/// 美术：战斗视觉走序列帧路线（非 Spine）——素材放 animations/bard/&lt;状态&gt;/frame_*.png 即生效，
+/// 战斗视觉使用内嵌的 Spine 资源，
 /// 由 Animation/BardSequenceAnimator 驱动；缺素材时回退静态立绘（arts/bard.png → images/skins/model.png，
 /// 两者同一份画）。选人界面（背景 / 按钮头像 / 小图标 / 图标场景）、休息处、商店形象均已自备，
 /// 见 images/char_select、images/character 与 scenes/；仍未自备的（地图标记、音效）由 PlaceholderID = "defect" 借用。
 /// </summary>
 public class Bard : PlaceholderCharacterModel
 {
+    public override float AttackAnimDelay => global::StS2Mod.StS2ModCode.Animation.AttackTiming.Impact;
+
     /// <summary>占位资源前缀：故障机器人（defect）。尚未自备的视觉资源（地图标记、音效）仍借它。</summary>
     public override string PlaceholderID => "defect";
+
+    public override string CustomCharacterSelectTransitionPath =>
+        "res://StS2Mod/transitions/bard.tres";
+
+    public override string CharacterTransitionSfx =>
+        $"event:/sfx/characters/{Id.Entry.ToLowerInvariant()}/{Id.Entry.ToLowerInvariant()}_transition";
 
     /// <summary>角色开关：取消勾选后不在选人界面/随机角色里出现（见 CharacterToggles）。</summary>
     public override bool HideFromVanillaCharacterSelect =>
@@ -193,19 +202,15 @@ public class Bard : PlaceholderCharacterModel
     private const float CharacterHeightPx = 275f;
 
     /// <summary>
-    /// 自定义战斗模型。两条路线按素材自动择优：
-    ///  ① 序列帧（非 Spine 路线）：存在 res://StS2Mod/animations/bard/&lt;状态&gt;/frame_*.png 时，
-    ///     由 PNG 现场生成 NCreatureVisuals，再绑定 Animation/BardSequenceAnimator 逐帧换贴图；
-    ///  ② 静态立绘：无序列帧素材时退回单张立绘 PNG。
-    /// 两者都缺失时返回 null，自动回退 PlaceholderID（defect）的模型，不会崩。
+    /// 以静态参考图计算脚底锚点和血条边界，在 %Visuals 下播放 Spine。
+    /// 参考图不可用时保留静态立绘回退。
     /// </summary>
     public override NCreatureVisuals? CreateCustomVisuals()
     {
-        //① 序列帧路线：素材存在才走（首帧贴图即 idle 首帧，作为尺寸测量与脚底锚点的基准）。
         var sequence = BardSequenceAnimator.TryCreate();
         Texture2D? tex = sequence?.FirstTexture;
 
-        //② 回退静态立绘：无序列帧素材时。
+        //② 回退静态立绘：无参考图时。
         if (tex == null)
         {
             sequence = null;
@@ -260,7 +265,7 @@ public class Bard : PlaceholderCharacterModel
                 body.Position *= scale;
             }
 
-            // 序列帧：绑定工厂生成的 %Visuals(Sprite2D)，由驱动器逐帧改它的贴图。
+            // 保留 %Visuals 的原有节点及定位。
             // 必须在上面算完 Scale/Position **之后**绑定——驱动器要拿这份"基准位置/缩放"
             // 反推参考状态的脚底锚点，用于给画布/比例都不同的 die 素材做补偿。
             // 注意**不替换节点**：替换会让 % 唯一名解析与引擎侧的节点引用失效（缩放/定位全部落空）。
@@ -274,7 +279,7 @@ public class Bard : PlaceholderCharacterModel
                 else
                 {
                     MainFile.Logger.Warn(
-                        $"[{MainFile.ModId}] %Visuals 不是 Sprite2D（{body.GetType().Name}），序列帧驱动器未挂载");
+                        $"[{MainFile.ModId}] %Visuals 不是 Sprite2D（{body.GetType().Name}），Spine 驱动器未挂载");
                 }
             }
         }
@@ -301,7 +306,7 @@ public class Bard : PlaceholderCharacterModel
     /// <summary>
     /// 把工厂按原始画布像素创建的几何换算到缩放后的空间（幂等）：
     ///  - 所有 Marker2D 子节点（CenterPos/IntentPos/TalkPos…）的 Position *= scale；
-    ///  - %Bounds（Control）的 Size/Position *= scale。
+    ///  - %Bounds 的高度按比例缩放，宽度独立设置并居中。
     /// 首次调用时打印一次子节点清单，便于确认工厂实际创建了什么。
     /// </summary>
     private static void ApplyScaleToFactoryNodes(NCreatureVisuals visuals, float scale)
@@ -330,8 +335,8 @@ public class Bard : PlaceholderCharacterModel
 
         if (FindDirect(visuals, "Bounds") is Control bounds && !bounds.HasMeta(AppliedMeta))
         {
-            bounds.Size *= scale;
-            bounds.Position *= scale;
+            // 保留当前吟游诗人的战斗宽度，换动画画布时不改变队伍间距。
+            PlayerCombatBounds.Apply(bounds, 235f, bounds.Size.Y * scale);
             bounds.SetMeta(AppliedMeta, true);
         }
     }
@@ -377,7 +382,7 @@ public class Bard : PlaceholderCharacterModel
 
     /// <summary>
     /// 死亡动画等待时长 = die 素材实际时长（49 帧 ÷ 24fps ≈ 2.04s）。
-    /// 序列帧路线下由驱动器播放并在末帧停留；引擎若读取此值即等待播完再推进死亡流程，
+    /// Spine 路线下由驱动器播放并在末帧停留；引擎若读取此值即等待播完再推进死亡流程，
     /// 无素材时为 0、行为与以前一致。
     /// 注：BaseLib 文档注明该属性只在"用 Godot 动画且动画名含 Dead/die"时才被调用，
     /// 本角色是纯贴图换帧，因此这里主要是给引擎留一个正确值，不依赖它。

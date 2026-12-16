@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Godot;
+using StS2Mod.StS2ModCode.Animation;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
@@ -151,6 +152,7 @@ sealed class Scene
             foreach (var child in node.Visuals.GetChildren())
             {
                 if (child is not StS2Mod.ScholarCode.Animation.ScholarSequenceAnimator animator) continue;
+                if (animator.OrbPosition() is Vector2 orb) return sprite.ToGlobal(orb);
                 if (animator.AttackFrame is int index) tip = Tip(index);
                 break;
             }
@@ -195,6 +197,7 @@ sealed class Scene
     // One crystal tracks the card's single target. Its flight ends at the real damage call.
     Creature prismOwner, prismTarget;
     float prismHit = -1, prismStart;
+    float PrismDuration => fast ? AttackTiming.FastImpact : AttackTiming.Impact;
     Vector2 tip, goal;
     bool released;
     public bool Prime(Creature owner, Creature target)
@@ -266,7 +269,7 @@ sealed class Scene
     static Color Hot(float a) => new(1, .94f, .64f, a);
     void Fireball()
     {
-        float elapsed = Time - prismStart, wind = fast ? .11f : .375f, duration = fast ? .14f : .225f;
+        float elapsed = Time - prismStart, wind = PrismDuration * .55f, duration = PrismDuration - wind;
         float clock = elapsed * (fast ? 1.75f : 1);
         if (prismHit >= 0) { Detonate((Time - prismHit) * (fast ? 1.75f : 1)); return; }
         if (!released)
@@ -382,7 +385,7 @@ sealed class Scene
     }
     void Prism()
     {
-        float elapsed = Time - prismStart, wind = fast ? .125f : .415f, flight = fast ? .125f : .185f;
+        float elapsed = Time - prismStart, wind = PrismDuration * .55f, flight = PrismDuration - wind;
         if (prismHit >= 0)
         {
             float age = (Time - prismHit) * (fast ? 1.6f : 1);

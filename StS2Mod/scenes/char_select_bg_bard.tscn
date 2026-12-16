@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Texture2D" path="res://StS2Mod/images/char_select/bard/background.png" id="1_bg"]
+[ext_resource type="Script" path="res://StS2ModCode/Scenes/SelectionBackdrop.cs" id="2_anim"]
 
 [node name="BardBg" type="Control"]
 layout_mode = 3
@@ -20,3 +21,5 @@ grow_vertical = 2
 texture = ExtResource("1_bg")
 expand_mode = 1
 stretch_mode = 6
+mouse_filter = 2
+script = ExtResource("2_anim")

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using StS2Mod.ThiefCode.Animation;
+using StS2Mod.StS2ModCode.Animation;
 using System.Runtime.CompilerServices;
 using Godot;
 using MegaCrit.Sts2.Core.Commands.Builders;
@@ -25,23 +26,8 @@ internal static class Entry
             var owner = room?.GetCreatureNode(cmd.Attacker);
             var victim = room?.GetCreatureNode(targets[0]);
             if (!GodotObject.IsInstanceValid(owner) || !GodotObject.IsInstanceValid(victim)) return;
-            Texture2D[] attack = null;
-            ThiefSequenceAnimator animator = null;
-            foreach (var body in owner.GetChildren().OfType<MegaCrit.Sts2.Core.Nodes.Combat.NCreatureVisuals>())
-            {
-                foreach (var child in body.GetChildren())
-                {
-                    if (child is not ThiefSequenceAnimator sequence) continue;
-                    animator = body == owner.Visuals ? sequence : null;
-                    attack = sequence.AttackFrames;
-                    break;
-                }
-                if (attack != null) break;
-            }
-            if (attack == null || attack.Length < 14)
-            {
-                GD.PushWarning("[ThiefShade] missing attack frames"); return;
-            }
+            var animator = owner.Visuals.GetChildren().OfType<ThiefSequenceAnimator>().FirstOrDefault();
+            var silhouettes = CharacterReference.Load("ThiefShade");
             var start = owner.VfxSpawnPosition;
             var end = victim.VfxSpawnPosition;
             float scale = Math.Clamp((owner.GetBottomOfHitbox() - owner.GetTopOfHitbox()).Length() / 690, .25f, .72f);
@@ -52,7 +38,7 @@ internal static class Entry
                 var rect = sprite.GetRect();
                 start = sprite.ToGlobal(rect.Position + rect.Size * new Vector2(.5f, .48f));
             }
-            var dash = new Dash(attack, start, end, scale, Fast);
+            var dash = new Dash(silhouettes, start, end, scale, Fast);
             room.CombatVfxContainer.AddChild(dash.Ink);
             dash.Ink.GlobalPosition = Vector2.Zero;
             dash.Ink.TreeExiting += () => Active.Remove(cmd);
@@ -84,13 +70,13 @@ void fragment(){ COLOR = vec4(paint.rgb, paint.a * texture(TEXTURE, UV).a); }" }
         }
         return mask;
     }
-    readonly Texture2D[] frames;
+    readonly Texture2D silhouettes;
     readonly Vector2 start, end;
     readonly float scale, dir, rate;
     float time, hit = -1;
-    public Dash(Texture2D[] attack, Vector2 p, Vector2 q, float size, bool quick)
+    public Dash(Texture2D silhouettes, Vector2 p, Vector2 q, float size, bool quick)
     {
-        Ink.Material = Mask(); frames = attack; start = p; end = q; scale = size * .97f; dir = q.X >= p.X ? 1 : -1; rate = quick ? 2 : 1;
+        Ink.Material = Mask(); this.silhouettes = silhouettes; start = p; end = q; scale = size * .97f; dir = q.X >= p.X ? 1 : -1; rate = quick ? 2 : 1;
     }
     ThiefSequenceAnimator actor;
     internal double PoseFrame => hit >= 0 ? 9.02 : Math.Min(8.97, time * 60.0);
@@ -134,7 +120,9 @@ void fragment(){ COLOR = vec4(paint.rgb, paint.a * texture(TEXTURE, UV).a); }" }
     void Silhouette(Vector2 p, int frame, Color tint, float angle)
     {
         Ink.DrawSetTransform(p, angle * dir, new Vector2(scale * dir, scale));
-        Ink.DrawTextureRectRegion(frames[frame], new Rect2(-641, -341, 1280, 662), new Rect2(0, 0, 1280, 662), tint);
+        // Four cropped alpha masks in a 2x2 atlas, in the original attack pose order.
+        var source = new Rect2(frame % 2 * 1280, frame / 2 * 662, 1280, 662);
+        Ink.DrawTextureRectRegion(silhouettes, new Rect2(-641, -341, 1280, 662), source, tint);
         Ink.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
     }
     void Draw()
@@ -148,7 +136,7 @@ void fragment(){ COLOR = vec4(paint.rgb, paint.a * texture(TEXTURE, UV).a); }" }
         var tip = end - right * MathF.Min(scale * 477, (end - start).Length() * .34f);
         var body = start.Lerp(tip, f) + Vector2.Up * (scale * (35 + 41 * f)) + right * scale * S((age - .10f) / .20f) * 108;
         float lean = .22f + .075f * MathF.Sin(f * MathF.PI);
-        int pose = age > .075f ? 13 : age > .035f ? 12 : f > .41f ? 11 : 10;
+        int pose = age > .075f ? 3 : age > .035f ? 2 : f > .41f ? 1 : 0;
         float distance = MathF.Min((body - start).Length(), scale * 1150);
         if (a > 0)
         {
@@ -170,9 +158,9 @@ void fragment(){ COLOR = vec4(paint.rgb, paint.a * texture(TEXTURE, UV).a); }" }
                 float fade = (6 - j) * a;
                 if (j == 1 || j == 3 || j == 5)
                 {
-                    Silhouette(after + new Vector2(-5 * dir, -3), 10 + j % 3, Rim(.082f * fade), lean);
+                    Silhouette(after + new Vector2(-5 * dir, -3), j % 3, Rim(.082f * fade), lean);
                 }
-                Silhouette(after, 10 + j % 3, Dark(.128f * fade), lean);
+                Silhouette(after, j % 3, Dark(.128f * fade), lean);
             }
             float edgeSize = Math.Clamp(scale * 8.5f, 3.5f, 6f);
             Silhouette(body + new Vector2(-dir * 2, -1) * edgeSize, pose, Rim(.21f * a), lean);

@@ -8,6 +8,12 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using StS2Mod.ScholarCode.Keywords;
 using StS2Mod.ScholarCode.Powers;
+using StS2Mod.ScholarCode.Animation;
+using StS2Mod.ScholarCode.Vfx;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Settings;
+using Godot;
 
 namespace StS2Mod.ScholarCode.Cards;
 
@@ -32,6 +38,30 @@ public sealed class Concentration : ScholarCard
     public Concentration()
         : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self)
     {
+    }
+
+    public override Task BeforeCardPlayed(CardPlay cardPlay)
+    {
+        // 基类同步触发 Cast，然后才等待原版施法延迟。视觉层不增加等待。
+        Task animation = base.BeforeCardPlayed(cardPlay);
+        if (cardPlay.Card != this || Owner is not { } owner) return animation;
+        try
+        {
+            var visuals = NCombatRoom.Instance?.GetCreatureNode(owner.Creature)?.Visuals;
+            if (visuals?.GetNodeOrNull("%Visuals") is not Sprite2D sprite) return animation;
+            foreach (var child in visuals.GetChildren())
+            {
+                if (child is not ScholarSequenceAnimator animator || animator.CastFrame == null) continue;
+                uint serial = animator.CastSerial;
+                bool fast = SaveManager.Instance.PrefsSave.FastMode is FastModeType.Fast or FastModeType.Instant;
+                ConcentrationVfx.Attach(sprite, () =>
+                    GodotObject.IsInstanceValid(animator) && serial == animator.CastSerial
+                        ? animator.CastFrame : null, animator.OrbPosition, fast);
+                break;
+            }
+        }
+        catch (System.Exception e) { GD.PushWarning($"[Concentration] {e.Message}"); }
+        return animation;
     }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

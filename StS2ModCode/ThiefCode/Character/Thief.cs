@@ -5,6 +5,7 @@ using BaseLib.Patches.UI;
 using BaseLib.Utils.NodeFactories;
 using StS2Mod.StS2ModCode.Extensions;
 using Godot;
+using StS2Mod.StS2ModCode.Utils;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -34,7 +35,7 @@ namespace StS2Mod.ThiefCode.Character;
 /// （四个关键词已在 Keywords/ThiefKeywords.cs 声明好，留给下一轮铺卡）。
 /// 已知后果：奖励池里非 Basic 卡不足 3 张，**战斗胜利的奖励界面会卡死**（已与用户确认接受）。
 ///
-/// 美术：战斗视觉走序列帧路线（非 Spine）——素材放 animations/thief/&lt;状态&gt;/frame_*.png 即生效，
+/// 战斗视觉使用内嵌的 Spine 资源，
 /// 由 Animation/ThiefSequenceAnimator 驱动；缺素材时回退静态立绘
 /// （arts/thief.png → images/skins/model.png）。
 /// **其余角色级视觉（选人立绘/背景、顶栏图标+剪影、能量计数器、休息处、商店、地图标记、
@@ -44,18 +45,26 @@ namespace StS2Mod.ThiefCode.Character;
 /// </summary>
 public class Thief : PlaceholderCharacterModel, IPremeditationCharacter
 {
+    public override float AttackAnimDelay => global::StS2Mod.StS2ModCode.Animation.AttackTiming.Impact;
+
     /// <summary>
     /// 占位资源前缀：静默猎手（silent）。尚未自备的角色级视觉资源全部借它。
     /// 选它的理由：潜行/掠夺的气质与盗贼最贴，避免出现"盗贼长着故障机器人的脸"这种违和。
     /// 本体的这 11 组资源都已确认存在：creature_visuals/silent.tscn、char_select_silent.png、
     /// character_icon_silent{,_outline}.png、silent_energy_counter.tscn、silent_rest_site.tscn、
     /// silent_merchant.tscn、card_trail_silent.tscn、map_marker_silent.png、
-    /// multiplayer_hand_silent_*.png、silent_transition_mat.tres、char_select_bg_silent.tscn。
+    /// multiplayer_hand_silent_*.png、char_select_bg_silent.tscn。
     /// </summary>
     public const string PlaceholderCharacterId = "silent";
 
     /// <inheritdoc cref="PlaceholderCharacterId"/>
     public override string PlaceholderID => PlaceholderCharacterId;
+
+    public override string CustomCharacterSelectTransitionPath =>
+        "res://StS2Mod/transitions/thief.tres";
+
+    public override string CharacterTransitionSfx =>
+        $"event:/sfx/characters/{Id.Entry.ToLowerInvariant()}/{Id.Entry.ToLowerInvariant()}_transition";
 
     /// <summary>角色开关：取消勾选后不在选人界面/随机角色里出现（见 CharacterToggles）。</summary>
     public override bool HideFromVanillaCharacterSelect =>
@@ -269,7 +278,7 @@ public class Thief : PlaceholderCharacterModel, IPremeditationCharacter
 
     // ───────────────────────── 战斗视觉 ─────────────────────────
 
-    /// <summary>战斗中角色立绘（静态图，透明底全身像）。序列帧缺失时的回退。
+    /// <summary>战斗中角色立绘（静态图，透明底全身像）。参考图缺失时的回退。
     /// 路径用 MainFile.ResPath 拼而不是写死 res://ThiefMod —— 合并进主模组时只改 ModId 一处。</summary>
     /// <summary>战斗立绘静态图（合并时改名为 thief_model.png：主树那份 model.png 是吟游的战斗立绘）。</summary>
     private static string StaticModelPath => $"{MainFile.ResPath}/images/skins/thief_model.png";
@@ -281,19 +290,15 @@ public class Thief : PlaceholderCharacterModel, IPremeditationCharacter
     private const float CharacterHeightPx = 250f;
 
     /// <summary>
-    /// 自定义战斗模型。两条路线按素材自动择优：
-    ///  ① 序列帧（非 Spine 路线）：存在 res://StS2Mod/animations/thief/&lt;状态&gt;/frame_*.png 时，
-    ///     由 PNG 现场生成 NCreatureVisuals，再绑定 Animation/ThiefSequenceAnimator 逐帧换贴图；
-    ///  ② 静态立绘：无序列帧素材时退回单张立绘 PNG。
-    /// 两者都缺失时返回 null，自动回退 PlaceholderID（静默猎手）的模型，不会崩。
+    /// 以静态参考图计算脚底锚点和血条边界，在 %Visuals 下播放 Spine。
+    /// 参考图不可用时保留静态立绘回退。
     /// </summary>
     public override NCreatureVisuals? CreateCustomVisuals()
     {
-        //① 序列帧路线：素材存在才走（首帧贴图即 idle 首帧，作为尺寸测量与脚底锚点的基准）。
         var sequence = ThiefSequenceAnimator.TryCreate();
         Texture2D? tex = sequence?.FirstTexture;
 
-        //② 回退静态立绘：无序列帧素材时。
+        //② 回退静态立绘：无参考图时。
         if (tex == null)
         {
             sequence = null;
@@ -349,7 +354,7 @@ public class Thief : PlaceholderCharacterModel, IPremeditationCharacter
                 body.Position *= scale;
             }
 
-            // 序列帧：绑定工厂生成的 %Visuals(Sprite2D)，由驱动器逐帧改它的贴图。
+            // 保留 %Visuals 的原有节点及定位。
             // 必须在上面算完 Scale/Position **之后**绑定——驱动器要拿这份"基准位置/缩放"
             // 反推参考状态的脚底锚点，用于给构图/比例不同的状态（cast/die）做补偿。
             // 注意**不替换节点**：替换会让 % 唯一名解析与引擎侧的节点引用失效（缩放/定位全部落空）。
@@ -363,7 +368,7 @@ public class Thief : PlaceholderCharacterModel, IPremeditationCharacter
                 else
                 {
                     MainFile.Logger.Warn(
-                        $"[{MainFile.ModId}] %Visuals 不是 Sprite2D（{body.GetType().Name}），序列帧驱动器未挂载");
+                        $"[{MainFile.ModId}] %Visuals 不是 Sprite2D（{body.GetType().Name}），Spine 驱动器未挂载");
                 }
             }
         }
@@ -427,22 +432,9 @@ public class Thief : PlaceholderCharacterModel, IPremeditationCharacter
 
         if (FindDirect(visuals, "Bounds") is Control bounds && !bounds.HasMeta(AppliedMeta))
         {
-            // ⚠️ Bounds **不能**拿"整张画布 × scale"来算（2026-09-26 玩家报"战斗中血条异常长"的根因）。
-            // 工厂建的是 `Bounds.Size = 画布尺寸 × 1.1`（NCreatureVisualsFactory.CreateBareFromResource），
-            // 而**血条宽度就等于 Bounds.Size.X**：
-            //   NHealthBar.UpdateLayoutForCreatureBounds: x = bounds.Size.X + (24 - 怪物?.HpBarSizeReduction ?? 0)
-            // 玩家生物没有 Monster → 偏移取 0 → 血条宽度 = Bounds.Size.X。
-            // 吟游那种 720×960 竖画布，画布尺寸和人物差不多，乘 scale 还凑合；
-            // 盗贼是 1280×720 横画布、人物只占中间一段 → 直接缩放得到 523 宽
-            // （原版参考 Bounds 是 240×280），血条长出两倍多。
-            // 所以这里按**人物本体尺寸**重算，口径与工厂一致（同样 ×1.1 留边）。
             var bodyWorld = bodySizePx * 1.1f * scale;
-            bounds.Size = bodyWorld;
-            bounds.Position = new Vector2(-bodyWorld.X * 0.5f, -bodyWorld.Y);
+            PlayerCombatBounds.Apply(bounds, bodyWorld.X, bodyWorld.Y);
             bounds.SetMeta(AppliedMeta, true);
-            MainFile.Logger.Info(
-                $"[{MainFile.ModId}] %Bounds 重算为 {bodyWorld}（本体 {bodySizePx}px × 1.1 × scale {scale:F4}）" +
-                $"——血条宽度即此值，原版参考 240");
         }
     }
 
@@ -509,7 +501,7 @@ public class Thief : PlaceholderCharacterModel, IPremeditationCharacter
 
     /// <summary>
     /// 死亡动画等待时长 = die 素材实际时长（29 帧 ÷ 24fps ≈ 1.21s）。
-    /// 序列帧路线下由驱动器播放并在末帧停留；引擎若读取此值即等待播完再推进死亡流程，
+    /// Spine 路线下由驱动器播放并在末帧停留；引擎若读取此值即等待播完再推进死亡流程，
     /// 无素材时为 0、行为与以前一致。
     /// 注：BaseLib 文档注明该属性只在"用 Godot 动画且动画名含 Dead/die"时才被调用，
     /// 本角色是纯贴图换帧，因此这里主要是给引擎留一个正确值，不依赖它。

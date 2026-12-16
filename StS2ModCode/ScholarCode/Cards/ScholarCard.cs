@@ -283,7 +283,7 @@ public abstract class ScholarCard(int cost, CardType type, CardRarity rarity, Ta
             amount *= enchantment.EnchantBlockMultiplicative(amount);
         }
 
-        await CreatureCmd.GainBlock(creature, amount, ValueProp.Move, cardPlay: null, fast);
+        await HoardBlock.GainAsync(creature, amount, fast);
     }
 
     // ───────────────────────── 攻击起手式 ─────────────────────────

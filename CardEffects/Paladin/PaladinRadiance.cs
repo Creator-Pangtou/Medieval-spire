@@ -5,6 +5,7 @@ using System.Linq;
 using StS2Mod.PaladinCode.Animation;
 using System.Runtime.CompilerServices;
 using Godot;
+using StS2Mod.StS2ModCode.Animation;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
@@ -75,6 +76,9 @@ sealed class Strike
     sealed class Blow { public Vector2 goal; public float start, hit = -1; public int wave; }
     float time, last;
     int wave;
+    const float SwingStart = .50f;
+    const float SwingLength = 1f - SwingStart;
+    float SwingTime => fast ? AttackTiming.FastImpact : AttackTiming.Impact;
     public Strike(bool heavy, bool quick) { hammer = heavy; fast = quick; }
     // Only the actor currently playing GreatHammer or HolySmite follows this clock.
     PaladinSequenceAnimator actor;
@@ -104,11 +108,11 @@ sealed class Strike
         if (actor?.AttackEffect != this) return;
         try
         {
-            float f = S(time / (fast ? .25f : .625f));
-            pose = contact ? 11.03 : Math.Min(10.95, f < .42f ? 6 * f / .42f : f < .8f ? 6 + 3 * (f - .42f) / .38f : 9 + 2 * (f - .8f) / .2f);
+            float f = S(time / SwingTime);
+            pose = contact ? 11.03 : Math.Min(10.95, f < SwingStart ? 8 * f / SwingStart : 8 + 3 * (f - SwingStart) / SwingLength);
             if (Cost >= 0)
             {
-                float launch = fast ? .125f : .43f;
+                float launch = SwingTime * .6f;
                 contact = contact || time >= launch;
                 pose = contact ? 11.03 : Math.Min(10.98, 11 * time / launch);
             }
@@ -157,13 +161,15 @@ sealed class Strike
             float h = b.hit < 0 ? -1 : (time - b.hit) * (fast ? 1.65f : 1);
             if (h > .62f) continue;
             if (Cost >= 0) { GroundSlash(b.goal, time - b.start, h); continue; }
-            float f = h >= 0 ? 1 : S((time - b.start) / (hammer ? (fast ? .25f : .625f) : (fast ? .1f : .15f)));
+            float f = h >= 0 ? 1 : S((time - b.start) / (hammer ? SwingTime : (fast ? .1f : .15f)));
             Vector2 d = Vector2.FromAngle(hammer ? .91f : b.wave % 2 == 1 ? .99f : 1.07f);
             if (hammer) Hammer(b.goal, d, f, h); else Fist(b.goal, d, f, h, b.wave);
-            if (h >= 0) Burst(b.goal, d, h);
+            if (h >= 0) Burst(b.goal, h);
         }
     }
     static Texture2D fistTex, hammerTex, finTex;
+    internal static Texture2D Radiance => fistTex;
+    internal static Texture2D HammerArt => hammerTex;
     static Texture2D Load(string name)
     {
         using var file = typeof(Strike).Assembly.GetManifestResourceStream("MedievalSpire.CardEffects." + name + ".png");
@@ -195,7 +201,7 @@ sealed class Strike
     public float Ground;
     void GroundSlash(Vector2 goal, float elapsed, float h)
     {
-        float wind = fast ? .125f : .43f, duration = fast ? .125f : .195f;
+        float wind = SwingTime * .6f, duration = SwingTime - wind;
         float dir = goal.X >= Source.X ? 1 : -1;
         float height = Ink.GetViewportRect().Size.Y;
         if (height < 1) return;
@@ -286,7 +292,7 @@ sealed class Strike
         float Swing(float progress)
         {
             float wind = S(progress / .42f);
-            float fall = S((progress - .77f) / .23f);
+            float fall = S((progress - SwingStart) / SwingLength);
             return contact - 1.08f - .29f * wind * wind * (3 - 2 * wind) + 1.37f * fall * fall;
         }
         if (h < 0) f = MathF.Min(f, .992f);
@@ -296,9 +302,9 @@ sealed class Strike
             float recovery = S((h - .072f) / .30f);
             angle = contact - .13f * Sin(recovery * MathF.PI) * MathF.Exp(-1.7f * recovery);
         }
-        else if (f > .77f)
+        else if (f > SwingStart)
         {
-            float speed = S((f - .77f) / .23f);
+            float speed = S((f - SwingStart) / SwingLength);
             for (int j = 6; j >= 1; j--)
             {
                 float weight = 1 - j / 7f;
@@ -321,7 +327,7 @@ sealed class Strike
         }
         Paint(pivot, angle, 1, a, true);
     }
-    void Burst(Vector2 goal, Vector2 axis, float h)
+    internal void Burst(Vector2 goal, float h)
     {
         float k = S(h / (hammer ? .52f : .32f)), a = 1 - k;
         if (a <= 0) return;

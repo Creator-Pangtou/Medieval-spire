@@ -6,11 +6,11 @@ using MegaCrit.Sts2.Core.Nodes.Audio;
 namespace StS2Mod.StS2ModCode.Patches;
 
 /// <summary>
-/// 用**自定义音频文件**给本模组的角色配音效（选人 / 攻击 / 施法 / 死亡）。
+/// 用**自定义音频文件**给本模组的角色配音效（选人 / 黑场 / 攻击 / 施法 / 死亡）。
 ///
 /// 【为什么需要这个补丁】本体这几条音效都是 **FMOD 事件路径**：
-/// <c>CharacterModel.CharacterSelectSfx</c> / <c>AttackSfx</c> / <c>CastSfx</c> / <c>DeathSfx</c>
-/// 会拼成 <c>event:/sfx/characters/&lt;id小写&gt;/&lt;id小写&gt;_select|_attack|_cast|_die</c>，
+/// <c>CharacterModel.CharacterSelectSfx</c> / <c>CharacterTransitionSfx</c> / <c>AttackSfx</c> / <c>CastSfx</c> / <c>DeathSfx</c>
+/// 会拼成 <c>event:/sfx/characters/&lt;id小写&gt;/&lt;id小写&gt;_select|_transition|_attack|_cast|_die</c>，
 /// 再由 <c>SfxCmd.Play</c> → <c>NAudioManager.PlayOneShot</c> 交给 FMOD。
 /// 而游戏的事件全部编译在 <c>banks/desktop/*.bank</c> 里，**mod 加不了新事件** →
 /// 我们角色的这些路径不存在（表现为静音）。
@@ -34,8 +34,8 @@ namespace StS2Mod.StS2ModCode.Patches;
 /// 【文件约定】放上去即生效，缺文件则该条静默回落到原路径：
 /// <code>
 /// res://StS2Mod/sounds/&lt;角色&gt;_&lt;音效&gt;.wav   或   .ogg
-///   角色 = plague_doctor | bard | thief
-///   音效 = select | attack | cast | die
+///   角色 = plague_doctor | bard | thief | scholar | paladin
+///   音效 = select | transition | attack | cast | die
 /// </code>
 /// 例：<c>sounds/plague_doctor_select.wav</c>（瘟疫医生选人音效，由 arts/瘟疫医生.wav
 /// 的 0.45~1.00 秒裁出——起音前留 0.2 秒空挡，见 arts/trim_select_sfx.py）。
@@ -51,6 +51,7 @@ internal static class CharacterSfxPatch
     {
         ["sts2mod-plague_doctor"] = "plague_doctor",
         ["sts2mod-bard"] = "bard",
+        ["sts2mod-paladin"] = "paladin",
         //盗贼：2026-10-12 并入主模组时**漏了这一格**——盗贼自己的那份补丁在
         //ThiefMod/ThiefModCode/Patches/（不在被搬运的 ThiefCode/ 里），合并清单没覆盖到，
         //表现为选人界面**静音**（wav 已在 pck 里，但没人把 sts2mod-thief 映射到它）。
@@ -60,8 +61,8 @@ internal static class CharacterSfxPatch
         ["sts2mod-scholar"] = "scholar",
     };
 
-    /// <summary>事件后缀（<c>&lt;id&gt;_xxx</c> 的 xxx）→ 音频文件名里的音效段。四类都已留好位置。</summary>
-    private static readonly HashSet<string> _suffixes = ["select", "attack", "cast", "die"];
+    /// <summary>事件后缀（<c>&lt;id&gt;_xxx</c> 的 xxx）→ 音频文件名里的音效段。</summary>
+    private static readonly HashSet<string> _suffixes = ["select", "transition", "attack", "cast", "die"];
 
     /// <summary>缺文件只记一次日志，免得每次调用都刷屏。</summary>
     private static readonly HashSet<string> _warned = [];

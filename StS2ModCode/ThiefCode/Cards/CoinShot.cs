@@ -82,7 +82,7 @@ public sealed class CoinShot : ThiefCard
         await Attack(DynamicVars.Damage.BaseValue, cardPlay)
             .WithHitCount(hits)
             .Targeting(target)
-            .WithAttackerAnim("Attack", .18f).OnlyPlayAnimOnce()
+            .OnlyPlayAnimOnce()
             .BeforeDamage(coins.NextHit)
             .Execute(choiceContext);
     }

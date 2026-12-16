@@ -37,7 +37,7 @@ public sealed class ThousandNeedles : StS2Card
         int hits = (int)DynamicVars[_hitsKey].BaseValue;
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue).WithHitCount(hits)
             .FromCard(this, cardPlay).TargetingAllOpponents(combatState)
-            .WithAttackerAnim("Attack", 11f / 24f).OnlyPlayAnimOnce()
+            .OnlyPlayAnimOnce()
             .BeforeDamage(() => NeedleVolleyVfx.FireAsync(Owner.Creature, combatState.HittableEnemies, wave++))
             .Execute(choiceContext);
     }

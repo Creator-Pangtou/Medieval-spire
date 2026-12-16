@@ -4,6 +4,7 @@ using BaseLib.Extensions;
 using BaseLib.Patches.UI;
 using BaseLib.Utils.NodeFactories;
 using Godot;
+using StS2Mod.StS2ModCode.Utils;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
@@ -33,8 +34,16 @@ namespace StS2Mod.StS2ModCode.Character;
 /// </summary>
 public class PlagueDoctor : PlaceholderCharacterModel
 {
+    public override float AttackAnimDelay => global::StS2Mod.StS2ModCode.Animation.AttackTiming.Impact;
+
     /// <summary>占位资源前缀：静默猎手（silent）。</summary>
     public override string PlaceholderID => "silent";
+
+    public override string CustomCharacterSelectTransitionPath =>
+        "res://StS2Mod/transitions/plague_doctor.tres";
+
+    public override string CharacterTransitionSfx =>
+        $"event:/sfx/characters/{Id.Entry.ToLowerInvariant()}/{Id.Entry.ToLowerInvariant()}_transition";
 
     /// <summary>角色开关：取消勾选后不在选人界面/随机角色里出现（见 CharacterToggles）。</summary>
     public override bool HideFromVanillaCharacterSelect =>
@@ -129,7 +138,7 @@ public class PlagueDoctor : PlaceholderCharacterModel
         MerchantScenePath.RegisterSceneForConversion<NMerchantCharacter>();
     }
 
-    /// <summary>战斗立绘静态图路径（与其他角色同构：images/skins/plague_doctor_model.png；序列帧缺失时回退到它）。</summary>
+    /// <summary>战斗立绘静态图路径（与其他角色同构：images/skins/plague_doctor_model.png；参考图缺失时回退到它）。</summary>
     private const string StaticModelPath = "res://StS2Mod/images/skins/plague_doctor_model.png";
 
     /// <summary>商店商人形象：贴图版 NMerchantCharacter 场景（只有一套）。</summary>
@@ -172,21 +181,20 @@ public class PlagueDoctor : PlaceholderCharacterModel
     ///
     /// 2026-09-29：250 → 275（+10%）。原因是"非透明区域高"里含帽子/羽饰/斗篷等外延，
     /// 按它换算出的**身体**比原版显小；抬高此值即整体等比放大，CenterPos / IntentPos / Bounds
-    /// 都按此常量换算，会同步跟上。转身（SurroundedPower 翻 Scale.X）不受影响：序列帧驱动器
+    /// 都按此常量换算，会同步跟上。转身（SurroundedPower 翻 Scale.X）不受影响：Spine 驱动器
     /// 写 Scale 时保留 Scale.X 的符号（见 *SequenceAnimator.ApplyStateTransform）。
     /// </summary>
     private const float CharacterHeightPx = 275f;
 
+    // 原版站立角色的可见下沿约在原点上方 8–11 个单位，血条容器从原点下方 7 开始。
+    private const float FootClearance = 10f;
+
     /// <summary>
-    /// 自定义战斗模型。两种路线按素材自动择优：
-    ///  ① 序列帧（非 Spine 路线）：存在 res://StS2Mod/animations/plague_doctor/&lt;状态&gt;/frame_*.png
-    ///     时，绑定工厂 Sprite2D 逐帧改贴图播放，由 Animation/PlagueSequenceAnimator 驱动切帧；
-    ///  ② 静态立绘（原路线）：直接由 PNG 生成 NCreatureVisuals（NodeFactory.CreateFromResource）。
-    /// 序列帧缺失时回退静态立绘；动画/音效等其余占位仍由 PlaceholderID（silent）提供。
+    /// 以静态参考图计算脚底锚点和血条边界，在 %Visuals 下播放 Spine。
+    /// 参考图不可用时保留静态立绘回退。
     /// </summary>
     public override NCreatureVisuals? CreateCustomVisuals()
     {
-        //① 序列帧路线：素材存在才走。
         var sequence = PlagueSequenceAnimator.TryCreate();
 
         Texture2D? tex = sequence?.FirstTexture;
@@ -206,8 +214,7 @@ public class PlagueDoctor : PlaceholderCharacterModel
 
         var visuals = NodeFactory<NCreatureVisuals>.CreateFromResource(tex);
 
-        //序列帧：绑定工厂生成的 %Visuals(Sprite2D)，由驱动器逐帧改它的贴图（不替换节点——
-        //替换会导致 %Visuals 唯一名解析失效，缩放/定位全部落空，角色保持原始像素尺寸）。
+        // 保留 %Visuals 的原有节点及定位。
         if (sequence != null)
         {
             if (visuals.GetNodeOrNull<Sprite2D>("%Visuals") is { } bodySprite)
@@ -217,7 +224,7 @@ public class PlagueDoctor : PlaceholderCharacterModel
             }
             else
             {
-                MainFile.Logger.Warn("[StS2Mod] 找不到 %Visuals，序列帧驱动器未挂载");
+                MainFile.Logger.Warn("[StS2Mod] 找不到 %Visuals，Spine 驱动器未挂载");
             }
         }
 
@@ -242,7 +249,7 @@ public class PlagueDoctor : PlaceholderCharacterModel
             body.Scale = new Vector2(scale, scale);
             if (measured)
             {
-                //把角色"脚底中点"对齐到节点原点（原版角色以脚为基准站位）：
+                //先按可见脚底中点定位，再留出原版站立角色的脚下间距。
                 //图像坐标(y 向下) → 节点坐标：脚底相对图像中心的偏移 × scale 后反向。
                 float imgW = tex.GetSize().X;
                 float imgH = tex.GetSize().Y;
@@ -258,6 +265,7 @@ public class PlagueDoctor : PlaceholderCharacterModel
                 //否则视觉锚点停留在未缩放位置（-1194），飘出战斗场景看不到。
                 body.Position *= scale;
             }
+            body.Position += Vector2.Up * FootClearance;
         }
 
         //工厂按"原始画布像素"创建 %Bounds 与标记点（CenterPos/IntentPos…），必须换算到缩放后的空间：
@@ -282,7 +290,7 @@ public class PlagueDoctor : PlaceholderCharacterModel
     /// <summary>
     /// 把工厂按原始画布像素创建的几何换算到缩放后的空间（幂等）：
     ///  - 所有 Marker2D 子节点（CenterPos/IntentPos/TalkPos…）的 Position *= scale；
-    ///  - %Bounds（Control）的 Size/Position *= scale。
+    ///  - %Bounds 的高度按比例缩放，宽度独立设置并居中。
     /// 首次调用时打印一次子节点清单（含类型与坐标），便于确认工厂实际创建了什么。
     /// </summary>
     private static void ApplyScaleToFactoryNodes(NCreatureVisuals visuals, float scale)
@@ -311,8 +319,8 @@ public class PlagueDoctor : PlaceholderCharacterModel
 
         if (FindDirect(visuals, "Bounds") is Control bounds && !bounds.HasMeta(AppliedMeta))
         {
-            bounds.Size *= scale;
-            bounds.Position *= scale;
+            // 取静默猎手的宽度，避免把 960 像素画布两侧的留白算入多人站位。
+            PlayerCombatBounds.Apply(bounds, 244f, bounds.Size.Y * scale);
             bounds.SetMeta(AppliedMeta, true);
         }
     }
@@ -357,7 +365,7 @@ public class PlagueDoctor : PlaceholderCharacterModel
     }
 
     /// <summary>
-    /// 死亡动画等待时长 = die 素材实际时长（序列帧路线下由代码播放，
+    /// 死亡动画等待时长 = die 素材实际时长（Spine 路线下由代码播放，
     /// 引擎若读取此值即可等待播完再推进死亡流程；无素材时为 0，行为不变）。
     /// </summary>
     public override float DeathAnimTime =>

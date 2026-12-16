@@ -6,6 +6,8 @@
     <Import Project=".\Sts2PathDiscovery.props"/>
     <Import Project=".\local.props" Condition="Exists('.\local.props')"/>
     <ItemGroup>
+        <EmbeddedResource Include="StS2ModCode/Animation/References/*.png" LogicalName="CharacterReference.%(Filename)%(Extension)" />
+        <EmbeddedResource Include="StS2ModCode/Animation/Spine/*.atlas;StS2ModCode/Animation/Spine/*.png;StS2ModCode/Animation/Spine/*.spine-json" LogicalName="CharacterSpine.%(Filename)%(Extension)" />
         <EmbeddedResource Include="StS2ModCode/BardCode/Vfx/Finale/*.png;StS2ModCode/BardCode/Vfx/Finale/*.wav" LogicalName="BardFinale.%(Filename)%(Extension)" />
         <EmbeddedResource Include="StS2ModCode/ThiefCode/Vfx/Coin/*.png;StS2ModCode/ThiefCode/Vfx/Coin/*.wav" LogicalName="ThiefCoin.%(Filename)%(Extension)" />
     </ItemGroup>

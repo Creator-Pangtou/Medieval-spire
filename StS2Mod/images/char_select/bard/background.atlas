@@ -1,0 +1,11 @@
+background.png
+size:1808,870
+filter:Linear,Linear
+art
+bounds:0,0,1808,870
+
+../gleam.png
+size:24,24
+filter:Linear,Linear
+gleam
+bounds:0,0,24,24

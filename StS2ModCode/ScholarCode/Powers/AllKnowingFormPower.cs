@@ -7,6 +7,9 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Helpers;
+using StS2Mod.ScholarCode.Vfx;
 
 namespace StS2Mod.ScholarCode.Powers;
 
@@ -38,6 +41,34 @@ public sealed class AllKnowingFormPower : ScholarPower
     public override PowerType Type => PowerType.Buff;
 
     public override PowerStackType StackType => PowerStackType.Counter;
+
+    private AllKnowingOrbit? _orbit;
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        try
+        {
+            var owner = Owner;
+            if (!Godot.GodotObject.IsInstanceValid(_orbit) &&
+                owner.GetCreatureNode()?.Visuals is { } visuals)
+            {
+                var center = visuals.ToLocal(visuals.VfxSpawnPosition.GlobalPosition);
+                _orbit = AllKnowingOrbit.Attach(visuals, center + Godot.Vector2.Down * 44f, () => !owner.IsDead);
+            }
+        }
+        catch (System.Exception error)
+        {
+            Godot.GD.PushWarning($"[AllKnowingForm] Orbit unavailable: {error.Message}");
+        }
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        if (Godot.GodotObject.IsInstanceValid(_orbit)) _orbit!.Stop();
+        _orbit = null;
+        return Task.CompletedTask;
+    }
 
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {

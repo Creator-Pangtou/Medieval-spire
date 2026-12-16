@@ -4,6 +4,7 @@ using BaseLib.Extensions;
 using BaseLib.Patches.UI;
 using BaseLib.Utils.NodeFactories;
 using Godot;
+using StS2Mod.StS2ModCode.Utils;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -55,20 +56,11 @@ public class Scholar : PlaceholderCharacterModel
     public override bool HideInCompendium =>
         !CharacterToggles.IsEnabled(CharacterToggles.ScholarEntry);
 
-    /// <summary>
-    /// **开场黑屏转场动画**（开局/读档进游戏时 `NGame.Transition.FadeOut` 用的角色专属转场材质）：
-    /// 借**亡灵契约师**（Necrobinder）的 `necrobinder_transition_mat.tres`（2026-11-30 作者指定）。
-    /// 不覆写会跟随 <see cref="PlaceholderID"/>（silent = 静默猎手）。
-    /// </summary>
     public override string CustomCharacterSelectTransitionPath =>
-        "res://materials/transitions/necrobinder_transition_mat.tres";
+        "res://StS2Mod/transitions/scholar.tres";
 
-    /// <summary>
-    /// 与上面转场配套的**音效**：直接照抄本体 Necrobinder——它自己把
-    /// `CharacterTransitionSfx` override 成铁甲战士的 `wipe_ironclad`（不用 `wipe_necrobinder`）。
-    /// 不覆写会跟随 <see cref="PlaceholderID"/>（silent 的 `wipe_silent`）。
-    /// </summary>
-    public override string CharacterTransitionSfx => "event:/sfx/ui/wipe_ironclad";
+    public override string CharacterTransitionSfx =>
+        $"event:/sfx/characters/{Id.Entry.ToLowerInvariant()}/{Id.Entry.ToLowerInvariant()}_transition";
 
     /// <summary>
     /// 选人界面音效：一段**翻书声**（用户 2026-11-21 指定的素材）。
@@ -227,7 +219,7 @@ public class Scholar : PlaceholderCharacterModel
     /// </summary>
     public override string CustomMerchantAnimPath => MerchantScenePath;
 
-    // ───────────────────────── 战斗视觉（序列帧优先，静态立绘回退） ─────────────────────────
+    // ───────────────────────── 战斗视觉（Spine 优先，静态立绘回退） ─────────────────────────
 
     /// <summary>战斗中角色立绘（透明底全身像）。路径用 MainFile.ResPath 拼，合并时只改 ModId。</summary>
     private static string StaticModelPath => $"{MainFile.ResPath}/images/skins/scholar_model.png";
@@ -253,16 +245,10 @@ public class Scholar : PlaceholderCharacterModel
     /// <summary>幂等标记的键（防止同一节点被重复缩放；TreeEntered 可能多次触发）。</summary>
     private const string AppliedMeta = "ScholarModScaled";
 
-    /// <summary>
-    /// 普通攻击的**命中延迟**（秒）：引擎在 `CreatureCmd.TriggerAnim` 里 await 这个时长，
-    /// 之后才「命中音效 → 伤害数字 → 结算伤害」（AttackCommand.Execute 的顺序）。
-    ///
-    /// 配合 48fps 攻击序列，默认在第 29 帧附近命中。
-    /// </summary>
-    public override float AttackAnimDelay => 0.6f;
+    public override float AttackAnimDelay => StS2ModCode.Animation.AttackTiming.Impact;
 
     /// <summary>
-    /// 死亡动画时长：有 die 序列帧就按「帧数 ÷ 24fps」等，否则用本体默认。
+    /// 死亡动画时长：按 Spine 死亡动作的「帧数 ÷ 24fps」等，否则用本体默认。
     /// 目前还没 die 素材 → 走 base；等美术补帧后自动生效。
     /// </summary>
     public override float DeathAnimTime
@@ -276,20 +262,11 @@ public class Scholar : PlaceholderCharacterModel
     }
 
     /// <summary>
-    /// 自定义战斗模型：**序列帧优先、静态立绘回退**。
-    /// 用贴图非透明区域测量实际像素高度再换算缩放；%Bounds 按人物本体尺寸重算
-    /// （血条宽度 = Bounds.Size.X，不能拿画布尺寸乘 scale）。
-    ///
-    /// 序列帧（2026-11-23 三态）：`animations/scholar/{idle,attack,hurt}/frame_*.png`
-    /// （idle 43 帧 / attack 48 / hurt 48 @24fps），由
-    /// <see cref="StS2Mod.ScholarCode.Animation.ScholarSequenceAnimator"/> 驱动；
-    /// **idle 首帧**贴图同时充当缩放/脚底锚点基准。attack 素材比例偏小、地面线偏高，
-    /// 由驱动器的锚点/比例覆写补偿（见 `ScholarSequenceAnimator` 的覆写表）。
-    /// 必须在算完 Scale/Position **之后** BindTo 到 %Visuals（驱动器只改贴图，不换节点）。
+    /// 以静态参考图计算脚底锚点和血条边界，在 %Visuals 下播放 Spine。
+    /// 参考图不可用时保留静态立绘回退。
     /// </summary>
     public override NCreatureVisuals? CreateCustomVisuals()
     {
-        // ① 序列帧优先：素材存在才走（首帧贴图即 idle 首帧）。
         var sequence = StS2Mod.ScholarCode.Animation.ScholarSequenceAnimator.TryCreate();
         Texture2D? tex = sequence?.FirstTexture;
 
@@ -343,7 +320,7 @@ public class Scholar : PlaceholderCharacterModel
                 body.Position *= scale;
             }
 
-            // 序列帧：绑定工厂生成的 %Visuals(Sprite2D)，由驱动器逐帧改它的贴图。
+            // 保留 %Visuals 的原有节点及定位。
             // 必须在上面算完 Scale/Position **之后**绑定（驱动器只换 Texture，不换节点）。
             if (sequence != null)
             {
@@ -355,7 +332,7 @@ public class Scholar : PlaceholderCharacterModel
                 else
                 {
                     MainFile.Logger.Warn(
-                        $"[{MainFile.ModId}] %Visuals 不是 Sprite2D（{body.GetType().Name}），序列帧驱动器未挂载");
+                        $"[{MainFile.ModId}] %Visuals 不是 Sprite2D（{body.GetType().Name}），Spine 驱动器未挂载");
                 }
             }
         }
@@ -405,14 +382,9 @@ public class Scholar : PlaceholderCharacterModel
 
         if (FindDirect(visuals, "Bounds") is Control bounds && !bounds.HasMeta(AppliedMeta))
         {
-            // 血条宽度 = Bounds.Size.X。按"人物本体"而不是整张画布重算。
-            // Y 跟着 FloatLiftPx 一起抬，否则人物浮空后血条会压到头顶。
-            Vector2 bodyWorld = bodySizePx * 1.1f * scale;
-            bounds.Size = bodyWorld;
-            bounds.Position = new Vector2(-bodyWorld.X * 0.5f, -bodyWorld.Y - FloatLiftPx);
+            var bodyWorld = bodySizePx * 1.1f * scale;
+            PlayerCombatBounds.Apply(bounds, bodyWorld.X, bodyWorld.Y, FloatLiftPx);
             bounds.SetMeta(AppliedMeta, true);
-            MainFile.Logger.Info(
-                $"[{MainFile.ModId}] %Bounds 重算为 {bodyWorld}（本体 {bodySizePx}px × 1.1 × scale {scale:F4}）");
         }
     }
 

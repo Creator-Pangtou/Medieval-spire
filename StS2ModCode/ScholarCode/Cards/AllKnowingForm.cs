@@ -53,15 +53,7 @@ public sealed class AllKnowingForm : ScholarCard
     protected override void OnUpgrade()
         => AddKeyword(CardKeyword.Retain);
 
-    /// <summary>
-    /// 守藏：选择抽牌堆中的 1 张牌将其消耗。
-    ///
-    /// ⚠️ 选完必须把**本卡的节点**送回手牌（<see cref="HandSelectionSafety.ReturnCardNodeToHand"/>）：
-    /// 手牌里的牌触发选牌时，引擎会把本卡节点缩小挪到出牌区做"思考中"动画，恢复时把节点
-    /// reparent 到 PlayContainer 并飞向出牌区（`ReAddCardAfterPlayerChoice` 只服务真正的出牌流程）；
-    /// 守藏是 `GenericHookGameAction`，没有出牌流程把节点放回来 → 本卡永远停在屏幕中央
-    /// （2026-12-10 玩家报"全知形态卡在屏幕中间"）。放在 Exhaust 之前，手牌立刻归位。
-    /// </summary>
+    /// <summary>守藏选牌使用独立提示图，手牌节点始终留在原槽位。</summary>
     protected override async Task OnHoardRetainedAsync(PlayerChoiceContext choiceContext)
     {
         if (Owner is not { } owner) return;
@@ -70,14 +62,19 @@ public sealed class AllKnowingForm : ScholarCard
         if (drawPile.Cards.Count == 0) return;
 
         LocString prompt = new("cards", Id.Entry + ".selectionScreenPrompt");
-        CardModel? chosen = (await CardSelectCmd.FromCombatPile(
-            choiceContext,
-            drawPile,
-            owner,
-            new CardSelectorPrefs(prompt, 1))).FirstOrDefault();
-
-        // 先把手牌节点送回去（选没选中都要做），再结算消耗动画。
-        HandSelectionSafety.ReturnCardNodeToHand(owner, this);
+        CardModel? chosen;
+        try
+        {
+            chosen = (await CardSelectCmd.FromCombatPile(
+                choiceContext,
+                drawPile,
+                owner,
+                new CardSelectorPrefs(prompt, 1))).FirstOrDefault();
+        }
+        finally
+        {
+            HandSelectionSafety.ReturnCardNodeToHand(owner, this);
+        }
 
         if (chosen is null) return;
 

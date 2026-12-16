@@ -4,6 +4,7 @@ using BaseLib.Extensions;
 using BaseLib.Patches.UI;
 using BaseLib.Utils.NodeFactories;
 using Godot;
+using StS2Mod.StS2ModCode.Utils;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -32,9 +33,8 @@ namespace StS2Mod.PaladinCode.Character;
 /// 负数提升造成的攻击伤害；**韧性**在失去生命值时按层数减免；初始遗物「十字吊坠」负责
 /// "格挡伤害时获得荣耀 / 失去生命时失去荣耀"。
 ///
-/// 角色级视觉：**战斗序列帧（idle 已接）、小头像家族、选人背景、能量图标与战斗能量计数器已自备**——
-/// 战斗动画走 animations/paladin/<状态>/frame_*.png（仅 idle 时即默认动画，其余状态补帧即生效；
-/// 无序列帧素材时回退 arts/paladin.png），小头像是 arts/paladin-小头像.png，
+/// 角色级视觉：**Spine 战斗动画、小头像家族、选人背景、能量图标与战斗能量计数器已自备**——
+/// 小头像是 arts/paladin-小头像.png，
 /// 选人背景是 arts/paladin-选人背景.png。**选人立绘（竖版大图）、休息处、
 /// 商店、多人手型、音效仍然借用铁甲战士（ironclad）**。
 /// 后续自备哪一张，就覆写 <see cref="PlaceholderCharacterModel"/> 对应的成员。
@@ -51,6 +51,12 @@ public class Paladin : PlaceholderCharacterModel
     /// 而且 BaseLib 的默认值就是 ironclad，不覆写也得到同一结果（这里显式写出来是为了让合并时可见）。
     /// </summary>
     public override string PlaceholderID => "ironclad";
+
+    public override string CustomCharacterSelectTransitionPath =>
+        "res://StS2Mod/transitions/paladin.tres";
+
+    public override string CharacterTransitionSfx =>
+        $"event:/sfx/characters/{Id.Entry.ToLowerInvariant()}/{Id.Entry.ToLowerInvariant()}_transition";
 
     /// <summary>角色开关：取消勾选后不在选人界面/随机角色里出现（见 CharacterToggles）。</summary>
     public override bool HideFromVanillaCharacterSelect =>
@@ -75,16 +81,8 @@ public class Paladin : PlaceholderCharacterModel
 
     // ───────────────────── 攻击动画与命中时机 ─────────────────────
 
-    /// <summary>
-    /// 普通攻击的**命中延迟**：引擎在 <c>CreatureCmd.TriggerAnim</c> 里 await 这个时长，
-    /// 之后才「命中音效 → 命中特效 → 结算伤害」（AttackCommand.Execute 的顺序）。
-    ///
-    /// 圣骑士的攻击序列帧是 24 帧 @24fps：0~14 帧抡锤，**第 15 帧锤子落到最低点**，
-    /// 第 16 帧起收招。取 15 / 24 = **0.625s**，让伤害、命中音效与特效正好落在锤子最低点。
-    /// BaseLib 的默认值是 0.15s（≈第 4 帧，锤子还在半空）——这就是"伤害比动画早"的原因。
-    /// 以后重画攻击序列时改这一个数即可（帧号 ÷ 帧率）。
-    /// </summary>
-    public override float AttackAnimDelay => 0.625f;
+    // 与原版角色的普通攻击延迟一致，动画前摇由 AttackTiming 对齐。
+    public override float AttackAnimDelay => StS2ModCode.Animation.AttackTiming.Impact;
 
     // ───────────────────── 选人背景 / 小头像 / 地图标记 ─────────────────────
     // 2026-10-17 用户提供 arts/paladin-小头像.png：接入**小头像家族**；
@@ -188,9 +186,7 @@ public class Paladin : PlaceholderCharacterModel
     /// <summary>休息处角色（Sprite2D 场景，工厂转 NRestSiteCharacter）。不覆写会回退铁甲战士。</summary>
     public override string CustomRestSiteAnimPath => RestSiteScenePath;
 
-    // ───────────────────────── 战斗视觉（序列帧优先，静态立绘回退） ─────────────────────────
-    // 2026-11-09：idle 序列帧已接入（PaladinSequenceAnimator 驱动；缺帧状态自动保持待机，
-    // 即"默认动画"）。attack/cast/hurt/die 后续把帧放进 animations/paladin/<状态>/ 即可生效。
+    // ───────────────────────── 战斗视觉（Spine 优先，静态立绘回退） ─────────────────────────
     // 缩放/脚底锚点/Bounds/标记点处理与盗贼/吟游的静态回退分支同源。
 
     /// <summary>战斗中角色立绘（透明底全身像）。路径用 MainFile.ResPath 拼，合并时只改 ModId。</summary>
@@ -208,18 +204,15 @@ public class Paladin : PlaceholderCharacterModel
     private const string AppliedMeta = "PaladinModScaled";
 
     /// <summary>
-    /// 自定义战斗模型：静态立绘路线。
-    /// 用贴图非透明区域测量实际像素高度再换算缩放；%Bounds 按人物本体尺寸重算
-    /// （血条宽度 = Bounds.Size.X，不能拿画布尺寸乘 scale）。
-    /// 序列帧接入时，把这里换成"驱动器优先、静态图回退"即可。
+    /// 以静态参考图计算脚底锚点和血条边界，在 %Visuals 下播放 Spine。
+    /// 参考图不可用时保留静态立绘回退。
     /// </summary>
     public override NCreatureVisuals? CreateCustomVisuals()
     {
-        // ① 序列帧路线：素材存在才走（首帧贴图即 idle 首帧，作为尺寸测量与脚底锚点的基准）。
         var sequence = PaladinSequenceAnimator.TryCreate();
         Texture2D? tex = sequence?.FirstTexture;
 
-        // ② 回退静态立绘：无序列帧素材时。
+        // ② 回退静态立绘：无参考图时。
         if (tex == null)
         {
             sequence = null;
@@ -269,7 +262,7 @@ public class Paladin : PlaceholderCharacterModel
                 body.Position *= scale;
             }
 
-            // 序列帧：绑定工厂生成的 %Visuals(Sprite2D)，由驱动器逐帧改它的贴图。
+            // 保留 %Visuals 的原有节点及定位。
             // 必须在上面算完 Scale/Position **之后**绑定——驱动器要拿这份"基准位置/缩放"
             // 反推参考状态的脚底锚点（以后 die 等异画布状态要用）。**不替换节点**。
             if (sequence != null)
@@ -283,7 +276,7 @@ public class Paladin : PlaceholderCharacterModel
                 else
                 {
                     MainFile.Logger.Warn(
-                        $"[{MainFile.ModId}] %Visuals 不是 Sprite2D（{body.GetType().Name}），序列帧驱动器未挂载");
+                        $"[{MainFile.ModId}] %Visuals 不是 Sprite2D（{body.GetType().Name}），Spine 驱动器未挂载");
                 }
             }
         }
@@ -379,13 +372,9 @@ public class Paladin : PlaceholderCharacterModel
 
         if (FindDirect(visuals, "Bounds") is Control bounds && !bounds.HasMeta(AppliedMeta))
         {
-            // 血条宽度 = Bounds.Size.X。按"人物本体"而不是整张画布重算（同盗贼/吟游）。
-            Vector2 bodyWorld = bodySizePx * 1.1f * scale;
-            bounds.Size = bodyWorld;
-            bounds.Position = new Vector2(-bodyWorld.X * 0.5f, -bodyWorld.Y);
+            var bodyWorld = bodySizePx * 1.1f * scale;
+            PlayerCombatBounds.Apply(bounds, bodyWorld.X, bodyWorld.Y);
             bounds.SetMeta(AppliedMeta, true);
-            MainFile.Logger.Info(
-                $"[{MainFile.ModId}] %Bounds 重算为 {bodyWorld}（本体 {bodySizePx}px × 1.1 × scale {scale:F4}）");
         }
     }
 

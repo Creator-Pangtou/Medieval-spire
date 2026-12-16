@@ -262,6 +262,11 @@ sealed class Score
         var actor = NCombatRoom.Instance?.GetCreatureNode(Player);
         if (GodotObject.IsInstanceValid(actor) && actor.Visuals?.GetNodeOrNull("%Visuals") is Sprite2D sprite)
         {
+            foreach (var child in actor.Visuals.GetChildren())
+            {
+                if (child is StS2Mod.BardCode.Animation.BardSequenceAnimator animator &&
+                    animator.SoundHolePosition() is Vector2 hole) return sprite.ToGlobal(hole);
+            }
             var rect = sprite.GetRect();
             // Sound hole on the 720 x 960 attack frames.
             return sprite.ToGlobal(rect.Position + rect.Size * new Vector2(sprite.FlipH ? 1 - 416f / 720 : 416f / 720, 430f / 960));

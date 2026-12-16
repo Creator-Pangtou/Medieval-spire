@@ -7,7 +7,6 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
-using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using StS2Mod.StS2ModCode;
 
@@ -50,60 +49,47 @@ internal static class HandSelectionSafety
         }
     }
 
-    /// <summary>
-    /// 「卡牌思考中」暂停视觉的收尾：把被挪到出牌区的<B>手牌</B>节点送回原来的手牌 holder。
-    ///
-    /// 背景（2026-12-10 玩家日志 + 截图：全知形态卡在屏幕中间）：
-    /// 手牌里的牌触发需要选牌的钩子（例：全知形态守藏选择抽牌堆 1 张）时，引擎的
-    /// `BeforeActionPausedForPlayerChoice` 会把**这张牌的节点**缩小、挪到出牌区（思考中动画）；
-    /// 恢复时 `NCardPlayQueue.ReAddCardAfterPlayerChoice` 把节点 **reparent 到 PlayContainer**
-    /// 并 `AnimCardToPlayPile()`——它假设接下来一定有真正的「出牌流程」把牌送去结果堆。
-    /// 但这条链是 `GenericHookGameAction`（守藏触发），没有出牌流程，于是模型留在手牌、
-    /// 节点却永远停在屏幕中央（就是玩家看到的"卡在屏幕中间"）。
-    ///
-    /// 这里在选牌钩子结束后把节点送回原 holder（没有 holder 时用现有节点重建一个，
-    /// 不会产生副本），并取消那条飞向出牌区的补间。只处理本地玩家。
-    /// </summary>
+    // 兼容其他模组仍把守藏卡面送进 PlayContainer 的情况。只处理本地的原节点，
+    // 不接管已排队、拖动中或被选牌界面暂存的牌。
     public static void ReturnCardNodeToHand(Player owner, CardModel card)
     {
-        if (!LocalContext.IsMe(owner)) return;
-        if (NCombatRoom.Instance?.Ui.Hand is not { } hand) return;
-
         try
         {
-            if (card.Pile?.Type != PileType.Hand) return;
+            if (!LocalContext.IsMe(owner) || card.Owner != owner || card.Pile?.Type != PileType.Hand) return;
+            if (NCombatRoom.Instance?.Ui is not { Hand: { } hand } ui || !hand.IsInsideTree()) return;
 
-            NCard? node = NCard.FindOnTable(card);
-            if (node is null) return;
+            var node = NCard.FindOnTable(card);
+            if (!GodotObject.IsInstanceValid(node) || node!.IsQueuedForDeletion() || node.Model != card) return;
+            var holder = hand.GetCardHolder(card);
+            if (holder != null && node.GetParent() == holder)
+            {
+                if (!node.Visible) node.Visible = true;
+                return;
+            }
+            if (node.GetParent() != ui.PlayContainer || !node.IsInsideTree()) return;
+            if (holder != null && (holder.CardNode != node || !holder.IsInsideTree() || holder.IsQueuedForDeletion()))
+                return;
 
-            NCardHolder? holder = hand.GetCardHolder(card);
-            if (holder != null && node.GetParent() == holder) return; // 本来就在手牌，无需处理
-
-            // 取消 ReAddCardAfterPlayerChoice 起的那条「飞向出牌区」补间（位置/缩放）。
-            node.PlayPileTween?.FastForwardToCompletion();
+            node.PlayPileTween?.Kill();
             node.PlayPileTween = null;
-            node.Position = Vector2.Zero;
-            node.Scale = Vector2.One;
-
-            if (holder != null)
-            {
-                node.Reparent(holder);
-                if (holder is NHandCardHolder handHolder) handHolder.UpdateCard();
-            }
+            if (holder == null)
+                holder = hand.Add(node);
             else
-            {
-                // holder 已被清理：用现有节点重建 holder（hand.Add 不会新建 NCard）。
-                hand.Add(node);
-            }
+                node.Reparent(holder, keepGlobalTransform: false);
 
+            // Reparent 默认保留全局坐标。必须在挂回以后恢复手牌槽的局部变换。
+            if (holder.CardNode != node || node.GetParent() != holder) return;
+            node.Position = Vector2.Zero;
+            node.Rotation = 0f;
+            node.Scale = Vector2.One;
+            node.Visible = true;
+            if (holder is NHandCardHolder handHolder) handHolder.UpdateCard();
             hand.ForceRefreshCardIndices();
-            MainFile.Logger.Info(
-                $"[{MainFile.ModId}] 选牌后把卡牌节点送回手牌 {card.Id.Entry}");
+            MainFile.Logger.Info($"[{MainFile.ModId}] 守藏结束后恢复手牌节点 {card.Id.Entry}");
         }
         catch (Exception e)
         {
-            MainFile.Logger.Warn(
-                $"[{MainFile.ModId}] 选牌后送回手牌节点失败: {e.Message}");
+            MainFile.Logger.Warn($"[{MainFile.ModId}] 守藏结束后恢复手牌节点失败: {e.Message}");
         }
     }
 }
