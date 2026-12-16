@@ -1,0 +1,18 @@
+{
+  "OPTION_BLEND.name": "調香",
+  "OPTION_BLEND.description": "開啟香囊，安裝、替換或卸下藥材。",
+  "OPTION_BLEND.free_count": "免費調香次數：{count}",
+  "OPTION_BLEND.tray_title": "調香",
+  "OPTION_BLEND.tray_hint": "把藥材拖到槽位上安裝或替換；把已裝的藥材拖回下方收藏區即可卸下。",
+  "OPTION_BLEND.collection_title": "藥材收藏",
+  "OPTION_BLEND.slot_empty": "空槽",
+  "OPTION_BLEND.done_button": "完成",
+  "OPTION_BLEND.boss_limit": "只能同時安裝一件頭目藥材，請先卸下已裝的那件。",
+  "SPICE_VIEWER.title": "藥材收藏",
+  "SPICE_VIEWER.description": "檢視本局遊戲中已獲得的藥材效果。",
+  "SPICE_VIEWER.equipped": "已裝備藥材",
+  "SPICE_VIEWER.collection": "全部藥材",
+  "SPICE_VIEWER.close": "關閉",
+  "OPTION_PRAY.name": "禱告",
+  "OPTION_PRAY.description": "將[green]信念[/green]變化為[green]突破自我[/green]。"
+}

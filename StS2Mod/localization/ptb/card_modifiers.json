@@ -1,0 +1,9 @@
+{
+  "SOFT_SHOES_GIFT.title": "Sapatos Macios",
+  "SOFT_SHOES_GIFT.description": "Receba {Amount:energyIcons()}.",
+  "GRAPPLING_HOOK_GIFT.title": "Arpéu",
+  "GRAPPLING_HOOK_GIFT.description": "Compre {Amount} {Amount:plural:carta|cartas}.",
+  "FATED_SHADOW_ESSENCE.title": "Sombra do Destino",
+  "FATED_SHADOW_ESSENCE.hover": "Esta carta é sempre uma cópia da última carta que você jogou.",
+  "TENDER_CARE_HOARD.descriptionLine": "[gold]Acúmulo[/gold]: o custo desta carta é reduzido em {Stacks}."
+}

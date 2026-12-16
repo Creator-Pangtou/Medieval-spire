@@ -1,0 +1,18 @@
+{
+  "OPTION_BLEND.name": "Mélange d'encens",
+  "OPTION_BLEND.description": "Ouvrez votre sachet pour installer, échanger ou retirer des herbes.",
+  "OPTION_BLEND.free_count": "Mélanges gratuits : {count}",
+  "OPTION_BLEND.tray_title": "Mélange d'encens",
+  "OPTION_BLEND.tray_hint": "Faites glisser des herbes sur les emplacements pour les installer ou les échanger. Faites glisser une herbe installée vers la collection ci-dessous pour la retirer.",
+  "OPTION_BLEND.collection_title": "Collection d'herbes",
+  "OPTION_BLEND.slot_empty": "Vide",
+  "OPTION_BLEND.done_button": "Terminé",
+  "OPTION_BLEND.boss_limit": "Une seule herbe de boss peut être équipée à la fois — retirez d'abord celle qui est équipée.",
+  "SPICE_VIEWER.title": "Collection d'herbes",
+  "SPICE_VIEWER.description": "Consultez les herbes que vous avez collectées durant cette partie.",
+  "SPICE_VIEWER.equipped": "Herbes équipées",
+  "SPICE_VIEWER.collection": "Toutes les herbes",
+  "SPICE_VIEWER.close": "Fermer",
+  "OPTION_PRAY.name": "Prier",
+  "OPTION_PRAY.description": "Transformez [green]Foi[/green] en [green]Dépassement de soi[/green]."
+}

@@ -1,0 +1,9 @@
+{
+  "SOFT_SHOES_GIFT.title": "Chaussures souples",
+  "SOFT_SHOES_GIFT.description": "Gagnez {Amount:energyIcons()}.",
+  "GRAPPLING_HOOK_GIFT.title": "Grappin",
+  "GRAPPLING_HOOK_GIFT.description": "Piochez {Amount} {Amount:plural:carte|cartes}.",
+  "FATED_SHADOW_ESSENCE.title": "Ombre du destin",
+  "FATED_SHADOW_ESSENCE.hover": "Cette carte est toujours une copie de la dernière carte que vous avez jouée.",
+  "TENDER_CARE_HOARD.descriptionLine": "[gold]Magot[/gold] : le coût de cette carte est réduit de {Stacks}."
+}

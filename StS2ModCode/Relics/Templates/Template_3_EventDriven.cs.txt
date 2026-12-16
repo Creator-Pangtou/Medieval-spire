@@ -1,0 +1,117 @@
+// ============================================================================
+// 模板 3：事件驱动（三个子形态，按需取用）
+//   A. 回血检测钩子：AfterCurrentHpChanged + delta>0（仿 BloodArmorPower；
+//      ⚠️ delta 是**请求量**、含溢出，全模组统一口径，别加封顶）
+//   B. 静态事件订阅：PlaguePower.PlagueTriggered / PlagueKilled（仿 PlaguePower 事件广播）
+//   C. 击杀钩子：AfterDeath（仿 PlaguePower 死亡传播）
+// ============================================================================
+// 激活步骤同模板 1。A/B/C 可单独保留、其余删掉。
+// 选型建议：模组内已有广播点（疫病结算/击杀）用 B；纯原版语义用 A/C 钩子。
+// ============================================================================
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using BaseLib.Utils;
+using Godot;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.Entities.Relics;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.ValueProps;
+using StS2Mod.StS2ModCode.Character;
+using StS2Mod.StS2ModCode.Powers;
+
+namespace StS2Mod.StS2ModCode.Relics;
+
+/// <summary>
+/// TODO 改成你的遗物名。
+/// </summary>
+[Pool(typeof(PlagueDoctorRelicPool))]
+public sealed class TemplateEventRelic : StS2Relic
+{
+    public override RelicRarity Rarity => RelicRarity.Rare;
+
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new PowerVar<PlaguePower>(2m)
+    ];
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<PlaguePower>()
+    ];
+
+    // --------------------------------------------------------------------------
+    // 子形态 A：回血检测（任意回血来源）
+    //   ⚠️ delta 是**请求量**而非实际回血量：CreatureCmd.Heal 里
+    //      Math.Min(amount, MaxHp - CurrentHp) 只喂统计 HpHealed，广播给钩子的仍是 amount
+    //      → **溢出部分照样计入**（满血时用回血效果也会收到 delta>0）。
+    //      全模组统一口径（血铠/血针/注射器一致），别在这里加封顶。
+    // --------------------------------------------------------------------------
+    public override Task AfterCurrentHpChanged(Creature creature, decimal delta)
+    {
+        // delta > 0 = 回血（其余变化忽略）；只处理自己（遗物 Owner 是 Player，生物是其 Owner.Creature）。
+        if (creature != Owner.Creature || delta <= 0m) return Task.CompletedTask;
+
+        return CreatureCmd.GainBlock(Owner, delta * 倍率, ValueProp.Move, null); // TODO 换成你的效果
+    }
+
+    // --------------------------------------------------------------------------
+    // 子形态 B：静态事件订阅（监听模组内广播点：疫病结算伤害 / 疫病击杀）
+    // 模式要点（参照 PlaguePower.cs）：
+    //   - ctor 先 -= 再 +=（自守护，防重复订阅）
+    //   - AfterRemoved 必须退订（遗物被移除后不再触发）
+    //   - 处理函数 try/catch 防异常炸事件链
+    // --------------------------------------------------------------------------
+    public TemplateEventRelic()
+    {
+        PlaguePower.PlagueTriggered -= OnPlagueTriggered;
+        PlaguePower.PlagueTriggered += OnPlagueTriggered;
+    }
+
+    /// <summary>某生物疫病结算伤害后触发。参数：受伤害生物、伤害量。</summary>
+    private async Task OnPlagueTriggered(Creature creature, decimal amount)
+    {
+        try
+        {
+            if (creature.Side != CombatSide.Enemy) return;   // TODO 换成你的过滤条件
+            Flash();
+            await PowerCmd.Apply<PlaguePower>(new ThrowingPlayerChoiceContext(), Owner.Creature, DynamicVars["PlaguePower"].BaseValue, Owner.Creature, null);
+        }
+        catch (Exception e)
+        {
+            // 异常不允许泄漏（会炸掉疫病结算流程）。
+            GD.PushError($"[StS2Mod] 遗物事件处理异常: {e}");
+        }
+    }
+
+    public override async Task AfterRemoved()
+    {
+        PlaguePower.PlagueTriggered -= OnPlagueTriggered;    // 遗物移除时退订，防残留触发
+        await base.AfterRemoved();
+    }
+
+    // --------------------------------------------------------------------------
+    // 子形态 C：击杀钩子（任何单位死亡时触发，含参数过滤）
+    // --------------------------------------------------------------------------
+    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, bool wasRemovalPrevented, float deathAnimLength)
+    {
+        // 死亡被阻止（如复生）则不处理；只处理敌人死亡。
+        if (creature.Side != CombatSide.Enemy || wasRemovalPrevented) return;
+
+        // TODO 换成你的效果（仿 PlaguePower.cs:118 可遍历同 side 存活敌人）。
+        var combat = Owner.CombatState;
+        if (combat == null) return;
+
+        foreach (Creature other in combat.Creatures.Where(c => c.Side == creature.Side && c.IsAlive).ToList())
+        {
+            await PowerCmd.Apply<PlaguePower>(choiceContext, other, DynamicVars["PlaguePower"].BaseValue, Owner.Creature, null);
+        }
+    }
+}

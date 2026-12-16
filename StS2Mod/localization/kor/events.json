@@ -1,0 +1,16 @@
+{
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.BONE_TEA.description": "[red]{BoneTeaCost}[/red] [gold]골드[/gold]를 지불한 뒤 200 [gold]골드[/gold]를 챙겨 달아납니다. {BoneTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.EMBER_TEA.description": "[red]{EmberTeaCost}[/red] [gold]골드[/gold]를 지불한 뒤 200 [gold]골드[/gold]를 챙겨 달아납니다. {EmberTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.TEA_OF_DISCOURTESY.description": "200 [gold]골드[/gold]를 챙겨 달아납니다. {TeaOfDiscourtesyDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.description": "당신은 어둑한 판잣집에 비틀거리며 들어가, 지나칠 정도로 다양한 차가 있는 매우 평화로운 공간에 빠져듭니다.\n\n안에 있던 남자가 여러 [green]차[/green]를 가리키는데, 각각 [gold]프리미엄 가격[/gold]이 가지런히 붙어 있습니다.\n\n도적으로서 이런 사기꾼을 마주한 당신은 그의 골드 200을 챙겨 달아나기로 결심합니다.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.title": "시안",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.description": "페스트 의사 카드를 [blue]{Cards}[/blue]{Cards:plural:장|장} 얻습니다.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.title": "베이지",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.description": "음유시인 카드를 [blue]{Cards}[/blue]{Cards:plural:장|장} 얻습니다.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.title": "검정",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.description": "도적 카드를 [blue]{Cards}[/blue]{Cards:plural:장|장} 얻습니다.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.title": "금색",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.description": "성기사 카드를 [blue]{Cards}[/blue]{Cards:plural:장|장} 얻습니다.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.title": "보라",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.description": "학자 카드를 [blue]{Cards}[/blue]{Cards:plural:장|장} 얻습니다."
+}

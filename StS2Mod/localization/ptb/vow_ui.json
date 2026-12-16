@@ -1,0 +1,8 @@
+{
+  "RELIC_REWARD.title": "Recompensa de Relíquia",
+  "RELIC_REWARD.description": "Uma relíquia que você pode obter após vencer um combate.",
+  "UNKNOWN_ROOM.title": "? Sala",
+  "UNKNOWN_ROOM.description": "Um nó desconhecido do mapa que pode levar a um evento, combate, loja ou tesouro.",
+  "HOLY_SMITE_MULTIPLIER.title": "Punição Sagrada",
+  "HOLY_SMITE_MULTIPLIER.description": "[gold]Força e outros bônus de dano se aplicam ao dano base, não ao dano final.[/gold]"
+}

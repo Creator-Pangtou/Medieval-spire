@@ -1,0 +1,177 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1" InitialTargets="CheckDependencyPaths">
+    <!--
+      § StS2PathDiscovery.props：自动探测游戏路径（Sts2Path / Sts2DataDir / ModsPath）。
+      § local.props：显式覆盖游戏路径或设置 GodotPath，可选（未建则走自动探测）。
+    -->
+    <Import Project=".\Sts2PathDiscovery.props"/>
+    <Import Project=".\local.props" Condition="Exists('.\local.props')"/>
+    <ItemGroup>
+        <EmbeddedResource Include="StS2ModCode/BardCode/Vfx/Finale/*.png;StS2ModCode/BardCode/Vfx/Finale/*.wav" LogicalName="BardFinale.%(Filename)%(Extension)" />
+        <EmbeddedResource Include="StS2ModCode/ThiefCode/Vfx/Coin/*.png;StS2ModCode/ThiefCode/Vfx/Coin/*.wav" LogicalName="ThiefCoin.%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <!-- 允许访问原本 private/protected 成员（游戏内部 API） -->
+        <Publicize>true</Publicize>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+        <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
+        <PathMap>$(AppOutputBase)=.\</PathMap>
+        <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+
+        <!--
+          部署目录名与 dll/json/pdb/pck 文件名必须 = manifest id（README 安装说明与游戏加载器都按
+          <id>.<ext> 找文件），而工程名是 StS2Mod。以前这里用 $(MSBuildProjectName)：
+          不带 -p:ModsPath 的普通构建会把 StS2Mod.json（id 已是 StS2ModBeta）装进 mods/StS2Mod/，
+          与 mods/StS2ModBeta 形成**同 id 双副本**，启动即报「存在多个id为StS2ModBeta的模组」
+          （2026-12-10 实机）。现在两类构建都落到 $(ModId)/ 且文件按 id 命名。
+        -->
+        <ModId>StS2ModBeta</ModId>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <!-- 本机 StS2 平台相关的架构警告可忽略；模组应面向全平台 (MSIL) 编译 -->
+        <NoWarn>$(NoWarn);MSB3270</NoWarn>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <!--
+          本树面向 public-beta（0.111）：定义 BETA 符号。
+          这样**两棵树可以放逐字节相同的源文件**，版本差异在文件内用 `#if BETA` 二分
+          （吟游侧的 Album / BardCard / Resonance 就是这么写的；SforzandoPower 的
+          ModifyDamageMultiplicative 也多一参，同样靠它）。正式树不定义 BETA，走 #else 分支。
+          ⚠️ 如果这里失效（符号没生效），beta 树会以 CS0115「没有找到合适的覆写」**响亮报错**，
+          不会静默跑错分支 —— 所以不用担心悄悄退化。
+        -->
+        <DefineConstants>$(DefineConstants);BETA</DefineConstants>
+    </PropertyGroup>
+
+    <!-- 引用游戏本体 dll（不复制到输出）。仅当游戏数据目录存在时引用。 -->
+    <ItemGroup Condition="Exists('$(Sts2DataDir)')">
+        <Reference Include="0Harmony">
+            <HintPath>$(Sts2DataDir)/0Harmony.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="sts2">
+            <HintPath>$(Sts2DataDir)/sts2.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <!-- 用 Krafs.Publicizer 把 sts2 的私有/受保护成员公开给模组 -->
+    <ItemGroup Condition="$(Publicize)">
+        <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="All"/>
+        <Publicize Include="sts2" IncludeVirtualMembers="false" IncludeCompilerGeneratedMembers="false" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- 依赖 BaseLib：从 NuGet 拉取（官方模板标准做法） -->
+        <PackageReference Include="Alchyr.Sts2.BaseLib" Version="*" PrivateAssets="All"/>
+        <!-- 编译期分析器：校验本地化和字段定义 -->
+        <PackageReference Include="Alchyr.Sts2.ModAnalyzers" Version="*" />
+        <!-- 本地化文件：ModAnalyzers 需要它们作为 additional files 来校验缺漏 -->
+        <AdditionalFiles Include="StS2Mod/localization/**/*.json"/>
+        <!-- 完整资源（images 等二进制）由下方 GodotPublish 用 Godot 导出，
+             因此 PckPacker 的 quick pck（只含 json）已弃用，改为注释不加载。 -->
+        <!-- <PackageReference Include="BSchneppe.StS2.PckPacker" Version="0.1.1" PrivateAssets="All" /> -->
+    </ItemGroup>
+
+    <!-- 资源目录不作为 C# 编译内容 -->
+    <ItemGroup>
+        <Compile Remove="Content/**" />
+        <Compile Remove="materials/**" />
+        <Compile Remove="shaders/**" />
+        <Compile Remove="images/**" />
+        <EmbeddedResource Remove="Content/**" />
+        <EmbeddedResource Remove="materials/**" />
+        <EmbeddedResource Remove="shaders/**" />
+        <EmbeddedResource Remove="images/**" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include=".gitignore" />
+        <None Include="StS2Mod.json" />
+        <None Include="project.godot"/>
+        <None Include="StS2Mod/**" />
+        <None Include="Content/**" />
+    </ItemGroup>
+
+    <!--
+      Godot 导出前把运行期依赖 dll（sts2/0Harmony/BaseLib）临时放进构建输出目录：
+      Godot 以 headless 打开工程会尝试加载模组程序集扫描脚本，解析不了游戏引用即导出失败
+      （.NET: Failed to load project assembly）。拷贝到 $(TargetDir) 后即可解析。
+      只影响导出时机，不会进入 mods 目录（CopyToModsFolderOnBuild 仅拷 dll/json/pdb 三类固定文件）。
+    -->
+    <Target Name="CopyExportDepsToOutput" AfterTargets="Build" BeforeTargets="GodotPublish"
+            Condition="'$(GodotPath)' != '' and Exists('$(GodotPath)')">
+        <PropertyGroup>
+            <_NuGetPkgRoot Condition="'$(NuGetPackageRoot)' != ''">$(NuGetPackageRoot)</_NuGetPkgRoot>
+            <_NuGetPkgRoot Condition="'$(_NuGetPkgRoot)' == ''">$(USERPROFILE)\.nuget\packages</_NuGetPkgRoot>
+        </PropertyGroup>
+        <ItemGroup>
+            <_ExportDep Include="$(Sts2DataDir)/sts2.dll"/>
+            <_ExportDep Include="$(Sts2DataDir)/0Harmony.dll"/>
+            <_ExportDep Include="$(_NuGetPkgRoot)/alchyr.sts2.baselib/*/lib/net9.0/BaseLib.dll"/>
+        </ItemGroup>
+        <Copy SourceFiles="@(_ExportDep)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true"/>
+    </Target>
+
+    <!--
+      Godot 导出出完整 .pck（含 images 等二进制资源，PckPacker 的 quick pck 不含这些）。
+      依赖 export_presets.cfg 里的 "BasicExport" 预设 + 本地.props 的 GodotPath。
+      在 Build 之后运行，早于 CopyToModsFolderOnBuild 拷贝 pck 到 mods 目录。
+    -->
+    <!--
+      manifest id 是 StS2ModBeta，而 pck 里的资源根是 StS2Mod —— 引擎按
+      res://{manifest.id}/localization/ 找本地化，于是会扑空、所有词条退化成原始 key。
+      修法：导出前把本地化再复制一份到 pck 里的 res://StS2ModBeta/localization/。
+      必须早于 GodotPublish，否则导出的是旧副本。
+      （正式版没这个问题：它的 id 就是 StS2Mod，与资源根一致。
+        吟游 beta 是同一套做法，见 BardMod-beta 的 SyncBetaLocAlias。）
+    -->
+    <Target Name="SyncBetaLocAlias" BeforeTargets="GodotPublish">
+        <ItemGroup>
+            <_BetaLoc Include="StS2Mod/localization/**/*.json"/>
+        </ItemGroup>
+        <Copy SourceFiles="@(_BetaLoc)"
+              DestinationFiles="@(_BetaLoc->'StS2ModBeta/localization/%(RecursiveDir)%(Filename)%(Extension)')"
+              SkipUnchangedFiles="true"/>
+    </Target>
+
+    <Target Name="GodotPublish" AfterTargets="Build" Condition="'$(GodotPath)' != '' and Exists('$(GodotPath)') and '$(IsInnerGodotExport)' != 'true'">
+        <Message Text="Exporting Godot .pck (full resources) to mods folder" Importance="high"/>
+        <MakeDir Directories="$(ModsPath)$(ModId)" />
+        <Exec Command="&quot;$(GodotPath)&quot; --headless --export-pack &quot;BasicExport&quot; &quot;$(ModsPath)$(ModId)/$(ModId).pck&quot;"
+              EnvironmentVariables="IsInnerGodotExport=true;MSBUILDDISABLENODEEREUSE=1"
+              WorkingDirectory="$(MSBuildProjectDirectory)"
+              ContinueOnError="WarnAndContinue"/>
+    </Target>
+
+    <!-- 构建前校验：找不到游戏数据目录就报错，避免迷惑性编译错误 -->
+    <Target Name="CheckDependencyPaths">
+        <Error
+            Text=" Slay the Spire 2 data not found at path '$(Sts2DataDir)'"
+            Condition="'$(Sts2DataDir)' == '' or !Exists('$(Sts2DataDir)')" />
+    </Target>
+
+    <!-- 构建后自动把 dll/json/pdb 复制到游戏 mods 文件夹，实现"一键装机"。
+         目标目录与文件名统一用 manifest id（$(ModId)）——见上方 PropertyGroup 注释。 -->
+    <Target Name="CopyToModsFolderOnBuild" AfterTargets="Build">
+        <Message Text="Copying .dll .pdb and .json to mods folder." Importance="high" />
+        <MakeDir Directories="$(ModsPath)$(ModId)" />
+        <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(ModsPath)$(ModId)/$(ModId).dll" />
+        <Copy SourceFiles="$(MSBuildProjectName).json" DestinationFiles="$(ModsPath)$(ModId)/$(ModId).json" />
+        <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFiles="$(ModsPath)$(ModId)/$(ModId).pdb" />
+    </Target>
+
+    <!-- PckPacker 生成的 .pck 也拷到 mods 目录（需要在 local.props 设 GodotPath） -->
+    <Target Name="CopyQuickPck" AfterTargets="PackPck" Condition="Exists('$(PckPackerOutputPath)') And '$(PckPackerSkipped)' != 'true'">
+        <Message Text="Copying quick .pck to mods folder." Importance="high"/>
+        <Copy SourceFiles="$(PckPackerOutputPath)"
+              DestinationFolder="$(ModsPath)$(ModId)" />
+    </Target>
+    <Import Project="CardEffects/CardEffects.targets" />
+</Project>

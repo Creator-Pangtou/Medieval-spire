@@ -1,0 +1,18 @@
+{
+  "OPTION_BLEND.name": "Misturar Incenso",
+  "OPTION_BLEND.description": "Abra seu sachê para instalar, trocar ou remover ervas.",
+  "OPTION_BLEND.free_count": "Misturas grátis: {count}",
+  "OPTION_BLEND.tray_title": "Misturar Incenso",
+  "OPTION_BLEND.tray_hint": "Arraste ervas para os espaços para instalá-las ou trocá-las. Arraste uma erva instalada de volta para a coleção abaixo para removê-la.",
+  "OPTION_BLEND.collection_title": "Coleção de Ervas",
+  "OPTION_BLEND.slot_empty": "Vazio",
+  "OPTION_BLEND.done_button": "Concluído",
+  "OPTION_BLEND.boss_limit": "Só é possível equipar uma erva de chefe por vez — desequipe a atual primeiro.",
+  "SPICE_VIEWER.title": "Coleção de Ervas",
+  "SPICE_VIEWER.description": "Veja as ervas que você coletou nesta jornada.",
+  "SPICE_VIEWER.equipped": "Ervas Equipadas",
+  "SPICE_VIEWER.collection": "Todas as Ervas",
+  "SPICE_VIEWER.close": "Fechar",
+  "OPTION_PRAY.name": "Orar",
+  "OPTION_PRAY.description": "Transforme [green]Fé[/green] em [green]Autotranscendência[/green]."
+}

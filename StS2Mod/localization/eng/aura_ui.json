@@ -1,0 +1,7 @@
+{
+  "AURA_PILE.title": "Aura Pile",
+  "AURA_PILE.description": "Currently active Auras. When an Aura's effect ends, the card then enters your discard pile or exhaust pile.",
+  "AURA_PILE.empty": "No active Auras.",
+  "AURA_PILE.info": "Aura Pile",
+  "AURA_PILE.remaining": "{Turns} turn(s) remaining"
+}

@@ -1,0 +1,61 @@
+// ============================================================================
+// 模板 1：战斗开始一次性效果（仿现有神秘香囊 SecretRemedy）
+// ============================================================================
+// 激活步骤：
+//   1. 复制本文件到 ../你的类名.cs（Relics 目录下），改类名（类名 -> id）：
+//      类名 PlagueVial        -> id STS2MOD-PLAGUE_VIAL
+//   2. 本地化：zhs/relics.json 与 eng/relics.json 各加：
+//      "STS2MOD-PLAGUE_VIAL.title":        "鼠疫药瓶",
+//      "STS2MOD-PLAGUE_VIAL.description":  "#战斗开始时，获得 {PoisonPower} 层*中毒*。",
+//      "STS2MOD-PLAGUE_VIAL.flavor":       "风味文本。"
+//      （描述里的 {PoisonPower} 对应下方 CanonicalVars 的 PowerVar 名字）
+//   3. 图标：python arts/make_relic_art.py <源图> plague_vial
+//   4. dotnet build，进游戏验证。
+// ============================================================================
+
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using BaseLib.Utils;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Relics;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models.Powers;
+using StS2Mod.StS2ModCode.Character;
+
+namespace StS2Mod.StS2ModCode.Relics;
+
+/// <summary>
+/// TODO 改成你的遗物名。
+/// 效果：战斗开始时，给予自身 {PoisonPower} 层中毒。
+/// </summary>
+[Pool(typeof(PlagueDoctorRelicPool))]   // 放进角色遗物池 = 只在瘟疫医生局出现（必备，漏了运行崩溃）
+public sealed class TemplateCombatStartRelic : StS2Relic
+{
+    // TODO 稀有度对照表（relics.md）：
+    //   Common 50% / Uncommon 33% / Rare 17% 进战利品池；Shop 商店；Starter 不进任何桶
+    //   （须角色 StartingRelics 显式挂载）。
+    public override RelicRarity Rarity => RelicRarity.Common;
+
+    // 可数参数：描述里的 {PoisonPower} 占位符取值来源（名字 = PowerVar 的泛型类名）。
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new PowerVar<PoisonPower>(3m)
+    ];
+
+    // 悬停提示：power 图标说明（可加多个，如同时给 疫病+中毒）。
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<PoisonPower>()
+    ];
+
+    // 效果钩子：战斗开始（Flash() 播放遗物闪光）。
+    public override async Task BeforeCombatStart()
+    {
+        Flash();
+        await PowerCmd.Apply<PoisonPower>(new ThrowingPlayerChoiceContext(), Owner.Creature, DynamicVars["PoisonPower"].BaseValue, Owner.Creature, null);
+        // PowerCmd.Apply 签名：<T>(choiceContext, 目标, 层数, applier, null)
+        // 注意：层数必须 > 0（0 层会被 Apply 流程跳过，挂不上）。
+    }
+}

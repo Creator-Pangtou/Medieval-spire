@@ -1,0 +1,16 @@
+{
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.BONE_TEA.description": "Pague [red]{BoneTeaCost}[/red] de [gold]Ouro[/gold] e depois fuja com 200 de [gold]Ouro[/gold]. {BoneTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.EMBER_TEA.description": "Pague [red]{EmberTeaCost}[/red] de [gold]Ouro[/gold] e depois fuja com 200 de [gold]Ouro[/gold]. {EmberTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.TEA_OF_DISCOURTESY.description": "Fuja com 200 de [gold]Ouro[/gold]. {TeaOfDiscourtesyDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.description": "Você tropeça numa cabana mal iluminada e se vê imerso num espaço muito tranquilo, com uma variedade obsessiva de chás.\n\nO homem lá dentro aponta para uma seleção de [green]chás[/green], cada um etiquetado caprichosamente com um [gold]preço exorbitante[/gold].\n\nComo ladrão, diante de um vigarista desses, você decide fugir com 200 do ouro dele.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.title": "Ciano",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.description": "Obtenha [blue]{Cards}[/blue] {Cards:plural:carta|cartas} de Médico da Peste.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.title": "Bege",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.description": "Obtenha [blue]{Cards}[/blue] {Cards:plural:carta|cartas} de Bardo.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.title": "Preto",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.description": "Obtenha [blue]{Cards}[/blue] {Cards:plural:carta|cartas} de Ladrão.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.title": "Dourado",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.description": "Obtenha [blue]{Cards}[/blue] {Cards:plural:carta|cartas} de Paladino.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.title": "Roxo",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.description": "Obtenha [blue]{Cards}[/blue] {Cards:plural:carta|cartas} de Erudita."
+}

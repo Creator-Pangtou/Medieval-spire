@@ -1,0 +1,9 @@
+{
+  "SOFT_SHOES_GIFT.title": "軟底鞋",
+  "SOFT_SHOES_GIFT.description": "獲得{Amount:energyIcons()}。",
+  "GRAPPLING_HOOK_GIFT.title": "爪鉤",
+  "GRAPPLING_HOOK_GIFT.description": "抽{Amount}張牌。",
+  "FATED_SHADOW_ESSENCE.title": "殞命暗影",
+  "FATED_SHADOW_ESSENCE.hover": "這張牌始終是你打出的上一張牌的複製。",
+  "TENDER_CARE_HOARD.descriptionLine": "[gold]守藏[/gold]：這張牌的耗能減少{Stacks}。"
+}

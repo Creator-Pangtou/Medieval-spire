@@ -1,0 +1,7 @@
+{
+  "AURA_PILE.title": "オーラ札",
+  "AURA_PILE.description": "現在発動中のオーラ。オーラの効果が終了すると、そのカードは捨て札または廃棄札に入る。",
+  "AURA_PILE.empty": "発動中のオーラはない。",
+  "AURA_PILE.info": "オーラ札",
+  "AURA_PILE.remaining": "残り{Turns}ターン"
+}

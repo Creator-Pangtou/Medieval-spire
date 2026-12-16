@@ -1,0 +1,51 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://StS2Mod/images/char_select/plague_doctor/background.png" id="1_bg"]
+[ext_resource type="Texture2D" path="res://StS2Mod/images/char_select/plague_doctor/particle_dot.png" id="2_dot"]
+[ext_resource type="Script" path="res://StS2ModCode/Scenes/CharSelectCyanParticles.cs" id="3_gd"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_cyan"]
+offsets = PackedFloat32Array(0, 0.1, 0.5, 0.9, 1)
+colors = PackedColorArray(0.114, 0.851, 0.686, 0, 0.114, 0.851, 0.686, 0.55, 0.114, 0.851, 0.686, 0.28, 0.114, 0.851, 0.686, 0.05, 0.114, 0.851, 0.686, 0)
+
+[node name="PlagueDoctorBg" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CyanParticles" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+texture = ExtResource("2_dot")
+script = ExtResource("3_gd")
+position = Vector2(960, 540)
+emitting = true
+amount = 140
+lifetime = 9.0
+lifetime_randomness = 0.35
+direction = Vector2(-1, 0)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 20.0
+initial_velocity_max = 80.0
+scale_amount_min = 0.8
+scale_amount_max = 3.2
+color_ramp = SubResource("Gradient_cyan")
+emission_shape = 1
+emission_rect_extents = Vector2(1200, 540)

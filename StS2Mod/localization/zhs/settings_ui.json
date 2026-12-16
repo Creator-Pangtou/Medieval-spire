@@ -1,0 +1,11 @@
+{
+  "STS2MOD.mod_title": "Medieval Spire",
+  "STS2MOD-CHARACTERS.title": "角色开关",
+  "STS2MOD-CHARACTERS.hover.desc": "取消勾选 = 重启后该角色及其卡池、卡牌、遗物、药水不再注册。多人联机时所有玩家的角色开关必须与主机完全一致。",
+  "STS2MOD-CHARACTERS_HINT.title": "取消勾选的角色在重启游戏后会完全移除：角色本体、卡池、卡牌、遗物、药水都不再注册，选人、随机角色、图鉴与奖励里都不会出现。极少数被其他角色随机效果引用的内部 power 会保留（只会在那些随机效果里出现，不会作为可选角色内容出现）。使用该角色的旧存档可能无法读取；需要时重新勾选并重启。",
+  "STS2MOD-CHARACTERS_MP_HINT.title": "多人联机：所有玩家的四个角色开关必须与主机完全一致，否则游戏会以 ModelDb 版本不匹配拒绝加入。",
+  "STS2MOD-STEAL_SOURCES.title": "允许偷取卡牌的角色",
+  "STS2MOD-STEAL_SOURCES.hover.desc": "勾选 = 允许盗贼取用这个角色的卡牌；取消勾选 = 该角色从盗贼的一切跨颜色来源里消失（开局偷取、手法、千面、复用、随机应变…）。改动从下一局开始生效（本局已开跑的不受影响），已经拿到的牌也不会消失。",
+  "STS2MOD-STEAL_SOURCES_HINT.title": "盗贼的「其他颜色」来源只从勾选的角色里取牌。多人联机时这项设置按玩家各自生效。",
+  "STS2MOD-STEAL_SOURCES_NONE.title": "没有检测到其他角色。"
+}

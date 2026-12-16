@@ -1,0 +1,7 @@
+{
+  "AURA_PILE.title": "Pile d'auras",
+  "AURA_PILE.description": "Auras actuellement actives. Lorsqu'un effet d'aura prend fin, la carte rejoint alors votre défausse ou votre pile d'épuisement.",
+  "AURA_PILE.empty": "Aucune aura active.",
+  "AURA_PILE.info": "Pile d'auras",
+  "AURA_PILE.remaining": "{Turns} tour(s) restant(s)"
+}

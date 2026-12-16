@@ -1,0 +1,11 @@
+{
+  "STS2MOD.mod_title": "Medieval Spire",
+  "STS2MOD-CHARACTERS.title": "Character switches",
+  "STS2MOD-CHARACTERS.hover.desc": "Unchecked: after a restart, this character, its card pool, cards, relics and potions are no longer registered. Every player's switches must match the host's in multiplayer.",
+  "STS2MOD-CHARACTERS_HINT.title": "Unchecked characters are fully removed after a restart: the character, card pool, cards, relics and potions are no longer registered, so they do not appear in character select, random rolls, the compendium or rewards. A few internal powers referenced by other characters' random effects remain registered (they only appear through those random effects, never as selectable character content). Existing saves that use a disabled character may fail to load; re-enable it and restart if needed.",
+  "STS2MOD-CHARACTERS_MP_HINT.title": "Multiplayer: every player's four character switches must match the host's exactly, otherwise the game rejects the join with a ModelDb version mismatch.",
+  "STS2MOD-STEAL_SOURCES.title": "Characters the Thief may take cards from",
+  "STS2MOD-STEAL_SOURCES.hover.desc": "Checked: the Thief may take cards from this character. Unchecked: this character disappears from every cross-color source, such as the starting steal, Technique, Thousand Faces and Reuse. Changes apply from your next run; a run already in progress is unaffected, and cards you already own stay.",
+  "STS2MOD-STEAL_SOURCES_HINT.title": "The Thief only draws from checked characters. In multiplayer this setting applies per player.",
+  "STS2MOD-STEAL_SOURCES_NONE.title": "No other characters detected."
+}

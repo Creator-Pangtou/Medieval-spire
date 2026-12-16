@@ -1,0 +1,11 @@
+{
+  "STS2MOD.mod_title": "Medieval Spire",
+  "STS2MOD-CHARACTERS.title": "Activación de personajes",
+  "STS2MOD-CHARACTERS.hover.desc": "Desmarcado: tras reiniciar, este personaje, su grupo de cartas, sus cartas, reliquias y pociones dejan de estar registrados. En multijugador, los interruptores de todos los jugadores deben coincidir con los del anfitrión.",
+  "STS2MOD-CHARACTERS_HINT.title": "Los personajes desmarcados se eliminan por completo tras reiniciar: el personaje, su grupo de cartas, sus cartas, reliquias y pociones dejan de estar registrados, así que no aparecen en la selección de personajes, las tiradas aleatorias, el compendio ni las recompensas. Unos pocos poderes internos a los que hacen referencia los efectos aleatorios de otros personajes siguen registrados (solo aparecen a través de esos efectos aleatorios, nunca como contenido de personaje seleccionable). Las partidas guardadas que usen un personaje desactivado pueden no cargarse; vuelve a activarlo y reinicia si es necesario.",
+  "STS2MOD-CHARACTERS_MP_HINT.title": "Multijugador: los cuatro interruptores de personaje de cada jugador deben coincidir exactamente con los del anfitrión; de lo contrario, el juego rechaza la unión por un desajuste de versión del ModelDb.",
+  "STS2MOD-STEAL_SOURCES.title": "Personajes de los que el Ladrón puede robar cartas",
+  "STS2MOD-STEAL_SOURCES.hover.desc": "Marcado: el Ladrón puede tomar cartas de este personaje. Desmarcado: este personaje desaparece de todas las fuentes de otros colores, como el robo inicial, Técnica, Mil caras y Reutilizar. Los cambios se aplican desde tu próxima partida; una partida en curso no se ve afectada y las cartas que ya tengas se conservan.",
+  "STS2MOD-STEAL_SOURCES_HINT.title": "El Ladrón solo toma cartas de personajes marcados. En multijugador, esta opción se aplica a cada jugador.",
+  "STS2MOD-STEAL_SOURCES_NONE.title": "No se han detectado otros personajes."
+}

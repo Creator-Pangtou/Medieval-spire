@@ -1,0 +1,8 @@
+{
+  "RELIC_REWARD.title": "レリック報酬",
+  "RELIC_REWARD.description": "戦闘に勝利した後に獲得できるレリック。",
+  "UNKNOWN_ROOM.title": "「？」部屋",
+  "UNKNOWN_ROOM.description": "イベント、戦闘、ショップ、宝物のいずれかにつながる可能性がある、正体不明のマップノード。",
+  "HOLY_SMITE_MULTIPLIER.title": "聖なる一撃",
+  "HOLY_SMITE_MULTIPLIER.description": "[gold]筋力などのダメージボーナスは、最終ダメージではなく基礎ダメージに適用される。[/gold]"
+}

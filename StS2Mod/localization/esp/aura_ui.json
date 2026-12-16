@@ -1,0 +1,7 @@
+{
+  "AURA_PILE.title": "Pila de auras",
+  "AURA_PILE.description": "Auras activas en este momento. Cuando termina el efecto de un Aura, la carta entra en tu mazo de descarte o en tu pila de agotamiento.",
+  "AURA_PILE.empty": "No hay Auras activas.",
+  "AURA_PILE.info": "Pila de auras",
+  "AURA_PILE.remaining": "{Turns} turno(s) restante(s)"
+}

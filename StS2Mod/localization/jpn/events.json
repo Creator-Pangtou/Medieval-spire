@@ -1,0 +1,16 @@
+{
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.BONE_TEA.description": "[red]{BoneTeaCost}[/red][gold]ゴールド[/gold]を支払い、その後200[gold]ゴールド[/gold]を奪い去る。{BoneTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.EMBER_TEA.description": "[red]{EmberTeaCost}[/red][gold]ゴールド[/gold]を支払い、その後200[gold]ゴールド[/gold]を奪い去る。{EmberTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.TEA_OF_DISCOURTESY.description": "200[gold]ゴールド[/gold]を奪い去る。{TeaOfDiscourtesyDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.description": "薄暗い小屋に迷い込むと、執念を感じさせるほど多種多様なお茶に囲まれた、とても穏やかな空間が広がっていた。\n\n中にいた男が、[green]お茶[/green]の数々を手で示す。どれも[gold]法外な値段[/gold]の札が丁寧に付けられている。\n\n盗賊である自分は、こんな詐欺師を前に、彼のゴールドを200奪い去ることにした。",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.title": "シアン",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.description": "[blue]{Cards}[/blue]枚のペスト医師カードを獲得する。",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.title": "ベージュ",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.description": "[blue]{Cards}[/blue]枚の吟遊詩人カードを獲得する。",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.title": "黒",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.description": "[blue]{Cards}[/blue]枚の盗賊カードを獲得する。",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.title": "金",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.description": "[blue]{Cards}[/blue]枚の聖騎士カードを獲得する。",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.title": "紫",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.description": "[blue]{Cards}[/blue]枚の学者カードを獲得する。"
+}

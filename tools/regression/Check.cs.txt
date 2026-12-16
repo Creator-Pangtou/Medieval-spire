@@ -1,0 +1,152 @@
+global using System;
+global using System.Collections.Generic;
+global using System.Linq;
+global using System.Threading.Tasks;
+global using MegaCrit.Sts2.Core.Models;
+global using MegaCrit.Sts2.Core.Entities.Players;
+global using MegaCrit.Sts2.Core.Multiplayer.Serialization;
+global using StS2Mod.StS2ModCode.Spices;
+using StS2Mod.BardCode.Utils;
+using StS2Mod.StS2ModCode.Animation;
+using BaseLib.Abstracts;
+
+// Only replace engine services. Compile the production message codecs, session, clock and energy scope.
+namespace Godot { public static class GD { public static void PushWarning(string text) {} } }
+namespace MegaCrit.Sts2.Core.Models { public record ModelId(int Id); public class CardModel {} }
+namespace MegaCrit.Sts2.Core.Context { public static class LocalContext { public static ulong? NetId = 1; } }
+namespace MegaCrit.Sts2.Core.Runs { public class RunManager {
+    public static RunManager Instance = new(); public RunManager State => this; public int TotalFloor = 7;
+} }
+namespace MegaCrit.Sts2.Core.Entities.Players { public class Player {
+    public ulong NetId = 2; public Player RunState => this; public int TotalFloor = 7;
+    public Player PlayerCombatState => this; public int Energy = 3;
+} }
+namespace MegaCrit.Sts2.Core.GameActions.Multiplayer { public class PlayerChoiceContext {} }
+namespace MegaCrit.Sts2.Core.Commands { public static class CardCmd {
+    public static Action? Check;
+    public static async Task AutoPlay(object context, CardModel card, object? target) { await Task.Yield(); Check?.Invoke(); }
+} }
+namespace MegaCrit.Sts2.Core.Multiplayer.Serialization {
+    public interface IPacketSerializable {}
+    public class PacketWriter {
+        public Queue<object> Items = new();
+        public void WriteInt(int n) => Items.Enqueue(n);
+        public void WriteBool(bool b) => Items.Enqueue(b);
+        public void WriteString(string s) => Items.Enqueue(s);
+        public void WriteFullModelId(ModelId id) => Items.Enqueue(id);
+        public void WriteFullModelIdList(List<ModelId> ids) { WriteInt(ids.Count); ids.ForEach(WriteFullModelId); }
+    }
+    public class PacketReader(Queue<object> items) {
+        public int ReadInt() => (int)items.Dequeue();
+        public string ReadString() => (string)items.Dequeue();
+        public bool ReadBool() => (bool)items.Dequeue();
+        public ModelId ReadFullModelId() => (ModelId)items.Dequeue();
+    }
+}
+namespace BaseLib.Abstracts {
+    public interface ICustomMessage {}
+    public static class CustomMessageWrapper {
+        public static Action<ICustomMessage>? OnSend;
+        public static void Send(ICustomMessage msg) => OnSend?.Invoke(msg);
+    }
+}
+namespace StS2Mod.StS2ModCode {
+    public class MainFile {
+        public static string ModId = "test";
+        public static MainFile Logger = new();
+        public void Warn(string s) {} public void Info(string s) {}
+    }
+}
+namespace StS2Mod.StS2ModCode.Spices {
+    public static class SpiceLoadout {
+        public const int HardMaxSlots = 12;
+        public const string FreeBlendsKey = "free";
+        public static SpiceSaveData Live = new() { Owned = [new(1)], Counters = { ["free"] = 1 } };
+        public static int Failures, Applied;
+        public static SpiceSaveData Get(Player p) => Live;
+        public static int GetFreeBlends(Player p) => Live.Counters["free"];
+        public static SpiceSaveData SnapshotWithSlots(Player p, IReadOnlyList<ModelId?> slots)
+            => new() { Owned = [..Live.Owned], Equipped = [..slots], Counters = new(Live.Counters) };
+        public static void ApplyEquip(Player p, IReadOnlyList<ModelId?> slots) => throw new Exception("unexpected fallback");
+        public static bool ApplyNetworkSnapshot(Player p, SpiceSaveData d) {
+            if (Failures-- > 0) return false;
+            Live = d; Applied++; return true;
+        }
+    }
+}
+
+class Check {
+    static void Assert(bool ok, string label) {
+        if (!ok) throw new Exception(label);
+        Console.WriteLine("PASS " + label);
+    }
+    static async Task Main() {
+        foreach (int count in new[]{4,7,12}) {
+            var data = new SpiceSaveData { Counters = { ["free"] = 2 } };
+            for (int i=0;i<count;i++) { data.Owned.Add(new(i)); data.Equipped.Add(i==1 ? null : new(i)); }
+            var w = new PacketWriter(); data.Serialize(w);
+            var copy = new SpiceSaveData(); copy.Deserialize(new(w.Items));
+            Assert(copy.Equipped.SequenceEqual(data.Equipped) && copy.Counters["free"]==2 && w.Items.Count==0, $"slots {count}");
+        }
+        var p = new Player();
+        var session = BlendSession.Begin(p);
+        bool free = true;
+        CustomMessageWrapper.OnSend = _ => throw new Exception();
+        Assert(!BlendSession.Commit(p,session,[new(1)],ref free) && SpiceLoadout.GetFreeBlends(p)==1, "failed send preserves free count");
+        BlendSession.ClearTransient();
+        session = BlendSession.Begin(p);
+        BlendSlotsMessage incoming = new();
+        CustomMessageWrapper.OnSend = msg => { var w=new PacketWriter(); ((BlendSlotsMessage)msg).Serialize(w); incoming.Deserialize(new(w.Items)); };
+        Assert(BlendSession.Commit(p,session,[new(1)],ref free) && SpiceLoadout.GetFreeBlends(p)==0, "commit once");
+        BlendSession.ClearTransient();
+        SpiceLoadout.Live.Counters["free"]=1;
+        incoming.HandleMessage(2);
+        Assert(SpiceLoadout.GetFreeBlends(p)==1 && SpiceLoadout.Applied==0,"early result deferred");
+        BlendSession.ClearTransient(true);
+        session=BlendSession.Begin(p);
+        var result=await BlendSession.WaitForCommit(p,session,false).WaitAsync(TimeSpan.FromSeconds(1));
+        Assert(result==(true,true) && SpiceLoadout.Live.Counters.Count==1 && SpiceLoadout.GetFreeBlends(p)==0,"free flag + metadata stripped");
+        BlendSession.Finish(session);
+        incoming.HandleMessage(2);
+        session=BlendSession.Begin(p);
+        Assert(!session.Reply.Task.IsCompleted,"duplicate ignored");
+        int cancels=0;
+        CustomMessageWrapper.OnSend = msg => { if(msg is BlendSlotsMessage {Committed:false}) cancels++; };
+        BlendSession.Cancel(session); BlendSession.Cancel(session);
+        Assert(cancels==1,"cancel once");
+        BlendSession.ClearTransient();
+        session=BlendSession.Begin(p);
+        var wait=BlendSession.WaitForCommit(p,session,false);
+        BlendSession.AbortPending(2,"disconnect");
+        Assert(!(await wait).Success,"disconnect releases waiter");
+        BlendSession.ClearTransient();
+        session=BlendSession.Begin(p);
+        SpiceLoadout.Failures=1;
+        CustomMessageWrapper.OnSend = msg => { if(msg is BlendRetryMessage) incoming.HandleMessage(2); };
+        incoming.HandleMessage(2);
+        Assert((await BlendSession.WaitForCommit(p,session,false)).Success,"retry snapshot");
+        BlendSession.ClearTransient();
+        session=BlendSession.Begin(p);
+        SpiceLoadout.Failures=2;
+        incoming.HandleMessage(2);
+        Assert(!(await BlendSession.WaitForCommit(p,session,false)).Success,"failed snapshot rejected");
+        var previous=AutoPlayEnergySnapshot.Enter(p);
+        async Task Batch(){
+            await Task.Yield();
+            p.Energy=1;
+            var outer=AutoPlayEnergySnapshot.Enter(p);
+            Assert(AutoPlayEnergySnapshot.TryGet(p,out int v) && v==1,"nested energy");
+            AutoPlayEnergySnapshot.Restore(outer);
+            MegaCrit.Sts2.Core.Commands.CardCmd.Check=()=>Assert(!AutoPlayEnergySnapshot.TryGet(p,out _),"single isolated");
+            await AutoPlayEnergySnapshot.PlaySingle(new(),new());
+            Assert(AutoPlayEnergySnapshot.TryGet(p,out v) && v==3,"outer restored");
+        }
+        var task=Batch();
+        AutoPlayEnergySnapshot.Restore(previous);
+        await task;
+        Assert(!AutoPlayEnergySnapshot.TryGet(p,out _),"outside batch");
+        double t=0; int idx=0;
+        Assert(SequenceClock.Tick(ref t,1.25,8,4,true,ref idx,out bool done) && !done && idx==2, "loop catch-up");
+        Assert(SequenceClock.Tick(ref t,0.25,8,4,false,ref idx,out done) && done && idx==3, "hold last frame");
+    }
+}

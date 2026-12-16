@@ -1,0 +1,8 @@
+{
+  "RELIC_REWARD.title": "遗物奖励",
+  "RELIC_REWARD.description": "赢得战斗后可以获得的遗物。",
+  "UNKNOWN_ROOM.title": "?房间",
+  "UNKNOWN_ROOM.description": "地图上的未知节点，可能通向事件、战斗、商店或宝藏。",
+  "HOLY_SMITE_MULTIPLIER.title": "至圣斩",
+  "HOLY_SMITE_MULTIPLIER.description": "[gold]力量等伤害加成作用于基础伤害，而不是最终伤害。[/gold]"
+}

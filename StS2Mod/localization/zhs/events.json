@@ -1,0 +1,16 @@
+{
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.BONE_TEA.description": "支付[red]{BoneTeaCost}[/red][gold]金币[/gold]，并顺走200[gold]金币[/gold]。{BoneTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.EMBER_TEA.description": "支付[red]{EmberTeaCost}[/red][gold]金币[/gold]，并顺走200[gold]金币[/gold]。{EmberTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.TEA_OF_DISCOURTESY.description": "顺走200[gold]金币[/gold]。{TeaOfDiscourtesyDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.description": "你不知怎么晃进了一个灯光昏暗的小棚屋，发现里面的空间感觉非常和平，四周摆满了种类繁多的茶叶。\n\n屋子里面的男人做出手势，让你去看一批[green]茶叶[/green]，每一种都有雅致的标签告知你茶叶的[gold]高昂价格[/gold]。\n\n作为一名盗贼，面对如此奸商，你下定决心要顺走他200块钱。",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.title": "青色",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.description": "获得[blue]{Cards}[/blue]张瘟疫医生的卡牌。",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.title": "米色",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.description": "获得[blue]{Cards}[/blue]张吟游诗人的卡牌。",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.title": "黑色",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.description": "获得[blue]{Cards}[/blue]张盗贼的卡牌。",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.title": "金色",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.description": "获得[blue]{Cards}[/blue]张圣骑士的卡牌。",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.title": "紫色",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.description": "获得[blue]{Cards}[/blue]张学者的卡牌。"
+}

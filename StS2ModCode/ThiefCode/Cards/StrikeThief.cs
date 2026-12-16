@@ -1,0 +1,41 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.ValueProps;
+
+namespace StS2Mod.ThiefCode.Cards;
+
+/// <summary>
+/// 盗贼的专属打击（Strike）——与所有角色的初始打击效果相同（1 费 6 伤），
+/// 但本质是独立卡牌：卡框/卡图颜色随盗贼卡池。
+/// </summary>
+public sealed class StrikeThief : ThiefCard
+{
+    protected override HashSet<CardTag> CanonicalTags => [CardTag.Strike];
+
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new DamageVar(6m, ValueProp.Move)
+    ];
+
+    public StrikeThief()
+        : base(1, CardType.Attack, CardRarity.Basic, TargetType.AnyEnemy)
+    {
+    }
+
+    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
+    {
+        if (cardPlay.Target is not { } target) return;
+
+        await Attack(DynamicVars.Damage.BaseValue, cardPlay).Targeting(target)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(choiceContext);
+    }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(3m);
+    }
+}

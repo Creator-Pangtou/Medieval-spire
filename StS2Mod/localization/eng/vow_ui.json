@@ -1,0 +1,8 @@
+{
+  "RELIC_REWARD.title": "Relic Reward",
+  "RELIC_REWARD.description": "A relic you can obtain after winning a combat.",
+  "UNKNOWN_ROOM.title": "? Room",
+  "UNKNOWN_ROOM.description": "An unknown map node that may lead to an event, combat, shop, or treasure.",
+  "HOLY_SMITE_MULTIPLIER.title": "Holy Smite",
+  "HOLY_SMITE_MULTIPLIER.description": "[gold]Strength and other damage bonuses apply to the base damage, not the final damage.[/gold]"
+}

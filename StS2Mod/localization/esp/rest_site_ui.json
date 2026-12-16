@@ -1,0 +1,18 @@
+{
+  "OPTION_BLEND.name": "Mezclar incienso",
+  "OPTION_BLEND.description": "Abre tu saquito para instalar, cambiar o retirar hierbas.",
+  "OPTION_BLEND.free_count": "Mezclas gratis: {count}",
+  "OPTION_BLEND.tray_title": "Mezclar incienso",
+  "OPTION_BLEND.tray_hint": "Arrastra hierbas a las ranuras para instalarlas o cambiarlas. Arrastra una hierba instalada de vuelta a la colección de abajo para retirarla.",
+  "OPTION_BLEND.collection_title": "Colección de hierbas",
+  "OPTION_BLEND.slot_empty": "Vacío",
+  "OPTION_BLEND.done_button": "Hecho",
+  "OPTION_BLEND.boss_limit": "Solo se puede equipar una hierba de jefe a la vez: quita primero la actual.",
+  "SPICE_VIEWER.title": "Colección de hierbas",
+  "SPICE_VIEWER.description": "Consulta las hierbas que has recolectado en esta partida.",
+  "SPICE_VIEWER.equipped": "Hierbas equipadas",
+  "SPICE_VIEWER.collection": "Todas las hierbas",
+  "SPICE_VIEWER.close": "Cerrar",
+  "OPTION_PRAY.name": "Rezar",
+  "OPTION_PRAY.description": "Transforma [green]Fe[/green] en [green]Autotrascendencia[/green]."
+}

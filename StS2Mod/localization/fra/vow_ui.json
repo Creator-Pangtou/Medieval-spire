@@ -1,0 +1,8 @@
+{
+  "RELIC_REWARD.title": "Récompense de relique",
+  "RELIC_REWARD.description": "Une relique que vous pouvez obtenir après avoir remporté un combat.",
+  "UNKNOWN_ROOM.title": "? Salle",
+  "UNKNOWN_ROOM.description": "Un nœud de carte inconnu pouvant mener à un événement, un combat, une boutique ou un trésor.",
+  "HOLY_SMITE_MULTIPLIER.title": "Châtiment sacré",
+  "HOLY_SMITE_MULTIPLIER.description": "[gold]La Force et les autres bonus de dégâts s'appliquent aux dégâts de base, et non aux dégâts finaux.[/gold]"
+}

@@ -1,0 +1,18 @@
+{
+  "OPTION_BLEND.name": "お香を調合",
+  "OPTION_BLEND.description": "香袋を開いて、薬草の装着・入れ替え・取り外しを行う。",
+  "OPTION_BLEND.free_count": "無料調合：{count}",
+  "OPTION_BLEND.tray_title": "お香を調合",
+  "OPTION_BLEND.tray_hint": "薬草をスロットにドラッグして装着または入れ替える。装着済みの薬草を下のコレクションへ戻すと取り外せる。",
+  "OPTION_BLEND.collection_title": "薬草コレクション",
+  "OPTION_BLEND.slot_empty": "空き",
+  "OPTION_BLEND.done_button": "完了",
+  "OPTION_BLEND.boss_limit": "ボス用の薬草は同時に1つしか装着できない。先に現在装備中のものを外すこと。",
+  "SPICE_VIEWER.title": "薬草コレクション",
+  "SPICE_VIEWER.description": "今回の冒険で集めた薬草を表示する。",
+  "SPICE_VIEWER.equipped": "装着中の薬草",
+  "SPICE_VIEWER.collection": "すべての薬草",
+  "SPICE_VIEWER.close": "閉じる",
+  "OPTION_PRAY.name": "祈る",
+  "OPTION_PRAY.description": "[green]信仰[/green]を[green]自己超越[/green]に変化させる。"
+}

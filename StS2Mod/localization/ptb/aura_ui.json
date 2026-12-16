@@ -1,0 +1,7 @@
+{
+  "AURA_PILE.title": "Pilha de Auras",
+  "AURA_PILE.description": "Auras ativas no momento. Quando o efeito de uma Aura termina, a carta vai para a sua Pilha de Descarte ou Pilha de Exaustão.",
+  "AURA_PILE.empty": "Nenhuma Aura ativa.",
+  "AURA_PILE.info": "Pilha de Auras",
+  "AURA_PILE.remaining": "{Turns} turno(s) restante(s)"
+}

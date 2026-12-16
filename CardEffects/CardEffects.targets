@@ -1,0 +1,9 @@
+<Project>
+  <ItemGroup>
+    <Compile Remove="$(MSBuildThisFileDirectory)**/*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)**/*.cs" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Assets/*.png;$(MSBuildThisFileDirectory)Assets/*.wav">
+      <LogicalName>MedievalSpire.CardEffects.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

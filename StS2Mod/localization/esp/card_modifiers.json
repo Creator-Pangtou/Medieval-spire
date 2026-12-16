@@ -1,0 +1,9 @@
+{
+  "SOFT_SHOES_GIFT.title": "Zapatos suaves",
+  "SOFT_SHOES_GIFT.description": "Obtienes {Amount:energyIcons()}.",
+  "GRAPPLING_HOOK_GIFT.title": "Garfio",
+  "GRAPPLING_HOOK_GIFT.description": "Robas {Amount} {Amount:plural:carta|cartas}.",
+  "FATED_SHADOW_ESSENCE.title": "Sombra fatídica",
+  "FATED_SHADOW_ESSENCE.hover": "Esta carta es siempre una copia de la última carta que jugaste.",
+  "TENDER_CARE_HOARD.descriptionLine": "[gold]Acopio[/gold]: el costo de esta carta se reduce en {Stacks}."
+}

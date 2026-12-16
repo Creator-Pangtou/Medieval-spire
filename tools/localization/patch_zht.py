@@ -1,0 +1,53 @@
+import json, os
+base='StS2Mod/localization/zht/'
+patches={
+'cards':{
+'STS2MOD-RECOVER.description':'#[gold]消耗[/gold]至多2張[gold]手牌[/gold]，每[gold]消耗[/gold]一張，獲得1層隨機增益和1層隨機減益。',
+'STS2MOD-PREPARATION.description':'#獲得!B!點[gold]格擋[/gold]。\n從手牌中選擇{Cards:diff()}張[gold]保留[/gold]。\n它們下回合首次打出時耗能減少[E]。',
+'STS2MOD-PRE_OP.description':'#抽2張牌。\n獲得[EE]。\n給予自身{PlaguePower:diff()}層[gold]疫病[/gold]。',
+'STS2MOD-BLOOD_ARMOR.description':'#每當你回覆生命值時，獲得等量[gold]格擋[/gold]。',
+'STS2MOD-IMPROVISE.description':'#從三張{IfUpgraded:show:升級過的}不同耗能的卡牌中選擇一張加入你的[gold]手牌[/gold]。\n使其獲得[gold]消耗[/gold]。',
+'STS2MOD-REPRISE.description':'#獲得!B!點[gold]格擋[/gold]。\n從[gold]手牌[/gold]中選擇一張牌。\n使其獲得[gold]回聲[/gold]。',
+'STS2MOD-WARY.description':'#獲得{Block:diff()}點[gold]格擋[/gold]。\n這張牌會被[gold]預謀[/gold]值加成，打出後清空預謀值。',
+'STS2MOD-WASTE_NOT.description':'#失去所有[gold]預謀[/gold]值，將等量{IfUpgraded:show:已升級的|}[gold]工具[/gold]放入[gold]手牌[/gold]。',
+'STS2MOD-UTILIZE.description':'#將所有[gold]狀態[/gold]牌和[gold]詛咒[/gold]牌變化為隨機[gold]工具[/gold]牌，無論它們在哪。',
+'STS2MOD-BOOKMARK_TOKEN.description':'#升級{Cards:diff()}張手牌並在本回合將其[gold]保留[/gold]。',
+'STS2MOD-BROWSE.description':'#造成{Damage:diff()}點傷害。\n將2張[gold]書籤[/gold]加入你的[gold]手牌[/gold]。',
+'STS2MOD-ORGANIZE.description':'#獲得{Block}點[gold]格擋[/gold]。\n選擇至多{RetainCount:diff()}張[gold]手牌[/gold]在本回合將其[gold]保留[/gold]。',
+'STS2MOD-SPELL_CODEX.description':'#將一張隨機[gold]法術牌[/gold]加入你的[gold]手牌[/gold]。\n那張牌在本回合可以免費打出。',
+'STS2MOD-MAINTAIN_LIBRARY.description':'#獲得{Block:diff()}點[gold]格擋[/gold]。\n觸發所有[gold]手牌[/gold]的[gold]守藏[/gold]效果。',
+'STS2MOD-TRANSCRIBE.description':'#選擇一張[gold]手牌[/gold]，為其新增：[gold]法術[/gold]。',
+'STS2MOD-DILIGENCE.description':'#用[gold]書籤[/gold]填滿你的[gold]手牌[/gold]。',
+'STS2MOD-ENDLESS_LEARNING.description':'#每當你的[gold]手牌[/gold]達到上限時，對所有敵人造成{Damage:diff()}點傷害。\n抽99張牌。',
+'STS2MOD-ERUDITE.description':'#只有當你的[gold]手牌[/gold]達到上限時才能打出。\n對所有敵人造成{Damage:diff()}點傷害。',
+'STS2MOD-POLISH.description':'#造成{Damage}點傷害。\n隨機觸發一個[gold]手牌[/gold]中的[gold]守藏[/gold]效果{Times:diff()}次。',
+'STS2MOD-PROGRESS.description':'#每當你在戰鬥中升級一張卡牌，獲得{Block:diff()}點[gold]格擋[/gold]。\n隨機升級1張[gold]手牌[/gold]。',
+'STS2MOD-PHANTOM_DOUBLE.description':'#抽1張牌。\n[gold]守藏[/gold]：對所有敵人造成{Damage:diff()}點傷害。\n在抽牌堆中加入一張此牌的複製。',
+'STS2MOD-MAGIC_RABBIT.description':'#[gold]守藏[/gold]：在下個回合獲得[img]res://StS2Mod/images/charui/scholar/text_energy.png[/img]。\n將這張牌的複製加入[gold]手牌[/gold]。',
+'STS2MOD-DIVINATION.description':'#[gold]法術[/gold]。\n造成{Damage:diff()}點傷害。\n從[gold]抽牌堆[/gold]底的[blue]{CalculatedReveal:diff()}[/blue]張牌中選擇一張，放入抽牌堆頂部。',
+'STS2MOD-EXHIBITION.description':'#造成{Damage:diff()}點傷害。\n觸發所有[gold]手牌[/gold]的[gold]守藏[/gold]效果{Times:diff()}次。',
+},
+'powers':{
+'STS2MOD-TEMPORARY_WISDOM_POWER.smartDescription':'本回合內提升[gold]法術[/gold]牌的強度，下回合開始時移除[blue]{Amount}[/blue]層[gold]智慧[/gold]。',
+'STS2MOD-KNACK_POWER.smartDescription':'在你的回合結束時，選擇至多[blue]{Amount}[/blue]張[gold]手牌[/gold]：可升級的升級，並在本回合將其[gold]保留[/gold]。',
+'STS2MOD-ENDLESS_LEARNING_POWER.smartDescription':'每當你的[gold]手牌[/gold]達到上限時，對所有敵人造成[blue]{Amount}[/blue]點傷害。',
+},
+'relics':{
+'STS2MOD-SNAKE_FLUTE.description':'拾起時，從你的牌組中選擇至多[blue]{Cards}[/blue]張牌，[gold]附魔[/gold]：[purple]蛇行[/purple]。',
+'STS2MOD-TROJAN_HORSE.description':'#每場戰鬥中，當你累計失去[blue]{HpLoss}[/blue]點生命值後，獲得一個額外回合。',
+'STS2MOD-HORSESHOE.description':'拾起時，從你的牌組中選擇至多[blue]{Cards}[/blue]張牌，[gold]附魔[/gold]：[purple]穩定[/purple]。',
+},
+'characters':{
+'STS2MOD-BARD.cardsModifierTitle':'__樂曲卡牌',
+'STS2MOD-BARD.cardsModifierDescription':'__樂曲卡牌將出現在獎勵與商店中。',
+},
+}
+for table,items in patches.items():
+    p=base+table+'.json'
+    d=json.load(open(p,encoding='utf-8'))
+    for k,v in items.items():
+        if k not in d: print('MISSING',table,k); continue
+        d[k]=v
+    json.dump(d,open(p,'w',encoding='utf-8',newline='\n'),ensure_ascii=False,indent=2)
+    open(p,'a',encoding='utf-8',newline='\n').write('\n')
+    print('patched',table)

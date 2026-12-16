@@ -1,0 +1,16 @@
+{
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.BONE_TEA.description": "Payez [red]{BoneTeaCost}[/red] [gold]Or[/gold], puis emparez-vous de 200 [gold]Or[/gold]. {BoneTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.EMBER_TEA.description": "Payez [red]{EmberTeaCost}[/red] [gold]Or[/gold], puis emparez-vous de 200 [gold]Or[/gold]. {EmberTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.TEA_OF_DISCOURTESY.description": "Emparez-vous de 200 [gold]Or[/gold]. {TeaOfDiscourtesyDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.description": "Vous trébuchez sur une bicoque faiblement éclairée et vous vous retrouvez plongé dans un espace très paisible où s'entasse une variété obsessionnelle de thés.\n\nL'homme à l'intérieur désigne une sélection de [green]thés[/green], chacun soigneusement étiqueté avec un [gold]prix exorbitant[/gold].\n\nEn voleur, face à un tel escroc, vous décidez de vous emparer de 200 de ses pièces d'or.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.title": "Cyan",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.description": "Obtenez [blue]{Cards}[/blue] {Cards:plural:carte|cartes} du Médecin de la Peste.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.title": "Beige",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.description": "Obtenez [blue]{Cards}[/blue] {Cards:plural:carte|cartes} du Barde.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.title": "Noir",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.description": "Obtenez [blue]{Cards}[/blue] {Cards:plural:carte|cartes} du Voleur.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.title": "Or",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.description": "Obtenez [blue]{Cards}[/blue] {Cards:plural:carte|cartes} du Paladin.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.title": "Violet",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.description": "Obtenez [blue]{Cards}[/blue] {Cards:plural:carte|cartes} de l'Érudite."
+}

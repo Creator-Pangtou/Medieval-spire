@@ -1,0 +1,8 @@
+{
+  "RELIC_REWARD.title": "Recompensa de reliquia",
+  "RELIC_REWARD.description": "Una reliquia que puedes obtener tras ganar un combate.",
+  "UNKNOWN_ROOM.title": "? Sala",
+  "UNKNOWN_ROOM.description": "Un nodo desconocido del mapa que puede llevar a un evento, un combate, una tienda o un tesoro.",
+  "HOLY_SMITE_MULTIPLIER.title": "Castigo sagrado",
+  "HOLY_SMITE_MULTIPLIER.description": "[gold]La fuerza y los demás bonificadores de daño se aplican al daño base, no al daño final.[/gold]"
+}

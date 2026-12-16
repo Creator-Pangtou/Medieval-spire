@@ -1,0 +1,9 @@
+{
+  "SOFT_SHOES_GIFT.title": "柔らかな靴",
+  "SOFT_SHOES_GIFT.description": "{Amount:energyIcons()}を得る。",
+  "GRAPPLING_HOOK_GIFT.title": "鉤縄",
+  "GRAPPLING_HOOK_GIFT.description": "カードを{Amount}枚引く。",
+  "FATED_SHADOW_ESSENCE.title": "宿命の影",
+  "FATED_SHADOW_ESSENCE.hover": "このカードは常に、最後にプレイしたカードのコピーになる。",
+  "TENDER_CARE_HOARD.descriptionLine": "[gold]秘蔵[/gold]：このカードのコストは{Stacks}減少する。"
+}

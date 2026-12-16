@@ -1,0 +1,90 @@
+// ============================================================================
+// 模板 2：每回合触发 + 计数器显示 + 存档字段
+// ============================================================================
+// 激活步骤同模板 1（复制 -> 改类名 -> 本地化 -> 图标 -> build）。
+// 本模板示范：
+//   - 己方回合结束触发效果
+//   - ShowCounter / DisplayAmount 在遗物上显示数字徽标
+//   - [SavedProperty] **属性**跨存档持久化（字段形式引擎看不到，会静默丢数据）
+// ============================================================================
+
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using BaseLib.Utils;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.Entities.Relics;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using StS2Mod.StS2ModCode.Character;
+
+namespace StS2Mod.StS2ModCode.Relics;
+
+/// <summary>
+/// TODO 改成你的遗物名。
+/// 效果：己方回合结束时，获得 2 层再生，并在遗物上累计次数。
+/// </summary>
+[Pool(typeof(PlagueDoctorRelicPool))]
+public sealed class TemplatePerTurnRelic : StS2Relic
+{
+    public override RelicRarity Rarity => RelicRarity.Uncommon;
+
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new PowerVar<RegenPower>(2m)
+    ];
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<RegenPower>()
+    ];
+
+    // 显示数字徽标（值为 DisplayAmount）。
+    public override bool ShowCounter => true;
+
+    // 数字徽标内容。
+    public override int DisplayAmount => _turnsCounted;
+
+    // 存档属性：跨战斗/跨存档持久（游戏 PenNib 同款用法）。
+    // 必须写成**属性**、且类型在引擎白名单内（int / int[] / 枚举 / ModelId / bool / string / 卡牌）：
+    //  - 引擎 SavedPropertiesTypeCache 只枚举 type.GetProperties()，打在字段上的 [SavedProperty]
+    //    永远不会被保存/恢复（静默丢数据）；
+    //  - 不在白名单的类型（如 decimal）会在存档时抛 JsonException → 过图黑屏。
+    private int _turnsCounted;
+
+    [SavedProperty]
+    private int TurnsCounted
+    {
+        get => _turnsCounted;
+        set
+        {
+            AssertMutable();
+            _turnsCounted = value;
+        }
+    }
+
+    /// <summary>
+    /// 己方回合结束时触发。
+    /// 回合类钩子一览：
+    ///   己方回合开始      AfterPlayerTurnStart(PlayerChoiceContext)
+    ///   任意方回合开始    AfterSideTurnStart(PlayerChoiceContext, CombatSide, IEnumerable<Creature>)
+    ///   回合结束结算      BeforeSideTurnEndVeryEarly / BeforeSideTurnEndEarly / BeforeSideTurnEnd / AfterSideTurnEnd
+    ///                     （疫病结算用的是 BeforeSideTurnEndEarly）
+    /// 签名均为 (PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
+    /// </summary>
+    public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
+    {
+        if (side != CombatSide.Player) return;              // 只在自己回合结算
+        if (!participants.Contains(Owner.Creature)) return; // 自己不是参与者则不结算（遗物 Owner 是 Player）
+
+        Flash();
+        await PowerCmd.Apply<RegenPower>(choiceContext, Owner.Creature, DynamicVars["RegenPower"].BaseValue, Owner.Creature, null);
+
+        _turnsCounted++;
+        InvokeDisplayAmountChanged();                       // 通知 UI 刷新数字徽标（RelicModel 的 protected 方法）
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "AURA_PILE.title": "오라 더미",
+  "AURA_PILE.description": "현재 활성화된 오라입니다. 오라의 효과가 끝나면 해당 카드는 버린 카드 더미 또는 소멸된 카드 더미로 들어갑니다.",
+  "AURA_PILE.empty": "활성화된 오라가 없습니다.",
+  "AURA_PILE.info": "오라 더미",
+  "AURA_PILE.remaining": "{Turns}턴 남음"
+}

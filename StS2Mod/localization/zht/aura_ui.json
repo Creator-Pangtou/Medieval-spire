@@ -1,0 +1,7 @@
+{
+  "AURA_PILE.title": "光環牌堆",
+  "AURA_PILE.description": "目前已生效的光環。光環效果結束時，卡牌才會進入棄牌堆或消耗堆。",
+  "AURA_PILE.empty": "沒有生效中的光環。",
+  "AURA_PILE.info": "光環牌堆",
+  "AURA_PILE.remaining": "剩餘{Turns}回合"
+}

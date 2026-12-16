@@ -1,0 +1,11 @@
+{
+  "STS2MOD.mod_title": "Medieval Spire",
+  "STS2MOD-CHARACTERS.title": "Activation des personnages",
+  "STS2MOD-CHARACTERS.hover.desc": "Décoché : après un redémarrage, ce personnage, sa réserve de cartes, ses cartes, ses reliques et ses potions ne sont plus enregistrés. En multijoueur, les interrupteurs de chaque joueur doivent correspondre à ceux de l'hôte.",
+  "STS2MOD-CHARACTERS_HINT.title": "Les personnages décochés sont entièrement retirés après un redémarrage : le personnage, sa réserve de cartes, ses cartes, ses reliques et ses potions ne sont plus enregistrés, ils n'apparaissent donc plus dans la sélection de personnage, les tirages aléatoires, le Compendium ou les récompenses. Quelques pouvoirs internes référencés par les effets aléatoires d'autres personnages restent enregistrés (ils n'apparaissent que par ces effets aléatoires, jamais comme contenu de personnage sélectionnable). Les sauvegardes existantes qui utilisent un personnage désactivé peuvent ne pas se charger ; réactivez-le et redémarrez si nécessaire.",
+  "STS2MOD-CHARACTERS_MP_HINT.title": "Multijoueur : les quatre interrupteurs de personnage de chaque joueur doivent correspondre exactement à ceux de l'hôte, sinon le jeu refuse la connexion en raison d'une incompatibilité de version de ModelDb.",
+  "STS2MOD-STEAL_SOURCES.title": "Personnages dont le Voleur peut prendre des cartes",
+  "STS2MOD-STEAL_SOURCES.hover.desc": "Coché : le Voleur peut prendre des cartes de ce personnage. Décoché : ce personnage disparaît de toutes les sources d'autres couleurs, telles que le vol initial, Technique, Mille visages et Réutilisation. Les changements s'appliquent à partir de votre prochaine partie ; une partie déjà en cours n'est pas affectée et les cartes que vous possédez déjà restent.",
+  "STS2MOD-STEAL_SOURCES_HINT.title": "Le Voleur ne pioche que dans les personnages cochés. En multijoueur, ce réglage s'applique à chaque joueur.",
+  "STS2MOD-STEAL_SOURCES_NONE.title": "Aucun autre personnage détecté."
+}

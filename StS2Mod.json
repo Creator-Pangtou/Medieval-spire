@@ -1,0 +1,17 @@
+{
+  "id": "StS2ModBeta",
+  "name": "Medieval Spire",
+  "author": "胖头",
+  "description": "中世纪尖塔（Medieval Spire）——一个模组，五个角色：瘟疫医生（Plague Doctor，疫病/中毒/灾厄的减益流）、吟游诗人（Bard，韵律与升调/降调/落幕/乐曲/回声的连奏流）、盗贼（Thief，预谋/弱点/赃物的蓄势爆发流）、圣骑士（Paladin，荣耀/韧性/光环的格挡反击流）与学者（Scholar，法术/枯竭/智慧/守藏的透支施法流）。各含专属卡池、遗物与药水。Medieval Spire: five characters in one mod - the Plague Doctor (debuff-focused), the Bard (Cadence, Upbeat, Downbeat, Finale, Melody and Echo), the Thief (Premeditation, Weakpoint and Loot), the Paladin (Glory, Tenacity and Aura) and the Scholar (Spell, Depletion, Wisdom and Hoard).",
+  "version": "v5.6.0",
+  "min_game_version": "0.111.0",
+  "has_pck": true,
+  "has_dll": true,
+  "dependencies": [
+    {
+      "id": "BaseLib",
+      "min_version": "3.4.5"
+    }
+  ],
+  "affects_gameplay": true
+}

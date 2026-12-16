@@ -1,0 +1,18 @@
+{
+  "OPTION_BLEND.name": "Blend Incense",
+  "OPTION_BLEND.description": "Open your sachet to install, swap or remove herbs.",
+  "OPTION_BLEND.free_count": "Free blends: {count}",
+  "OPTION_BLEND.tray_title": "Blend Incense",
+  "OPTION_BLEND.tray_hint": "Drag herbs onto slots to install or swap them. Drag an installed herb back to the collection below to remove it.",
+  "OPTION_BLEND.collection_title": "Herb Collection",
+  "OPTION_BLEND.slot_empty": "Empty",
+  "OPTION_BLEND.done_button": "Done",
+  "OPTION_BLEND.boss_limit": "Only one boss herb can be equipped at a time — unequip the current one first.",
+  "SPICE_VIEWER.title": "Herb Collection",
+  "SPICE_VIEWER.description": "View the herbs you have collected this run.",
+  "SPICE_VIEWER.equipped": "Equipped Herbs",
+  "SPICE_VIEWER.collection": "All Herbs",
+  "SPICE_VIEWER.close": "Close",
+  "OPTION_PRAY.name": "Pray",
+  "OPTION_PRAY.description": "Transform [green]Faith[/green] into [green]Self-Transcendence[/green]."
+}

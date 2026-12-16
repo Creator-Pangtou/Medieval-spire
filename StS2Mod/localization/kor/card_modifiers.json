@@ -1,0 +1,9 @@
+{
+  "SOFT_SHOES_GIFT.title": "부드러운 신발",
+  "SOFT_SHOES_GIFT.description": "{Amount:energyIcons()}을 얻습니다.",
+  "GRAPPLING_HOOK_GIFT.title": "갈고리 밧줄",
+  "GRAPPLING_HOOK_GIFT.description": "카드를 {Amount}{Amount:plural:장|장} 뽑습니다.",
+  "FATED_SHADOW_ESSENCE.title": "숙명의 그림자",
+  "FATED_SHADOW_ESSENCE.hover": "이 카드는 항상 마지막으로 사용한 카드의 복사본입니다.",
+  "TENDER_CARE_HOARD.descriptionLine": "[gold]비장[/gold]: 이 카드의 비용이 {Stacks} 감소합니다."
+}

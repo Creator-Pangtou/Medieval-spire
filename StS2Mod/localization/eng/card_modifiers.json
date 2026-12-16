@@ -1,0 +1,9 @@
+{
+  "SOFT_SHOES_GIFT.title": "Soft Shoes",
+  "SOFT_SHOES_GIFT.description": "Gain {Amount:energyIcons()}.",
+  "GRAPPLING_HOOK_GIFT.title": "Grappling Hook",
+  "GRAPPLING_HOOK_GIFT.description": "Draw {Amount} {Amount:plural:card|cards}.",
+  "FATED_SHADOW_ESSENCE.title": "Fated Shadow",
+  "FATED_SHADOW_ESSENCE.hover": "This card is always a copy of the last card you played.",
+  "TENDER_CARE_HOARD.descriptionLine": "[gold]Hoard[/gold]: this card's cost is reduced by {Stacks}."
+}
