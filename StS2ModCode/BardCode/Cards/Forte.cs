@@ -13,7 +13,7 @@ namespace StS2Mod.BardCode.Cards;
 
 /// <summary>
 /// 强音（Forte）——6 费攻击（普通）。保留。
-/// 造成 20（30）点伤害。触发升调时，这张牌的耗能减少 2。
+/// 造成 20（25）点伤害。触发升调时，这张牌的耗能减少 2。
 ///
 /// 「触发升调时」= **任何**来源的升调都算（任意一张牌达成升调条件即可），
 /// 减费**本场战斗永久**且**可叠加**（6 → 4 → 2 → 0）。配合「保留」，
@@ -74,9 +74,9 @@ public sealed class Forte : BardCard
         return Task.CompletedTask;
     }
 
-    /// <summary>升级：伤害 20 → 30。</summary>
+    /// <summary>升级：伤害 20 → 25。</summary>
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(10m);
+        DynamicVars.Damage.UpgradeValueBy(5m);
     }
 }

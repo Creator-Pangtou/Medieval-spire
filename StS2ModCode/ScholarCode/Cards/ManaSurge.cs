@@ -18,16 +18,7 @@ namespace StS2Mod.ScholarCode.Cards;
 /// **本场战斗中每获得过一次枯竭，就额外造成 1 次伤害**（按获得次数，不按层数）。
 /// （2026-11-29 作者重新设计：原「每有 1 点法力额外 1 段」改为按枯竭获得次数。）
 ///
-/// 卡面照本体「扯碎」TearAsunder：
-///   · 基础文案只写**原始版**（6(8) 伤害 2 次 + 规则说明），不含任何实时数字；
-///   · 战斗中的实时总段数用 `{InCombat:…|}` 条件括号追加（`（命中{CalculatedHits:diff()}次）`）——
-///     `InCombat` 由描述格式化按「战斗进行中 + 是战斗牌堆的牌」判定，
-///     所以**卡牌奖励 / 百科 / 牌组预览都只看到原始版**（2026-11-30 作者口径：
-///     奖励与百科必须显示原始版，只有局内卡面才显示次数增加）。
-///   · 段数走 `CalculatedVar`（Hits=2 + CalculationExtra 1 × 本场获得次数），与 OnPlay 同源；
-///     获得枯竭时 `DepletionPower` 会刷新本地手牌，数字实时更新。
-/// ⚠️ 不要再改回 `AddExtraArgsToDescription` 注入：那条路在非战斗界面也会算数，
-/// 且取 Owner 时极易踩 canonical 异常（见 [[sts2mod-canonical-model-owner]]）。
+/// 卡面直接显示与 OnPlay 同源的 CalculatedHits。局外显示基础 2 次，局内加上枯竭获得次数。
 /// </summary>
 public sealed class ManaSurge : ScholarCard
 {

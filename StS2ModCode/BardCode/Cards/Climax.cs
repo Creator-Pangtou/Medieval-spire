@@ -11,7 +11,7 @@ using StS2Mod.BardCode.Keywords;
 namespace StS2Mod.BardCode.Cards;
 
 /// <summary>
-/// 高潮（Climax）——3 费技能（稀有）。消耗（升级后获得保留）。
+/// 高潮（Climax）——2 费技能（稀有）。消耗（升级后获得保留）。
 /// **升调**：按耗能从低到高，打出抽牌堆中每种耗能的牌各一张。
 ///
 /// 「每种耗能各一张」的挑牌口径**照抄「谱写乐章」**：按**真实费用**
@@ -19,7 +19,7 @@ namespace StS2Mod.BardCode.Cards;
 /// （专门的随机流，多人同步）。区别只在最后一步——谱写乐章是**抽**上来，这里直接**打出**。
 ///
 /// 打出的顺序**必须从低到高**，这不是装饰：那些牌自己会参与升调/降调链
-/// （本牌费用 3，所以第一张低费牌天然构成降调、后面的逐级升高构成升调），
+/// （本牌基础费用为 2，首张牌耗能更低时构成降调、后面的逐级升高构成升调），
 /// 顺序一乱联动就全变了。所以挑完先 <c>OrderBy</c> 再逐张打。
 ///
 /// 打出走 <c>CardCmd.AutoPlay</c>——**免费**（与「乐曲」同一套：引擎内部把实付写死为 0），
@@ -36,7 +36,7 @@ public sealed class Climax : BardCard
         [BardKeywords.Upbeat, CardKeyword.Exhaust];
 
     public Climax()
-        : base(3, CardType.Skill, CardRarity.Rare, TargetType.Self)
+        : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self)
     {
     }
 

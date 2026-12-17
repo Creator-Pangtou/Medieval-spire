@@ -53,7 +53,7 @@
   "STS2MOD-SIRENS_HARP.description": "#在每场战斗开始时，所有敌人失去[blue]{StrengthPower}[/blue]点[gold]力量[/gold]。",
   "STS2MOD-SIRENS_HARP.flavor": "海面上飘来的调子，听过的人都说好——只是听完之后，再没力气划桨了。",
   "STS2MOD-SHEET_MUSIC.title": "乐谱",
-  "STS2MOD-SHEET_MUSIC.description": "#每打出7张[gold]乐曲[/gold]牌，对所有敌人造成7点伤害。",
+  "STS2MOD-SHEET_MUSIC.description": "#每打出7张[gold]乐曲[/gold]牌，获得7点格挡，并对所有敌人造成7点伤害。",
   "STS2MOD-SHEET_MUSIC.flavor": "翻旧了的谱子，边角全是折痕。每一道折痕，都是某一场战斗里被反复翻到的那一页。",
   "STS2MOD-LUCKY_COIN.title": "幸运币",
   "STS2MOD-LUCKY_COIN.description": "#在每场战斗开始时，[gold]预谋[/gold]{Premeditation}。\n打出[gold]非黑色[/gold]牌后，[gold]预谋[/gold]{Premeditation}。\n每局游戏开始时，随机偷取其他角色的卡牌加入自己的卡池。",

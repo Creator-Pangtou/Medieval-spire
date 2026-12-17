@@ -12,7 +12,7 @@ namespace StS2Mod.PaladinCode.Cards;
 
 /// <summary>
 /// 以眼还眼（Eye for an Eye）——罕见攻击：1 费，
-/// **荣耀为负时**对所有敌人造成 11(14) 点伤害；荣耀不为负则无事发生。
+/// **荣耀为负时**对所有敌人造成 11(15) 点伤害；荣耀不为负则无事发生。
 /// </summary>
 public sealed class EyeForAnEye : PaladinCard
 {
@@ -41,6 +41,6 @@ public sealed class EyeForAnEye : PaladinCard
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(3m);
+        DynamicVars.Damage.UpgradeValueBy(4m);
     }
 }

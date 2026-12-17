@@ -287,12 +287,13 @@ public abstract class BardCard(int cost, CardType type, CardRarity rarity, Targe
     /// 与 Trigger* 那三个包装口径一致：**按 MelodyTicks 逐次广播**。
     /// 合奏形态下每个成立的关键词都对应 MelodyTicks 次真实触发，联动牌就该被通知同样多次。
     /// </summary>
-    protected async Task BroadcastMelody(PlayerChoiceContext choiceContext, CardKeyword keyword, bool triggered)
-    {
-        if (!triggered) return;
-        if (Owner is not { } owner) return;
+    protected Task BroadcastMelody(PlayerChoiceContext choiceContext, CardKeyword keyword, bool triggered)
+        => BroadcastMelody(choiceContext, keyword, triggered ? MelodyTicks : 0);
 
-        int ticks = MelodyTicks;
+    // 多段攻击在首击前确定段数。广播沿用当时的触发次数，避免中途状态变化导致次数不符。
+    protected async Task BroadcastMelody(PlayerChoiceContext choiceContext, CardKeyword keyword, int ticks)
+    {
+        if (ticks <= 0 || Owner is not { } owner) return;
 
         for (int i = 0; i < ticks; i++)
         {
@@ -406,44 +407,10 @@ public abstract class BardCard(int cost, CardType type, CardRarity rarity, Targe
     // ───────────────────────── 回声（打出后回手） ─────────────────────────
 
     /// <summary>
-    /// 带「回声」关键词的牌打出后**回到手牌**。
-    ///
-    /// 实现方式是覆写"这张牌结算完该去哪一堆"——游戏本体「粒子墙（ParticleWall）」就是这么写的。
-    /// 骨架照抄它：**只在 base 给出 Discard 时才改判成 Hand**。
-    ///
-    /// 于是有两个由"只改 Discard 那一支"派生出来的行为，都是刻意的：
-    ///  · **消耗优先**——带消耗的牌 base 返回的是 Exhaust，我们不碰，所以它照常进消耗堆。
-    ///    将来若要给某张回声牌加消耗，回声会被消耗盖掉（这正是本体粒子墙的语义）。
-    ///  · **能力牌不回手**——能力牌 base 返回 None（离开战斗），也不会被改判。
-    ///
-    /// 另外两点：
-    ///  · 出牌结算时会调一次本方法（在 OnPlay 之前），多段结算（重放附魔等）也只调一次，
-    ///    所以"打一次回一次手"，不会回好几次。
-    ///  · 手牌满 10 张时引擎会把回手改投弃牌堆（走的还是 CardPileCmd.Add 那条路），属正常行为，
-    ///    与休止符回手的处理一致。
-    ///
-    /// 配套的**费用保底**不在这里，而是 <see cref="TryModifyEnergyCostInCombatLate"/>——
-    /// 让回声牌的费用**永远**不低于 1（见那里的说明）。
-    /// </summary>
-    /// <summary>
-    /// **beta（0.111）分支的写法**：归位 API 从"只返回一个 PileType"改成返回
-    /// <c>CardLocation(player, pileType, position)</c>，所以这里覆写的是
-    /// <c>GetResultLocationForCardPlay</c>。语义与下面的 0.107 版本完全一致——
-    /// 仍然只把 Discard 那一支改判成 Hand，消耗 / 能力牌保持原样。
+    /// 与其他角色共用回声规则。保留覆写，让吟游牌在通用补丁未挂载时也能回手。
     /// </summary>
     protected override CardLocation GetResultLocationForCardPlay()
-    {
-        CardLocation location = base.GetResultLocationForCardPlay();
-
-        if (!HasKeyword(BardKeywords.Echo)) return location;
-
-        //⚠️ 成员是**小写**的：0.111 里 CardLocation 是
-        //   `record struct CardLocation(Player player, PileType pileType, CardPilePosition position)`
-        // （位置参数名即成员名）。写成 PileType 会编译失败。
-        if (location.pileType != PileType.Discard) return location;
-
-        return new CardLocation(Owner, PileType.Hand, CardPilePosition.Bottom);
-    }
+        => Patches.EchoResultPilePatch.Resolve(this, base.GetResultLocationForCardPlay());
 
     /// <summary>
     /// 回声牌的**费用保底**：费用永不低于 1 点。

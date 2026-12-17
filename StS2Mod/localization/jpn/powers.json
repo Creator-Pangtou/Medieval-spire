@@ -396,7 +396,7 @@
   "STS2MOD-HIDDEN_WISDOM_POWER.description": "カード効果による一度きりの知恵（状態表示には出ない）。",
   "STS2MOD-HIDDEN_WISDOM_POWER.smartDescription": "カード効果による一度きりの[gold]知恵[/gold]（状態表示には出ない）。",
   "STS2MOD-WELL_VERSED_POWER.title": "造詣",
-  "STS2MOD-WELL_VERSED_POWER.description": "毎ターン、手札が初めて8枚に達したとき、エナジーを得る。",
+  "STS2MOD-WELL_VERSED_POWER.description": "毎ターン、手札が初めて10枚に達したとき、エナジーを得る。",
   "STS2MOD-WELL_VERSED_POWER.smartDescription": "毎ターン、[gold]手札[/gold]が初めて8枚に達したとき、エナジーを[blue]{Amount}[/blue]得る。",
   "STS2MOD-SCHOLAR_REFINEMENT_POWER.title": "精進",
   "STS2MOD-SCHOLAR_REFINEMENT_POWER.description": "アップグレード済みのアタックカードは追加ダメージを与え、アップグレード済みのスキルカードは追加のブロックを得る。",

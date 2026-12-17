@@ -76,10 +76,11 @@ public sealed class CurtainCall : BardCard
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (CombatState is null) return;
+        if (CombatState is null || !IsFinale(cardPlay)) return;
 
-        //落幕：这张牌正好花光能量 → 全体大伤害（合奏形态下触发多次）。
-        await TriggerFinale(choiceContext, cardPlay, tick => Strike(choiceContext, cardPlay, tick > 0));
+        int ticks = MelodyTicks;
+        await Strike(choiceContext, cardPlay, ticks);
+        await BroadcastMelody(choiceContext, BardKeywords.Finale, ticks);
     }
 
     /// <summary>滑弦强制触发：落幕 = 对所有敌人再造成一次伤害。</summary>
@@ -87,17 +88,19 @@ public sealed class CurtainCall : BardCard
         PlayerChoiceContext choiceContext, CardKeyword keyword, CardPlay? play)
     {
         if (keyword != BardKeywords.Finale) return;
-        if (play is { } cardPlay) await Strike(choiceContext, cardPlay, false);
+        if (play is { } cardPlay) await Strike(choiceContext, cardPlay, 1);
     }
 
-    private async Task Strike(PlayerChoiceContext choiceContext, CardPlay cardPlay, bool encore)
+    private async Task Strike(PlayerChoiceContext choiceContext, CardPlay cardPlay, int hits)
     {
         if (CombatState is not { } combatState) return;
 
+        int hit = 0;
         await Attack(DynamicVars.Damage.BaseValue, cardPlay)
+            .WithHitCount(hits)
             .TargetingAllOpponents(combatState)
             .WithAttackerAnim("Attack", 0f)
-            .BeforeDamage(() => CurtainCallVfx.Play(combatState.HittableEnemies, encore))
+            .BeforeDamage(() => CurtainCallVfx.Play(combatState.HittableEnemies, hit++ > 0))
             .Execute(choiceContext);
     }
 

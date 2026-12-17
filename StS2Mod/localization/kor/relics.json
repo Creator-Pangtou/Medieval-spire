@@ -53,7 +53,7 @@
   "STS2MOD-SIRENS_HARP.description": "#전투 시작 시 모든 적이 [gold]힘[/gold]을 [blue]{StrengthPower}[/blue] 잃습니다.",
   "STS2MOD-SIRENS_HARP.flavor": "물 위로 흘러오는 그 선율을 들은 뱃사람은 모두 아름답다고 말했습니다. 그러나 그 후 노를 저을 힘이 남은 사람은 아무도 없었습니다.",
   "STS2MOD-SHEET_MUSIC.title": "악보",
-  "STS2MOD-SHEET_MUSIC.description": "#[gold]멜로디[/gold] 카드를 7장 사용할 때마다 모든 적에게 피해를 7 줍니다.",
+  "STS2MOD-SHEET_MUSIC.description": "#[gold]멜로디[/gold] 카드를 7장 사용할 때마다 방어도를 7 얻고 모든 적에게 피해를 7 줍니다.",
   "STS2MOD-SHEET_MUSIC.flavor": "모서리가 접혀 너덜너덜해졌습니다. 구겨진 자국마다 어떤 싸움이 계속 펼쳐 보던 페이지의 표시입니다.",
   "STS2MOD-LUCKY_COIN.title": "행운의 동전",
   "STS2MOD-LUCKY_COIN.description": "#전투 시작 시 [gold]예모[/gold]를 {Premeditation} 얻습니다.\n[gold]비흑색[/gold] 카드를 사용한 후 [gold]예모[/gold]를 {Premeditation} 얻습니다.\n모험 시작 시 다른 캐릭터의 카드를 무작위로 훔쳐 자신의 카드 풀에 넣습니다.",

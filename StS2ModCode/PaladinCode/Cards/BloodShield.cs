@@ -10,7 +10,7 @@ namespace StS2Mod.PaladinCode.Cards;
 
 /// <summary>
 /// 血盾（Blood Shield）——普通技能：1 费。
-/// 失去 1 点生命值，获得 10（13）点格挡；抽 1 张牌。
+/// 失去 2 点生命值，获得 10（13）点格挡；抽 1 张牌。
 ///
 /// 掉血走 <see cref="DamageProps.cardHpLoss"/>（不可格挡、不吃增伤），与「奉献」同口径，
 /// 会正常触发十字吊坠 / 忍受苦痛这类"失去生命值"钩子。
@@ -33,7 +33,7 @@ public sealed class BloodShield : PaladinCard
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await CreatureCmd.Damage(
-            choiceContext, Owner.Creature, 1m, DamageProps.cardHpLoss, Owner.Creature);
+            choiceContext, Owner.Creature, 2m, DamageProps.cardHpLoss, Owner.Creature);
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
         await CardPileCmd.Draw(choiceContext, 1, Owner);
     }

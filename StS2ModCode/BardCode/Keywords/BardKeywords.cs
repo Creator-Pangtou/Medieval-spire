@@ -47,7 +47,7 @@ public class BardKeywords
     /// <summary>
     /// 回声：打出这张牌后，它回到手牌，而不是进弃牌堆。
     ///
-    /// 实现在 <see cref="Cards.BardCard.GetResultPileTypeForCardPlay"/>——覆写**结算后去哪一堆**，
+    /// 实现在 <see cref="Patches.EchoResultPilePatch"/>——覆写**结算后去哪一堆**，
     /// 参照游戏本体的「粒子墙（ParticleWall）」。它同样是"牌自己的行为"，不需要配套 power。
     ///
     /// 附带一条**费用保底**：费用永不低于 1 点（见 BardCard.TryModifyEnergyCostInCombatLate）。

@@ -13,8 +13,7 @@ namespace StS2Mod.StS2ModCode.Cards;
 
 /// <summary>
 /// 制造疾病（Craft Illness）——1 费攻击卡，瘟疫医生普通卡。
-/// **对所有敌人造成 6（8）点伤害。熟练：这张牌伤害 +3（4）。**
-/// （2026-12-02 作者改版：由单体 8/熟练+4 改为群攻 6(8)/熟练+3(4)。）
+/// **对所有敌人造成 7（10）点伤害。熟练：这张牌伤害 +4（5）。**
 /// 机制复刻原版 Rampage：全局“打出次数加成”字段在战斗中持久，本卡每场战斗重新创建。
 /// </summary>
 public sealed class CraftIllness : StS2Card
@@ -25,8 +24,8 @@ public sealed class CraftIllness : StS2Card
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(6m, ValueProp.Move),
-        new DynamicVar(_increaseKey, 3m)
+        new DamageVar(7m, ValueProp.Move),
+        new DynamicVar(_increaseKey, 4m)
     ];
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [PlagueDoctorKeywords.Mastery];
@@ -72,8 +71,7 @@ public sealed class CraftIllness : StS2Card
 
     protected override void OnUpgrade()
     {
-        //升级：伤害 6→8；熟练提升 3→4（2026-12-02 作者口径）。
-        DynamicVars.Damage.UpgradeValueBy(2m);
+        DynamicVars.Damage.UpgradeValueBy(3m);
         DynamicVars[_increaseKey].UpgradeValueBy(1m);
     }
 

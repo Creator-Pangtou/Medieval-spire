@@ -396,7 +396,7 @@
   "STS2MOD-HIDDEN_WISDOM_POWER.description": "Sagesse à usage unique accordée par les effets des cartes (non affichée dans la barre d'état).",
   "STS2MOD-HIDDEN_WISDOM_POWER.smartDescription": "[gold]Sagesse[/gold] à usage unique accordée par les effets des cartes (non affichée dans la barre d'état).",
   "STS2MOD-WELL_VERSED_POWER.title": "Érudit",
-  "STS2MOD-WELL_VERSED_POWER.description": "La première fois par tour que votre main atteint 8 cartes, gagnez de l'Énergie.",
+  "STS2MOD-WELL_VERSED_POWER.description": "La première fois par tour que votre main atteint 10 cartes, gagnez de l'Énergie.",
   "STS2MOD-WELL_VERSED_POWER.smartDescription": "La première fois par tour que votre [gold]Main[/gold] atteint 8 cartes, gagnez [blue]{Amount}[/blue] Énergie.",
   "STS2MOD-SCHOLAR_REFINEMENT_POWER.title": "Perfectionnement",
   "STS2MOD-SCHOLAR_REFINEMENT_POWER.description": "Les cartes Attaque améliorées infligent des dégâts supplémentaires ; les cartes Compétence améliorées gagnent de l'Armure supplémentaire.",

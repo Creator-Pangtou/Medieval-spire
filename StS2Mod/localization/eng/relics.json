@@ -53,7 +53,7 @@
   "STS2MOD-SIRENS_HARP.description": "#At the start of each combat, ALL enemies lose [blue]{StrengthPower}[/blue] [gold]Strength[/gold].",
   "STS2MOD-SIRENS_HARP.flavor": "Every sailor who heard that tune drifting off the water said it was lovely. None of them had the strength to row afterwards.",
   "STS2MOD-SHEET_MUSIC.title": "Sheet Music",
-  "STS2MOD-SHEET_MUSIC.description": "#Every 7 [gold]Melody[/gold] cards you play, deal 7 damage to ALL enemies.",
+  "STS2MOD-SHEET_MUSIC.description": "#Every 7 [gold]Melody[/gold] cards you play, gain 7 Block and deal 7 damage to ALL enemies.",
   "STS2MOD-SHEET_MUSIC.flavor": "Dog-eared and worn through. Every crease in it marks a page that some fight kept turning back to.",
   "STS2MOD-LUCKY_COIN.title": "Lucky Coin",
   "STS2MOD-LUCKY_COIN.description": "#At the start of each combat, gain {Premeditation} [gold]Premeditation[/gold].\nAfter you play a [gold]non-black[/gold] card, gain {Premeditation} [gold]Premeditation[/gold].\nAt the start of every run, steal random cards from other characters into your card pool.",

@@ -50,16 +50,11 @@ public sealed class Ostinato : BardCard
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (CombatState is not { } combatState) return;
+        if (CombatState is null || !IsFinale(cardPlay)) return;
 
-        await TriggerFinale(choiceContext, cardPlay, async _ =>
-        {
-            await Attack(DynamicVars.Damage.BaseValue, cardPlay)
-                .WithHitCount(ResolveEnergyXValue())
-                .TargetingAllOpponents(combatState)
-                .WithHitFx("vfx/vfx_attack_slash")
-                .Execute(choiceContext);
-        });
+        int ticks = MelodyTicks;
+        await Strike(choiceContext, cardPlay, ticks);
+        await BroadcastMelody(choiceContext, BardKeywords.Finale, ticks);
     }
 
     /// <summary>滑弦强制触发：落幕 = 按当前 X 对所有敌人造成伤害。</summary>
@@ -67,11 +62,15 @@ public sealed class Ostinato : BardCard
         PlayerChoiceContext choiceContext, CardKeyword keyword, CardPlay? play)
     {
         if (keyword != BardKeywords.Finale) return;
-        if (play is not { } cardPlay) return;
+        if (play is { } cardPlay) await Strike(choiceContext, cardPlay, 1);
+    }
+
+    private async Task Strike(PlayerChoiceContext choiceContext, CardPlay cardPlay, int ticks)
+    {
         if (CombatState is not { } combatState) return;
 
         await Attack(DynamicVars.Damage.BaseValue, cardPlay)
-            .WithHitCount(ResolveEnergyXValue())
+            .WithHitCount(ResolveEnergyXValue() * ticks)
             .TargetingAllOpponents(combatState)
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(choiceContext);

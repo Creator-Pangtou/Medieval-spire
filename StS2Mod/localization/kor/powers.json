@@ -396,7 +396,7 @@
   "STS2MOD-HIDDEN_WISDOM_POWER.description": "카드 효과로 부여되는 일회성 지혜 (상태 표시에는 나타나지 않습니다).",
   "STS2MOD-HIDDEN_WISDOM_POWER.smartDescription": "카드 효과로 부여되는 일회성 [gold]지혜[/gold] (상태 표시에는 나타나지 않습니다).",
   "STS2MOD-WELL_VERSED_POWER.title": "조예",
-  "STS2MOD-WELL_VERSED_POWER.description": "매 턴 손이 처음으로 8장이 되면 에너지를 얻습니다.",
+  "STS2MOD-WELL_VERSED_POWER.description": "매 턴 손이 처음으로 10장이 되면 에너지를 얻습니다.",
   "STS2MOD-WELL_VERSED_POWER.smartDescription": "매 턴 [gold]손[/gold]이 처음으로 8장이 되면 에너지를 [blue]{Amount}[/blue] 얻습니다.",
   "STS2MOD-SCHOLAR_REFINEMENT_POWER.title": "정진",
   "STS2MOD-SCHOLAR_REFINEMENT_POWER.description": "업그레이드된 공격 카드는 추가 피해를 주고, 업그레이드된 스킬 카드는 추가 방어도를 얻습니다.",

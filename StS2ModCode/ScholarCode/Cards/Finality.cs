@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models.Enchantments;
 using MegaCrit.Sts2.Core.Rooms;
 using StS2Mod.ScholarCode.Keywords;
+using StS2Mod.ScholarCode.Vfx;
 
 using StS2Mod.StS2ModCode;
 namespace StS2Mod.ScholarCode.Cards;
@@ -75,20 +76,12 @@ public sealed class Finality : ScholarCard
         bool bossEncounter = state.Encounter?.RoomType == RoomType.Boss;
         if (!bossEncounter)
         {
-            if (IsUpgraded)
-            {
-                foreach (Creature enemy in state.HittableEnemies.ToList())
-                {
-                    if (enemy.IsAlive)
-                    {
-                        await CreatureCmd.Kill(enemy);
-                    }
-                }
-            }
-            else if (cardPlay.Target is { IsAlive: true } target)
-            {
-                await CreatureCmd.Kill(target);
-            }
+            List<Creature> targets = IsUpgraded
+                ? state.HittableEnemies.Where(enemy => enemy.IsAlive).ToList()
+                : cardPlay.Target is { IsAlive: true } target ? [target] : [];
+            using var vortex = await FinalityVfx.Begin(targets, IsUpgraded);
+            foreach (var enemy in targets)
+                if (enemy.IsAlive) await CreatureCmd.Kill(enemy);
         }
 
         if (DeckVersion is { } deckCard && deckCard.Pile?.Type == PileType.Deck)

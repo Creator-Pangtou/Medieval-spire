@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using System.Reflection;
 using Godot;
 using HarmonyLib;
@@ -53,5 +56,31 @@ internal static class FinalityEnchantDisplayPatch
         }
 
         SetStatusMethod?.Invoke(__instance, [EnchantmentStatus.Normal]);
+    }
+}
+
+// Both library and upgrade previews use the normal card description formatter.
+// Fill in the missing keyword lines without adding gameplay keywords to the model.
+[HarmonyPatch]
+internal static class FinalityRoyalKeywords
+{
+    [HarmonyTargetMethods]
+    private static IEnumerable<MethodBase> Targets()
+    {
+        yield return AccessTools.Method(typeof(CardModel), nameof(CardModel.GetDescriptionForPile),
+            [typeof(PileType), typeof(Creature)]);
+        yield return AccessTools.Method(typeof(CardModel), nameof(CardModel.GetDescriptionForUpgradePreview));
+    }
+
+    [HarmonyPostfix]
+    private static void ShowKeywords(CardModel __instance, ref string __result)
+    {
+        if (__instance is not Finality card || card.Enchantment is not null ||
+            (card.IsMutable && card.Owner is not null)) return;
+        var keywords = card.Keywords;
+        if (!keywords.Contains(CardKeyword.Retain))
+            __result = CardKeyword.Retain.GetCardText() + "\n" + __result;
+        if (!keywords.Contains(CardKeyword.Innate))
+            __result = CardKeyword.Innate.GetCardText() + "\n" + __result;
     }
 }

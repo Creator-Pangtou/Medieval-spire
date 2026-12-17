@@ -53,7 +53,7 @@
   "STS2MOD-SIRENS_HARP.description": "#Al comienzo de cada combate, todos los enemigos pierden [blue]{StrengthPower}[/blue] de [gold]fuerza[/gold].",
   "STS2MOD-SIRENS_HARP.flavor": "Todos los marineros que oyeron esa melodía flotando sobre el agua dijeron que era preciosa. Ninguno tuvo fuerzas para remar después.",
   "STS2MOD-SHEET_MUSIC.title": "Partitura",
-  "STS2MOD-SHEET_MUSIC.description": "#Cada 7 cartas de [gold]Melodía[/gold] que juegas, infliges 7 de daño a todos los enemigos.",
+  "STS2MOD-SHEET_MUSIC.description": "#Cada 7 cartas de [gold]Melodía[/gold] que juegas, obtienes 7 de bloqueo e infliges 7 de daño a todos los enemigos.",
   "STS2MOD-SHEET_MUSIC.flavor": "Con las esquinas dobladas y gastada del todo. Cada pliegue marca una página a la que alguna pelea volvía una y otra vez.",
   "STS2MOD-LUCKY_COIN.title": "Moneda de la suerte",
   "STS2MOD-LUCKY_COIN.description": "#Al comienzo de cada combate, obtienes {Premeditation} de [gold]Premeditación[/gold].\nDespués de jugar una carta de color [gold]No negro[/gold], obtienes {Premeditation} de [gold]Premeditación[/gold].\nAl comienzo de cada partida, robas cartas aleatorias de otros personajes y las añades a tu grupo de cartas.",

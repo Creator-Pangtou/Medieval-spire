@@ -53,7 +53,7 @@
   "STS2MOD-SIRENS_HARP.description": "#No início de cada combate, TODOS os inimigos perdem [blue]{StrengthPower}[/blue] de [gold]Força[/gold].",
   "STS2MOD-SIRENS_HARP.flavor": "Todo marinheiro que ouviu aquela melodia vinda da água disse que era linda. Nenhum deles teve força para remar depois.",
   "STS2MOD-SHEET_MUSIC.title": "Partitura",
-  "STS2MOD-SHEET_MUSIC.description": "#A cada 7 cartas de [gold]Melodia[/gold] que você jogar, cause 7 de dano a TODOS os inimigos.",
+  "STS2MOD-SHEET_MUSIC.description": "#A cada 7 cartas de [gold]Melodia[/gold] que você jogar, receba 7 de Proteção e cause 7 de dano a TODOS os inimigos.",
   "STS2MOD-SHEET_MUSIC.flavor": "Com as pontas dobradas e desgastada. Cada dobra marca uma página para a qual alguma luta voltava sempre.",
   "STS2MOD-LUCKY_COIN.title": "Moeda da Sorte",
   "STS2MOD-LUCKY_COIN.description": "#No início de cada combate, receba {Premeditation} de [gold]Premeditação[/gold].\nDepois que você jogar uma carta [gold]Não Negro[/gold], receba {Premeditation} de [gold]Premeditação[/gold].\nNo início de cada jornada, roube cartas aleatórias de outros personagens para o seu acervo de cartas.",

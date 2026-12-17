@@ -43,10 +43,6 @@ public sealed class Overtone : BardCard
     {
         if (cardPlay.Target is not { } target) return;
 
-        await Attack(DynamicVars.Damage.BaseValue, cardPlay).Targeting(target)
-            .WithHitFx("vfx/vfx_attack_slash")
-            .Execute(choiceContext);
-
         bool upbeat = IsUpbeat(cardPlay);
         bool downbeat = IsDownbeat(cardPlay);
         bool finale = IsFinale(cardPlay);
@@ -54,18 +50,16 @@ public sealed class Overtone : BardCard
         //每个成立的关键词各多打一次；再按合奏形态把每次触发翻倍。
         //（升调/降调互斥，所以基础最多 2 个成立：「升或降」+「落幕」。）
         int triggeredCount = (upbeat ? 1 : 0) + (downbeat ? 1 : 0) + (finale ? 1 : 0);
-        int extraHits = triggeredCount * MelodyTicks;
+        // 活力按攻击指令消耗，基础段与所有追加段必须在同一次攻击中结算。
+        int ticks = MelodyTicks;
+        await Attack(DynamicVars.Damage.BaseValue, cardPlay).Targeting(target)
+            .WithHitCount(1 + triggeredCount * ticks)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(choiceContext);
 
-        for (int i = 0; i < extraHits; i++)
-        {
-            await Attack(DynamicVars.Damage.BaseValue, cardPlay).Targeting(target)
-                .WithHitFx("vfx/vfx_attack_slash")
-                .Execute(choiceContext);
-        }
-
-        await BroadcastMelody(choiceContext, BardKeywords.Upbeat, upbeat);
-        await BroadcastMelody(choiceContext, BardKeywords.Downbeat, downbeat);
-        await BroadcastMelody(choiceContext, BardKeywords.Finale, finale);
+        await BroadcastMelody(choiceContext, BardKeywords.Upbeat, upbeat ? ticks : 0);
+        await BroadcastMelody(choiceContext, BardKeywords.Downbeat, downbeat ? ticks : 0);
+        await BroadcastMelody(choiceContext, BardKeywords.Finale, finale ? ticks : 0);
     }
 
     protected override void OnUpgrade()

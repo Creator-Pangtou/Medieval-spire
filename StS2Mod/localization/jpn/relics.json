@@ -53,7 +53,7 @@
   "STS2MOD-SIRENS_HARP.description": "#各戦闘開始時、すべての敵は[gold]筋力[/gold]を[blue]{StrengthPower}[/blue]失う。",
   "STS2MOD-SIRENS_HARP.flavor": "水面から漂うその調べを聞いた船乗りは皆、美しいと言った。誰一人、その後ろを漕ぐ力は残っていなかった。",
   "STS2MOD-SHEET_MUSIC.title": "楽譜",
-  "STS2MOD-SHEET_MUSIC.description": "#[gold]メロディ[/gold]カードを7枚プレイするたび、すべての敵に7ダメージを与える。",
+  "STS2MOD-SHEET_MUSIC.description": "#[gold]メロディ[/gold]カードを7枚プレイするたび、ブロックを7得て、すべての敵に7ダメージを与える。",
   "STS2MOD-SHEET_MUSIC.flavor": "端は折れ、擦り切れている。どの折り目も、とある戦いが何度も開いたページの印だ。",
   "STS2MOD-LUCKY_COIN.title": "幸運のコイン",
   "STS2MOD-LUCKY_COIN.description": "#各戦闘開始時、[gold]予謀[/gold]{Premeditation}を得る。\n[gold]非黒[/gold]のカードをプレイした後、[gold]予謀[/gold]{Premeditation}を得る。\n各冒険の開始時、他のキャラクターのカードをランダムに奪って自身のカードプールに加える。",

@@ -20,17 +20,17 @@ namespace StS2Mod.BardCode.Cards;
 /// 【伤害】
 /// 走 <see cref="DamageAdditive"/>（引擎的加法钩子），而不是在 OnPlay 里手动算——
 /// 那样卡面数字不会更新（项目约定："卡面显示 = 预览路径调钩子"）。
-/// 基础 <see cref="DamageVar"/> 是 0，全部伤害都由这个钩子给出，所以卡面 `!D!`
+/// 基础 <see cref="DamageVar"/> 是 0，全部伤害都由这个钩子给出，所以战斗中的伤害预览
 /// 显示的就是当前算出来的值，会随费用变化实时刷新。
 ///
-/// 统计范围与「专辑」一致：**战斗内五个牌堆**（手牌/抽牌/抽牌堆以外的全部战斗牌堆），
-/// 用 `CardPile.GetCards` 取，已消耗的牌也算（设计上确认过）。
+/// 统计手牌、抽牌堆、弃牌堆、消耗堆，以及本次打出的鼓点。
+/// 结算区的其他牌不计入。
 ///
 /// 耗能取**真实耗能**（<c>GetAmountToSpend()</c>，含所有修正），不是牌面原始费用——
 /// 这样它跟玩家看到的卡面一致：变调/拨弦/舞步/桥段/摇篮曲/强音的改费都会实时反映到伤害上。
 ///
 /// ⚠️ **鼓点自己也算进总和**（设计上明确要求）。代价是减费时会连带掉 1 点伤害，
-/// 但那正是设计意图——卡面那句"（当前：N）"就是让玩家看见这个数字在动。
+/// 战斗中的括号显示实时伤害。
 ///
 /// ⚠️ X 费牌**不参与**求和：对 X 费牌 <c>GetAmountToSpend()</c> 返回的是**你当前的能量**，
 /// 加进来等于把能量本身又喂成伤害，不是"耗能总和"的本意。
@@ -52,7 +52,7 @@ public sealed class Beat : BardCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        //基础伤害交给钩子算，这里写 0——卡面显示的 `!D!` 就是钩子给出的值。
+        //基础伤害交给钩子算，这里写 0——卡面的伤害预览 就是钩子给出的值。
         new DamageVar(0m, ValueProp.Move)
     ];
 
@@ -76,19 +76,22 @@ public sealed class Beat : BardCard
         if (dealer != owner.Creature) return 0m;
         if (CombatState is null) return 0m;
 
-        decimal sum = TotalCostOfAllCards(owner);
+        decimal sum = TotalCostOfAllCards(owner, cardPlay);
         return IsUpgraded ? sum * 2m : sum;
     }
 
-    /// <summary>战斗内所有牌堆里每张牌的真实耗能之和——**包含鼓点自己**。</summary>
-    private static decimal TotalCostOfAllCards(Player owner)
+    private decimal TotalCostOfAllCards(Player owner, CardPlay? cardPlay)
     {
-        decimal total = 0m;
+        // 单独计算自身，避免从手牌进入结算区后漏算，或在重放时重复计算。
+        // EnergyValue 保留出牌时的费用，包括自动打出时未实际支付的部分。
+        decimal total = EnergyCost.CostsX ? 0m
+            : cardPlay?.Card == this ? PlayedCost(cardPlay)
+            : EnergyCost.GetAmountToSpend();
 
         foreach (CardModel card in CardPile.GetCards(
                      owner, PileType.Hand, PileType.Draw, PileType.Discard, PileType.Exhaust))
         {
-            if (card.EnergyCost.CostsX) continue;   //X 费牌没有固定耗能可加（见类注释）
+            if (card == this || card.EnergyCost.CostsX) continue;   //X 费牌没有固定耗能可加（见类注释）
 
             total += card.EnergyCost.GetAmountToSpend();
         }

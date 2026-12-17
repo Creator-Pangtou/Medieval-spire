@@ -17,7 +17,7 @@ namespace StS2Mod.BardCode.Relics;
 
 /// <summary>
 /// 乐谱（Sheet Music）——吟游诗人的**稀有**遗物。
-/// 每打出 7 张「乐曲」牌，对所有敌人造成 7 点伤害。计数**跨战斗保留**。
+/// 每打出 7 张「乐曲」牌，获得 7 点格挡，并对所有敌人造成 7 点伤害。计数**跨战斗保留**。
 ///
 /// 【怎么数】挂在 <c>AfterCardPlayed</c>，按 <see cref="MelodyHelper.HasLocalKeyword"/> 判这张牌是否拥有
 /// 「乐曲」。引擎对**自动打出**（乐曲抽到就自动打）与手动打出**一视同仁**地广播这个钩子
@@ -44,6 +44,7 @@ public sealed class SheetMusic : BardRelic
 
     /// <summary>每次触发的伤害量。</summary>
     private const decimal DamageAmount = 7m;
+    private const decimal BlockAmount = 7m;
 
     /// <summary>稀有：进战利品池按 17% 掷骰。</summary>
     public override RelicRarity Rarity => RelicRarity.Rare;
@@ -103,6 +104,9 @@ public sealed class SheetMusic : BardRelic
         {
             _melodyPlayed -= MelodyPerTrigger;
             Flash();
+
+            // 先结算遗物格挡，避免群伤击杀最后一名敌人后战斗已结束。
+            await CreatureCmd.GainBlock(Owner.Creature, BlockAmount, ValueProp.Unpowered, null);
 
             //⚠️ 这里用**集合重载**（5 参：targets, amount, props, dealer），不是「注射器」那种逐个敌人的调用。
             //原因：0.107 的 (ctx, 单体, 数额, props, 施加者 Creature, null) 在 0.111 里把第 5 参换成了

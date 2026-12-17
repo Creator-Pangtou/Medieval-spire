@@ -396,7 +396,7 @@
   "STS2MOD-HIDDEN_WISDOM_POWER.description": "Sabedoria única concedida por efeitos de cartas (não aparece na barra de status).",
   "STS2MOD-HIDDEN_WISDOM_POWER.smartDescription": "[gold]Sabedoria[/gold] única concedida por efeitos de cartas (não aparece na barra de status).",
   "STS2MOD-WELL_VERSED_POWER.title": "Versado",
-  "STS2MOD-WELL_VERSED_POWER.description": "Na primeira vez a cada turno que sua mão chegar a 8 cartas, receba Energia.",
+  "STS2MOD-WELL_VERSED_POWER.description": "Na primeira vez a cada turno que sua mão chegar a 10 cartas, receba Energia.",
   "STS2MOD-WELL_VERSED_POWER.smartDescription": "Na primeira vez a cada turno que sua [gold]mão[/gold] chegar a 8 cartas, receba [blue]{Amount}[/blue] de Energia.",
   "STS2MOD-SCHOLAR_REFINEMENT_POWER.title": "Aperfeiçoamento",
   "STS2MOD-SCHOLAR_REFINEMENT_POWER.description": "Cartas de Ataque melhoradas causam dano adicional; cartas de Técnica melhoradas recebem Proteção adicional.",

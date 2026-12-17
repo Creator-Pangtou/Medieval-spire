@@ -53,7 +53,7 @@
   "STS2MOD-SIRENS_HARP.description": "#Au début de chaque combat, tous les ennemis perdent [blue]{StrengthPower}[/blue] de [gold]Force[/gold].",
   "STS2MOD-SIRENS_HARP.flavor": "Tous les marins qui entendaient cette mélodie flotter sur l'eau la trouvaient magnifique. Aucun d'eux n'avait ensuite la force de ramer.",
   "STS2MOD-SHEET_MUSIC.title": "Partition",
-  "STS2MOD-SHEET_MUSIC.description": "#Toutes les 7 cartes [gold]Mélodie[/gold] que vous jouez, infligez 7 dégâts à tous les ennemis.",
+  "STS2MOD-SHEET_MUSIC.description": "#Toutes les 7 cartes [gold]Mélodie[/gold] que vous jouez, gagnez 7 Armure et infligez 7 dégâts à tous les ennemis.",
   "STS2MOD-SHEET_MUSIC.flavor": "Cornée et usée jusqu'à la corde. Chaque pli marque une page vers laquelle un combat n'a cessé de revenir.",
   "STS2MOD-LUCKY_COIN.title": "Pièce porte-bonheur",
   "STS2MOD-LUCKY_COIN.description": "#Au début de chaque combat, gagnez {Premeditation} [gold]Préméditation[/gold].\nAprès avoir joué une carte [gold]non-noire[/gold], gagnez {Premeditation} [gold]Préméditation[/gold].\nAu début de chaque partie, volez des cartes aléatoires à d'autres personnages pour les ajouter à votre réserve de cartes.",

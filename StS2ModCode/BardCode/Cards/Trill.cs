@@ -63,19 +63,13 @@ public sealed class Trill : BardCard
     {
         if (cardPlay.Target is not { } target) return;
 
+        int extraHits = IsUpbeat(cardPlay) ? MelodyTicks : 0;
         await Attack(DynamicVars.Damage.BaseValue, cardPlay).Targeting(target)
+            .WithHitCount(1 + extraHits)
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(choiceContext);
+        await BroadcastMelody(choiceContext, BardKeywords.Upbeat, extraHits);
 
-        //升调：费用比上一张牌更高 → 再打一段。
-        await TriggerUpbeat(choiceContext, cardPlay, async _ =>
-        {
-            await Attack(DynamicVars.Damage.BaseValue, cardPlay).Targeting(target)
-                .WithHitFx("vfx/vfx_attack_slash")
-                .Execute(choiceContext);
-        });
-
-        //降调：费用比上一张牌更低 → 改成防御。
         await TriggerDownbeat(choiceContext, cardPlay, async _ =>
         {
             await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);

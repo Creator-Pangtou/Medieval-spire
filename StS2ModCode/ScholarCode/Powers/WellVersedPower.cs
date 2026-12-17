@@ -10,16 +10,16 @@ using MegaCrit.Sts2.Core.Models;
 namespace StS2Mod.ScholarCode.Powers;
 
 /// <summary>
-/// 博览群书：每回合手牌首次达到 8 张时，获得 N 点能量（N = 层数）。
+/// 博览群书：每回合手牌首次达到 10 张时，获得 N 点能量（N = 层数）。
 ///
 /// 两个触发点：
-///   · AfterPlayerTurnStart：抽牌之后查一次——"上回合保留了 8 张"时靠它直接触发；
-///   · AfterCardChangedPiles：有牌进入手牌时查一次（抽牌/生成牌中途到 8 也会触发）。
+///   · AfterPlayerTurnStart：抽牌之后查一次——"上回合保留了 10 张"时靠它直接触发；
+///   · AfterCardChangedPiles：有牌进入手牌时查一次（抽牌/生成牌中途到 10 也会触发）。
 /// 每回合只一次：用 PlayerCombatState.TurnNumber 记账（多人同步的稳定值）。
 /// </summary>
 public sealed class WellVersedPower : ScholarPower
 {
-    private const int Threshold = 8;
+    private const int Threshold = 10;
 
     private int _lastTurn = -1;
 

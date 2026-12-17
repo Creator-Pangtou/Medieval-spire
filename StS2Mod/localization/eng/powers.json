@@ -396,7 +396,7 @@
   "STS2MOD-HIDDEN_WISDOM_POWER.description": "One-time Wisdom granted by card effects (not shown in the status bar).",
   "STS2MOD-HIDDEN_WISDOM_POWER.smartDescription": "One-time [gold]Wisdom[/gold] granted by card effects (not shown in the status bar).",
   "STS2MOD-WELL_VERSED_POWER.title": "Well-Versed",
-  "STS2MOD-WELL_VERSED_POWER.description": "The first time each turn your hand reaches 8 cards, gain Energy.",
+  "STS2MOD-WELL_VERSED_POWER.description": "The first time each turn your hand reaches 10 cards, gain Energy.",
   "STS2MOD-WELL_VERSED_POWER.smartDescription": "The first time each turn your [gold]hand[/gold] reaches 8 cards, gain [blue]{Amount}[/blue] Energy.",
   "STS2MOD-SCHOLAR_REFINEMENT_POWER.title": "Refinement",
   "STS2MOD-SCHOLAR_REFINEMENT_POWER.description": "Upgraded Attack cards deal additional damage; Upgraded Skill cards gain additional Block.",

@@ -16,9 +16,7 @@ namespace StS2Mod.BardCode.Cards;
 ///
 /// 两个关键词**各自独立**：费用比上一张高就抽牌、比上一张低就再打一次，
 /// 费用相等时两个都不成立（升调/降调数学上互斥，不可能同时）。
-/// 两个效果都走 Trigger* 包装，所以合奏形态下会各自多结算一次。
-///
-/// 行文顺序照设计稿：先基础伤害、再升调（抽牌）、最后降调（再打一次）。
+/// 降调追加段与基础段共用一次攻击，合奏形态按触发次数增加段数。
 /// </summary>
 public sealed class Presto : BardCard
 {
@@ -40,7 +38,8 @@ public sealed class Presto : BardCard
     {
         if (cardPlay.Target is not { } target) return;
 
-        await Strike(choiceContext, target, cardPlay);
+        int extraHits = IsDownbeat(cardPlay) ? MelodyTicks : 0;
+        await Strike(choiceContext, target, cardPlay, 1 + extraHits);
 
         //升调：抽牌。
         await TriggerUpbeat(choiceContext, cardPlay, async _ =>
@@ -48,11 +47,7 @@ public sealed class Presto : BardCard
             await CardPileCmd.Draw(choiceContext, DynamicVars.Cards.BaseValue, Owner);
         });
 
-        //降调：再打一次。
-        await TriggerDownbeat(choiceContext, cardPlay, async _ =>
-        {
-            await Strike(choiceContext, target, cardPlay);
-        });
+        await BroadcastMelody(choiceContext, BardKeywords.Downbeat, extraHits);
     }
 
     /// <summary>滑弦强制触发：升调 = 抽牌；降调 = 再打一次。</summary>
@@ -70,9 +65,10 @@ public sealed class Presto : BardCard
         }
     }
 
-    private async Task Strike(PlayerChoiceContext choiceContext, Creature target, CardPlay cardPlay)
+    private async Task Strike(PlayerChoiceContext choiceContext, Creature target, CardPlay cardPlay, int hits = 1)
     {
         await Attack(DynamicVars.Damage.BaseValue, cardPlay).Targeting(target)
+            .WithHitCount(hits)
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(choiceContext);
     }
