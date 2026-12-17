@@ -916,7 +916,7 @@
   "STS2MOD-SCHOLAR_REFINEMENT.title": "精进",
   "STS2MOD-SCHOLAR_REFINEMENT.description": "已升级的攻击牌额外造成{Bonus:diff()}点伤害。\n已升级的技能牌额外获得{Bonus:diff()}点[gold]格挡[/gold]。",
   "STS2MOD-TRUE_INSIGHT.title": "真知灼见",
-  "STS2MOD-TRUE_INSIGHT.description": "#造成{Damage:diff()}点伤害。\n在本场战斗中你每保留过1张牌，这张牌就额外造成2点伤害。",
+  "STS2MOD-TRUE_INSIGHT.description": "#造成{Damage:diff()}点伤害。\n在本场战斗中每当一张牌被保留，这张牌就额外造成2点伤害。",
   "STS2MOD-MANA_BLOOM.title": "魔力花",
   "STS2MOD-MANA_BLOOM.description": "#每回合第一次获得[gold]枯竭[/gold]时，少获得1层。",
   "STS2MOD-MAGIC_RABBIT.title": "魔法兔子",

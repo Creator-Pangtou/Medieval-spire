@@ -37,7 +37,7 @@ internal static class AttackEffects
 
     internal static AttackCommand WithProjectileEffect(this AttackCommand attack,
         Action<AttackCommand, List<Creature>> launch, Action<AttackCommand> impact,
-        float fastSeconds, float normalSeconds)
+        float fastSeconds, float normalSeconds, float firstWindup = 0)
     {
         // 每段由原版选敌。单体回调一次，群攻逐个回调；无可见节点时回调可能缺席。
         var targets = new List<Creature>();
@@ -56,7 +56,9 @@ internal static class AttackEffects
             finally { targets.Clear(); }
 
             // 从 WithWaitBeforeHit 移到选敌回调之后。不可根据本地是否播放特效跳过等待。
-            await Cmd.CustomScaledWait(fastSeconds, normalSeconds);
+            float extra = firstWindup;
+            firstWindup = 0;
+            await Cmd.CustomScaledWait(fastSeconds + extra * .65f, normalSeconds + extra);
             Impact(attack, impact);
         });
     }

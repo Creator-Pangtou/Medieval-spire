@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -48,7 +49,7 @@ public sealed class HolyNova : PaladinCard
 
         await Attack(DynamicVars.Damage.BaseValue, cardPlay)
             .TargetingAllOpponents(combatState)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .Volley(Motif.Nova)
             .Execute(choiceContext);
 
         // 排除自己与正在触发中的牌。
@@ -69,10 +70,12 @@ public sealed class HolyNova : PaladinCard
 
         if (chosen is PaladinAuraCard aura)
         {
+            CombatFlourish.AuraFlash(Owner.Creature, chosen);
             await aura.TriggerAuraAndNotify(choiceContext);
         }
         else if (GenericAura.StateFor(chosen) != null)
         {
+            CombatFlourish.AuraFlash(Owner.Creature, chosen);
             await GenericAura.Trigger(choiceContext, chosen);
         }
     }

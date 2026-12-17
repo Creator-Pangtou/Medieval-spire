@@ -10,6 +10,8 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.ValueProps;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.BardCode.Cards;
 
 /// <summary>
@@ -119,7 +121,7 @@ public sealed class Beat : BardCard
         if (cardPlay.Target is not { } target) return;
 
         await Attack(DynamicVars.Damage.BaseValue, cardPlay).Targeting(target)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .Volley(Motif.Beat, TotalCostOfAllCards(Owner, cardPlay) * (IsUpgraded ? 2 : 1))
             .Execute(choiceContext);
     }
 

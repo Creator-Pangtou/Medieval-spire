@@ -8,6 +8,8 @@ using StS2Mod.BardCode.Keywords;
 using StS2Mod.BardCode.Utils;
 using MegaCrit.Sts2.Core.HoverTips;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.BardCode.Cards;
 
 /// <summary>
@@ -57,7 +59,9 @@ public sealed class Segue : BardCard
 
         if (melodies.Count == 0) return;
 
-        await CardDrawHelper.DrawSpecific(choiceContext, Owner, melodies);
+        CombatFlourish.WatchScore(melodies, true);
+        try { await CardDrawHelper.DrawSpecific(choiceContext, Owner, melodies); }
+        finally { CombatFlourish.WatchScore(melodies, false); }
     }
 
     /// <summary>升级：去掉消耗（设计稿里的 `（升级后去掉消耗词条）`）。</summary>

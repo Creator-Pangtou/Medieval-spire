@@ -11,6 +11,8 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using StS2Mod.StS2ModCode.Extensions;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.StS2ModCode.Cards;
 
 /// <summary>
@@ -43,7 +45,8 @@ public sealed class Surgery : StS2Card
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .WithHitCount(hits)
             .FromCard(this, cardPlay).Targeting(target)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .OnlyPlayAnimOnce()
+            .Flourish(Motif.Surgery, hits)
             .Execute(choiceContext);
     }
 

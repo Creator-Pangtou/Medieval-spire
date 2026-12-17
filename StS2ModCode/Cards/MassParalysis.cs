@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -38,6 +39,7 @@ public sealed class MassParalysis : StS2Card
         decimal loss = decimal.Floor(Owner.Creature.CurrentHp / 2m);
         if (loss > 0m)
         {
+            CombatFlourish.DrainPulse(Owner.Creature);
             await CreatureCmd.Damage(choiceContext, Owner.Creature, loss,
                 ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move, this, null);
         }
@@ -45,6 +47,7 @@ public sealed class MassParalysis : StS2Card
         //击晕所有存活敌人一回合（与原版吹哨一致：Stun 移动替换机制，敌人意图显示击晕）。
         foreach (Creature enemy in combatState.GetOpponentsOf(Owner.Creature).Where(e => e.IsAlive).ToList())
         {
+            CombatFlourish.LockPulse(Owner.Creature, enemy);
             await CreatureCmd.Stun(enemy);
         }
     }

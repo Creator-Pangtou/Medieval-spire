@@ -15,6 +15,8 @@ using MegaCrit.Sts2.Core.Models.Powers;
 using StS2Mod.StS2ModCode.Extensions;
 using StS2Mod.StS2ModCode.Powers;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.StS2ModCode.Cards;
 
 /// <summary>
@@ -125,6 +127,7 @@ public sealed class FinalReagent : StS2Card
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
 
         //66 层三连（层数不随升级变化，升级给的是"保留"）。
+        await CombatFlourish.Cast(Motif.Reagent, Owner.Creature, target);
         await PowerCmd.Apply<VulnerablePower>(choiceContext, target,
             DynamicVars[_vulnerableKey].BaseValue, Owner.Creature, this);
         await PowerCmd.Apply<WeakPower>(choiceContext, target,

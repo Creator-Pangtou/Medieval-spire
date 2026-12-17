@@ -7,6 +7,8 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using StS2Mod.ThiefCode.Powers;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.ThiefCode.Cards;
 
 /// <summary>
@@ -62,6 +64,7 @@ public sealed class WantedPoster : ThiefCard
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
 
         //① 弱点（不衰减的加算型减益，见 WeakpointPower）。
+        await CombatFlourish.Cast(Motif.Wanted, Owner.Creature, target);
         await PowerCmd.Apply<WeakpointPower>(choiceContext, target,
             DynamicVars[_weakpointKey].BaseValue, Owner.Creature, this);
 

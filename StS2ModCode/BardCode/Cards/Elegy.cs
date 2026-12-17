@@ -5,12 +5,10 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Nodes.Combat;
-using MegaCrit.Sts2.Core.Nodes.Rooms;
-using MegaCrit.Sts2.Core.Nodes.Vfx;
 using StS2Mod.BardCode.Keywords;
+
+using MedievalSpire.CardEffects;
 
 namespace StS2Mod.BardCode.Cards;
 
@@ -29,17 +27,7 @@ namespace StS2Mod.BardCode.Cards;
 /// 与「休止符」同款：描述里提到落幕，而且这张牌**确实拥有**落幕关键词
 /// （不是只挂 hover），所以能量正好花光时能量图标会亮紫环、效果真的触发。
 ///
-/// 斩杀**只播灾厄同款的死亡特效**，然后走正常的 <c>CreatureCmd.Kill</c>（不是造成伤害）——
-/// 所以**无视格挡**，判定看的是 `CurrentHp`（生命值，不含格挡）。Kill 默认 force:false，
-/// 因此"免疫死亡"类的保命效果仍然生效。
-///
-/// 特效为什么不直接用公开的 <c>DoomPower.DoomKill</c>：它会额外广播
-/// <c>Hook.AfterDiedToDoom</c>，那次击杀会被算成**"死于灾厄"** ——
-/// 本体遗物「修书刀」等会因此跟着回血。这里只要表现，所以直接调公开的
-/// <c>NDoomVfx.Create(...)</c> 自己播（见 <see cref="PlayDoomDeathVfx"/>）。
-/// <c>shouldDie: false</c>：不把尸体卷进特效里（那个分支是给"从灾厄中消失"的怪物用的），
-/// 我们之后要走正常的死亡流程。
-///
+/// 只替换斩杀演出，保留逐个 Kill 和免死判定，不广播灾厄事件。
 /// 注意它是技能牌但目标类型是 AllEnemies：和本体的末日降临一样，
 /// 不需要选目标，效果作用于全体。
 /// </summary>
@@ -86,12 +74,7 @@ public sealed class Elegy : BardCard
                 .. combatState.HittableEnemies.Where(enemy => enemy.CurrentHp <= threshold)
             ];
 
-            //逐个体播特效再杀（顺序照抄本体 DoomKill 的写法，只是不广播 AfterDiedToDoom）。
-            foreach (Creature enemy in doomed)
-            {
-                PlayDoomDeathVfx(enemy);
-                await CreatureCmd.Kill(enemy);
-            }
+            await ResolveElegy(doomed);
         });
 
         //结算完之后才成长——这次打出用的仍是打出前的阈值。
@@ -111,34 +94,19 @@ public sealed class Elegy : BardCard
             .. combatState.HittableEnemies.Where(enemy => enemy.CurrentHp <= threshold)
         ];
 
-        foreach (Creature enemy in doomed)
-        {
-            PlayDoomDeathVfx(enemy);
-            await CreatureCmd.Kill(enemy);
-        }
+        await ResolveElegy(doomed);
     }
 
-    /// <summary>
-    /// 只播"灾厄处决"的死亡特效：<c>NDoomVfx</c>（死神的黑色特效 + 那声 necrobinder_doom_kill）
-    /// 与屏幕覆盖层 <c>NDoomOverlayVfx</c>。这两样正是本体 <c>DoomPower</c> 里 <c>PlayVfx</c> 做的事，
-    /// 我们只是**不广播 <c>Hook.AfterDiedToDoom</c>**、也不接管死亡流程。
-    ///
-    /// 不做的事（与本体 DoomKill 的差别，都是刻意的）：
-    ///  · 不调 <c>Hook.ShouldDie</c> / <c>Monster.ShouldDisappearFromDoom</c> 那条"消失"分支；
-    ///  · 因此 <c>shouldDie: false</c> —— 尸体不被卷进特效的 SubViewport，交给正常的死亡动画；
-    ///  · 不设 <c>creature.DeathAnimationTask</c>（那是"消失"分支的记账）。
-    /// </summary>
-    private static void PlayDoomDeathVfx(Creature creature)
+    private static async Task ResolveElegy(Creature[] doomed)
     {
-        if (NCombatRoom.Instance?.GetCreatureNode(creature) is not { } node) return;
-
-        NDoomVfx? vfx = NDoomVfx.Create(node.Visuals, node.Hitbox.GlobalPosition, node.Hitbox.Size, shouldDie: false);
-        if (vfx != null) NCombatRoom.Instance.CombatVfxContainer.AddChildSafely(vfx);
-
-        if (NDoomOverlayVfx.GetOrCreate() is { } overlay && !overlay.IsInsideTree())
+        if (doomed.Length == 0) return;
+        var scene = await CombatFlourish.TollFor(doomed);
+        try
         {
-            NCombatRoom.Instance.CombatVfxContainer.AddChildSafely(overlay);
+            foreach (Creature enemy in doomed)
+                await CreatureCmd.Kill(enemy);
         }
+        finally { scene?.Invoke(); }
     }
 
     /// <summary>

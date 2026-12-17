@@ -11,6 +11,8 @@ using MegaCrit.Sts2.Core.ValueProps;
 using StS2Mod.BardCode.Keywords;
 using StS2Mod.BardCode.Utils;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.BardCode.Cards;
 
 /// <summary>
@@ -60,10 +62,11 @@ public sealed class Slide : BardCard
         if (Owner is not { } owner) return;
         if (CombatState is not { } combatState) return;
 
+        Godot.Vector2? impact = null;
         if (cardPlay.Target is { } target)
         {
             await Attack(DynamicVars.Damage.BaseValue, cardPlay).Targeting(target)
-                .WithHitFx("vfx/vfx_attack_slash")
+                .Volley(Motif.Slide, remember: p => impact = p)
                 .Execute(choiceContext);
         }
 
@@ -143,6 +146,8 @@ public sealed class Slide : BardCard
         };
 #endif
 
+        int pitch = chosenKeyword == BardKeywords.Upbeat ? 1 : chosenKeyword == BardKeywords.Downbeat ? -1 : 0;
+        await CombatFlourish.ReturnNote(owner.Creature, impact, chosen, pitch);
         await chosen.ForceTriggerMelody(choiceContext, chosenKeyword, play);
     }
 

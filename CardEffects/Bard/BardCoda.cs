@@ -257,9 +257,9 @@ sealed class Score
     public bool SoundWave;
     public Creature Player;
     readonly Vector2[] contour = new Vector2[257];
-    Vector2 SoundHole()
+    internal static Vector2 SoundHole(Creature player, Vector2 fallback)
     {
-        var actor = NCombatRoom.Instance?.GetCreatureNode(Player);
+        var actor = NCombatRoom.Instance?.GetCreatureNode(player);
         if (GodotObject.IsInstanceValid(actor) && actor.Visuals?.GetNodeOrNull("%Visuals") is Sprite2D sprite)
         {
             foreach (var child in actor.Visuals.GetChildren())
@@ -271,7 +271,7 @@ sealed class Score
             // Sound hole on the 720 x 960 attack frames.
             return sprite.ToGlobal(rect.Position + rect.Size * new Vector2(sprite.FlipH ? 1 - 416f / 720 : 416f / 720, 430f / 960));
         }
-        return bard;
+        return fallback;
     }
     void Ripple(Beat beat, Vector2 source)
     {
@@ -336,7 +336,7 @@ sealed class Score
     }
     void Draw()
     {
-        if (SoundWave) { var origin = SoundHole(); foreach (var beat in beats) Ripple(beat, origin); return; }
+        if (SoundWave) { var origin = SoundHole(Player, bard); foreach (var beat in beats) Ripple(beat, origin); return; }
         if (Accent) { AccentDraw(); return; }
         float age = final < 0 ? -1 : t - final;
         float fade = S((last + .52f - t) / .32f);

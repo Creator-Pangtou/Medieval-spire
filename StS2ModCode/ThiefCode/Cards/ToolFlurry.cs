@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -61,7 +62,8 @@ public sealed class ToolFlurry : ThiefCard
         if (cardPlay.Target is not { } target) return;
 
         //传动态伤害变量本身：引擎按目标逐次重算，卡面/结算/加成天然同口径。
-        await Attack(DynamicVars.CalculatedDamage, cardPlay).Targeting(target).Execute(choiceContext);
+        await Attack(DynamicVars.CalculatedDamage, cardPlay).Targeting(target)
+            .Volley(Motif.Wheel, ToolsInExhaustOf(this)).Execute(choiceContext);
     }
 
     /// <summary>升级：每张工具 +3 → +4（设计稿的 `3（4）`）。基础 6 伤不变。</summary>

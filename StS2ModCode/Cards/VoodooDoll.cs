@@ -52,6 +52,7 @@ public sealed class VoodooDoll : StS2Card
         {
             //GainMaxHp 提升最大生命并等量回复当前生命（原版 API）。
             await CreatureCmd.GainMaxHp(existing, hp);
+            MedievalSpire.CardEffects.CombatFlourish.Bind(existing, true);
             return;
         }
 
@@ -81,6 +82,7 @@ public sealed class VoodooDoll : StS2Card
 
         //挂上反射标记：傀儡受伤/被施加减益 → 所有其他敌人同伤/同减益。
         await PowerCmd.Apply<VoodooDollPower>(choiceContext, doll, 1m, Owner.Creature, this);
+        MedievalSpire.CardEffects.CombatFlourish.Bind(doll, false);
     }
 
     protected override void OnUpgrade()

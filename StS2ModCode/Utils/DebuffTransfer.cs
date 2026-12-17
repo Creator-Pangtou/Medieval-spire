@@ -9,6 +9,8 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using StS2Mod.StS2ModCode.Extensions;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.StS2ModCode.Utils;
 
 /// <summary>
@@ -94,6 +96,12 @@ public static class DebuffTransfer
             if (clone is ITemporaryPower temporary) temporary.IgnoreNextInstance();
         }
 #endif
+
+        if (cardSource is StS2Mod.StS2ModCode.Cards.ShiftBlame)
+        {
+            int moved = plan.Count(e => e.Amount != 0 && !NonTransferableDebuffs.Contains(e.Original.GetType()));
+            if (moved > 0) await CombatFlourish.Cast(Motif.Transfer, from, to, moved);
+        }
 
         foreach ((PowerModel original, PowerModel clone, int amount) in plan)
         {

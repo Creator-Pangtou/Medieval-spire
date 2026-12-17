@@ -21,6 +21,7 @@ public static class Bootstrap
         }
         Install("PlagueDoctor", CyanPlague.Entry.Initialize);
         Install("Scholar/Rabbit", RabbitHoard.Entry.Initialize);
+        Install("Bard/Segue", CombatFlourish.InstallScore);
         ScholarArcana.Entry.Initialize();
         PaladinRadiance.Entry.Initialize();
         GD.Print("[MedievalCardEffects] card-local effects initialized");

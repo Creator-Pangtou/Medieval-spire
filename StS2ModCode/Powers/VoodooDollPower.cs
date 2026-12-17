@@ -60,6 +60,7 @@ public sealed class VoodooDollPower : StS2Power
         //"所有敌人"= 傀儡的同侧队友（含真敌人与其它傀儡），排除自身。
         foreach (Creature other in combatState.GetTeammatesOf(Owner).Where(t => t.IsAlive && t != Owner).ToList())
         {
+            MedievalSpire.CardEffects.CombatFlourish.Transfer(Owner, other, false);
             await CreatureCmd.Damage(choiceContext, other, damage, ValueProp.Unblockable | ValueProp.Unpowered, null, null, null);
         }
     }
@@ -92,6 +93,7 @@ public sealed class VoodooDollPower : StS2Power
             {
                 try
                 {
+                    MedievalSpire.CardEffects.CombatFlourish.Transfer(Owner, other, true);
                     PowerModel? existing = PowerCmd.FindExistingInstanceForStacking(power, other, power.Applier);
                     if (existing != null)
                     {

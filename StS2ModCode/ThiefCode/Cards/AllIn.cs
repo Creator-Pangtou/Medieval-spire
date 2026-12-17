@@ -14,6 +14,8 @@ using System.Threading.Tasks;
 using StS2Mod.ThiefCode.Utils;
 using StS2Mod.StS2ModCode;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.ThiefCode.Cards;
 
 /// <summary>
@@ -83,6 +85,7 @@ public sealed class AllIn : ThiefCard
         Rng rng = Owner.RunState.Rng.CombatCardSelection;
 
         List<CardTransformation> transformations = [];
+        List<CardModel> originals = [];
         foreach (CardModel card in hand)
         {
             //引擎的过滤里也有这一条：变化不会变出和原牌同 Id 的牌。
@@ -93,10 +96,12 @@ public sealed class AllIn : ThiefCard
             if (IsUpgraded) CardCmd.Upgrade(replacement, CardPreviewStyle.None);
 
             transformations.Add(new CardTransformation(card, replacement));
+            originals.Add(card);
         }
 
         if (transformations.Count == 0) return;
 
+        await CombatFlourish.Shuffle(originals);
         await CardCmd.Transform(transformations, null, CardPreviewStyle.None);
     }
 }

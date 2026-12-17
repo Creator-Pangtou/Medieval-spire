@@ -7,7 +7,7 @@ namespace MedievalSpire.CardEffects.BardCoda;
 sealed class GreatBell
 {
     static AudioStreamWav sample;
-    static AudioStreamWav Chime()
+    internal static AudioStreamWav Chime()
     {
         if (sample != null) return sample;
         using var s = typeof(GreatBell).Assembly.GetManifestResourceStream("MedievalSpire.CardEffects.chime.wav");

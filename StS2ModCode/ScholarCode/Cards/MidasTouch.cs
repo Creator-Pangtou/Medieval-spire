@@ -12,6 +12,8 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using StS2Mod.ScholarCode.Keywords;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.ScholarCode.Cards;
 
 /// <summary>
@@ -51,9 +53,10 @@ public sealed class MidasTouch : ScholarCard
 
         bool shouldTriggerFatal = target.Powers.All(p => p.ShouldOwnerDeathTriggerFatal());
 
+        Godot.Vector2? impact = null;
         var attackCommand = await Attack(DynamicVars.Damage.BaseValue, cardPlay)
             .Targeting(target)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .Volley(Motif.Gild, remember: p => impact = p)
             .Execute(choiceContext);
 
         if (!shouldTriggerFatal) return;
@@ -67,7 +70,10 @@ public sealed class MidasTouch : ScholarCard
         int multiplier = (int)((CalculatedVar)DynamicVars["CalculatedGoldMultiplier"]).Calculate(null);
         if (multiplier <= 0) multiplier = 1;
 
+        decimal beforeGold = owner.Gold;
+        // GainGold already plays the local gold sound, as on HandOfGreed.
         await PlayerCmd.GainGold(overkill * multiplier, owner);
+        CombatFlourish.Payout(impact, owner.Creature, owner.Gold - beforeGold);
     }
 
     protected override void OnUpgrade()

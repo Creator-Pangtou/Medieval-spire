@@ -7,6 +7,8 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.ScholarCode.Cards;
 
 /// <summary>
@@ -51,9 +53,8 @@ public sealed class PageBlade : ScholarCard
             .WithHitCount(hits)
             .WithAttackerAnim("Attack", 0.15f)
             .OnlyPlayAnimOnce()
-            .WithWaitBeforeHit(0.1f, 0.15f)
             .Targeting(target)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .Flourish(Motif.Page, hits)
             .Execute(choiceContext);
     }
 

@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -56,9 +57,8 @@ public sealed class ManaSurge : ScholarCard
             .WithHitCount(hits)
             .WithAttackerAnim("Attack", 0.15f)
             .OnlyPlayAnimOnce()
-            .WithWaitBeforeHit(0.1f, 0.15f)
             .TargetingAllOpponents(combatState)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .Volley(Motif.Well, hits)
             .Execute(choiceContext);
     }
 

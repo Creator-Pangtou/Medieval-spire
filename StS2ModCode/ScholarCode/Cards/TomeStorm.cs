@@ -10,6 +10,8 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.ScholarCode.Cards;
 
 /// <summary>
@@ -44,7 +46,7 @@ public sealed class TomeStorm : ScholarCard
 
         await Attack(damage, cardPlay)
             .Targeting(target)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .Volley(Motif.Storm, EmptySlots(this, null))
             .Execute(choiceContext);
     }
 

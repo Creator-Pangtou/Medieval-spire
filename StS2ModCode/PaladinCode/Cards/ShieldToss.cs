@@ -8,6 +8,8 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.PaladinCode.Cards;
 
 /// <summary>
@@ -61,7 +63,7 @@ public sealed class ShieldToss : PaladinCard
         await (IsUpgraded
                 ? Attack(DynamicVars.CalculatedDamage, cardPlay).TargetingAllOpponents(combatState)
                 : Attack(DynamicVars.CalculatedDamage, cardPlay).TargetingRandomOpponents(combatState))
-            .WithHitFx("vfx/vfx_attack_blunt")
+            .Volley(Motif.Shield, Owner.Creature.Block)
             .Execute(choiceContext);
     }
 

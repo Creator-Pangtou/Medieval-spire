@@ -9,6 +9,8 @@ using StS2Mod.ThiefCode.Powers;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.ThiefCode.Cards;
 
 /// <summary>
@@ -51,7 +53,9 @@ public sealed class Garrote : ThiefCard
     {
         if (cardPlay.Target is not { } target) return;
 
-        await Attack(DynamicVars.CalculatedDamage, cardPlay).Targeting(target).Execute(choiceContext);
+        await Attack(DynamicVars.CalculatedDamage, cardPlay).Targeting(target)
+            .Flourish(Motif.Garrote, 1, Owner.Creature.GetPower<PremeditationPower>()?.Amount ?? 0)
+            .Execute(choiceContext);
     }
 
     /// <summary>升级：每点预谋的加成 2 → 3（设计稿的 `+2（3）`）。</summary>

@@ -11,6 +11,8 @@ using MegaCrit.Sts2.Core.ValueProps;
 using StS2Mod.PaladinCode.Keywords;
 using StS2Mod.PaladinCode.Powers;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.PaladinCode.Cards;
 
 /// <summary>
@@ -59,8 +61,7 @@ public sealed class ShatterCombo : PaladinCard
             .WithHitCount(hits)
             .WithAttackerAnim("Attack", 0.15f)
             .OnlyPlayAnimOnce()
-            .WithWaitBeforeHit(0.1f, 0.15f)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .Flourish(Motif.Shatter, hits, GloryAmount(this))
             .Execute(choiceContext);
     }
 

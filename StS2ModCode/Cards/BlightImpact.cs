@@ -12,6 +12,8 @@ using MegaCrit.Sts2.Core.ValueProps;
 using StS2Mod.StS2ModCode.Extensions;
 using StS2Mod.StS2ModCode.Powers;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.StS2ModCode.Cards;
 
 /// <summary>
@@ -62,10 +64,10 @@ public sealed class BlightImpact : StS2Card
     {
         if (Owner.Creature.CombatState is not { } combatState) return;
 
-        await CreatureCmd.TriggerAnim(Owner.Creature, "Attack", Owner.Character.AttackAnimDelay);
+        // FromCard already plays the caster attack before the beam launches.
 
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, cardPlay).TargetingAllOpponents(combatState)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .Volley(Motif.Blight)
             .Execute(choiceContext);
     }
 

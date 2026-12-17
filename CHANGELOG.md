@@ -4,6 +4,18 @@
 
 ### 中文
 
+#### 23 张卡牌新增战斗特效
+
+- 瘟疫医生（6 张）　巫毒傀儡、荒疫冲击、转嫁、最终试剂、手术、群体麻痹。荒疫冲击的毒浪延伸至屏幕外，手术的刀光逐次对应实际命中。
+- 吟游诗人（5 张）　狂想曲、鼓点、滑弦、交响曲、安魂曲。交响曲的音符跟随抽到后自动打出的乐曲牌出现。
+- 盗贼（5 张）　绞杀、九面骰、豪赌、通缉令、工具乱舞。飞刀将通缉令钉在目标身上，击杀者确认获得赏金时会听到金币声。工具乱舞的冷色刀轮随消耗堆中的工具数量变密，最后汇成一击。
+- 圣骑士（3 张）　碎甲连击、飞盾、神圣新星。荣耀为负时，碎甲连击变为红色。神圣新星触发光环时，角色上方会浮现对应的圆形图案。
+- 学者（4 张）　书页快刀、书卷风暴、点金术、法力涌动。书页环绕成阵后依次飞出，点金术获得金币时迸出钱币，法力涌动每次命中都会在敌人脚下喷出蓝白光柱。
+
+新增特效适配普通和快速模式。
+
+#### 平衡调整与修复
+
 括号内为升级后的数值。
 
 #### 吟游诗人
@@ -16,7 +28,7 @@
 - 调整回声的回手判定，改善测试版中通用回声补丁挂载失败的问题。通过重奏获得回声的其他角色卡牌也使用同一判定。
 - 鼓点结算时计入自身打出时的耗能，修复进入结算区后伤害低于预览的问题。具体伤害仅在战斗中另起一行显示。
 - 泛音、颤音、快速演奏的旋律追加攻击与基础攻击合并为一次多段攻击，每段均可获得活力加成。完美谢幕、多重演奏在合奏形态下重复触发落幕时，也按一次多段攻击结算。
-- 狂想曲仅调整卡面描述，直接显示当前攻击次数。基础攻击 1（2）次，每打出一张狂想曲，本场战斗中你的所有狂想曲仍会多攻击 1 次。
+- 狂想曲的攻击次数规则不变，调整卡面描述，直接显示当前攻击次数。基础攻击 1（2）次，每打出一张狂想曲，本场战斗中你的所有狂想曲仍会多攻击 1 次。
 - 律动合并了升调和落幕的描述，两者仍可分别触发。修正变调卡面及能力说明中的标点。
 
 #### 瘟疫医生
@@ -35,9 +47,22 @@
 - 博览群书每回合首次触发所需的手牌数由 8 张提高至 10 张。
 - 进步每次升级卡牌获得的格挡由 4（5）降低至 3（4），打出时不再随机升级一张手牌。
 - 终焉新增黑洞斩杀特效。普通版吸入单个目标，升级版在敌群上方展开黑洞。修复百科中王室认证未显示固有和保留的问题。
+- 真知灼见的中文描述改为“在本场战斗中每当一张牌被保留，这张牌就额外造成2点伤害。”伤害计算不变。
 - 法力涌动在正文直接显示总攻击次数，移除重复的战斗内括号提示。基础 2 次，本场战斗每获得一次枯竭再增加 1 次。
 
 ### English
+
+#### New combat effects for 23 cards
+
+- Plague Doctor (6) — Voodoo Doll, Blight Impact, Shift Blame, Final Reagent, Surgery, and Mass Paralysis. Blight Impact sweeps past the edge of the screen. Each hit of Surgery has its own slash.
+- Bard (5) — Rhapsody, Beat, Slide, Symphony, and Elegy. Symphony's notes follow Melody cards as they are drawn and played automatically.
+- Thief (5) — Garrote, Nine-Sided Die, All In, Wanted Poster, and Tool Flurry. A dagger pins the poster to the target. The player who earns the bounty hears a coin chime. More Tools in the Exhaust Pile add blades to Tool Flurry's spinning wheel before it strikes once.
+- Paladin (3) — Shatter Combo, Shield Toss, and Holy Nova. Shatter Combo turns red when Glory is negative. Holy Nova displays the triggered Aura's artwork in a circle above the Paladin.
+- Scholar (4) — Page Blade, Tome Storm, Midas Touch, and Mana Surge. Pages spin into formation and fly out in sequence. Midas Touch scatters coins when it awards Gold. Mana Surge sends up a blue-white pillar beneath each enemy on every hit.
+
+The new effects support both normal and fast play.
+
+#### Balance changes and fixes
 
 Values in parentheses are for upgraded cards.
 
@@ -70,4 +95,5 @@ Values in parentheses are for upgraded cards.
 - Well-Versed now triggers the first time your hand reaches 10 cards each turn, up from 8.
 - Progress now grants 3 (4) Block per card upgraded in combat, down from 4 (5). It no longer upgrades a random card in your hand when played.
 - Finality now pulls its target into a black hole. The upgraded version draws in all eligible enemies. The Card Library now shows Innate and Retain from Royally Approved.
+- Clarified the Chinese wording of True Insight. It still deals 2 extra damage for each time a card is retained this combat.
 - Mana Surge now shows its total hit count directly in the description without a separate combat tooltip. It starts at 2 hits and gains 1 hit each time you gain Depletion this combat.

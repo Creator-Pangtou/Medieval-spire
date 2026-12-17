@@ -11,6 +11,8 @@ using MegaCrit.Sts2.Core.ValueProps;
 using StS2Mod.BardCode.Keywords;
 using StS2Mod.BardCode.Powers;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.BardCode.Cards;
 
 /// <summary>
@@ -151,7 +153,7 @@ public sealed class Rhapsody : BardCard
         await Attack(DamagePerHit, cardPlay)
             .WithHitCount(hits)
             .TargetingRandomOpponents(combatState)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .Flourish(Motif.Rhapsody, hits)
             .Execute(choiceContext);
 
         //成长不在这里加：段数是从 History 现算的，本张打出完成后

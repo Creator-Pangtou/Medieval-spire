@@ -11,6 +11,8 @@ using MegaCrit.Sts2.Core.Rewards;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.ValueProps;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.ThiefCode.Powers;
 
 /// <summary>
@@ -92,12 +94,16 @@ public sealed class WantedPosterPower : ThiefPower
         //   收据挂不上去、战后奖励里就没有这笔钱。玩家报"单体敌人（= 打完就结束）悬赏令不生效"
         //   就是这个原因。这里兜底：apply 没成功且击杀者还活着时，直接把同样的 GoldReward
         //   塞进本场战斗的额外奖励列表（与 BountyPower.AfterCombatEnd 走的是同一个 API/奖励屏）。
-        if (bounty is null
-            && killer.IsAlive
+        if (bounty is not null)
+        {
+            CombatFlourish.Bounty(Owner, killer, Amount);
+        }
+        else if (killer.IsAlive
             && killer.Player is { } player
             && killer.CombatState?.RunState.CurrentRoom is CombatRoom room)
         {
             room.AddExtraReward(player, new GoldReward(Amount, player));
+            CombatFlourish.Bounty(Owner, killer, Amount);
         }
     }
 }

@@ -7,6 +7,8 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using StS2Mod.ThiefCode.Keywords;
 
+using MedievalSpire.CardEffects;
+
 namespace StS2Mod.ThiefCode.Cards;
 
 /// <summary>
@@ -69,10 +71,14 @@ public sealed class NineSidedDie : ThiefCard
         //   那里永远是 null —— 2026-10-10 实机就是栽在这：加了 `Target is not {} → return` 之后
         //   整张牌直接什么都不做）。本体同类卡的写法是 `.TargetingRandomOpponents(CombatState)`，
         //   一次命中选一个随机敌人（多段才会命中不同敌人）。
-        await Attack(roll, cardPlay).TargetingRandomOpponents(combatState).Execute(choiceContext);
+        Godot.Vector2? impact = null;
+        await Attack(roll, cardPlay).TargetingRandomOpponents(combatState)
+            .Volley(Motif.Die, roll, cardPlay.IsAutoPlay, p => impact = p)
+            .Execute(choiceContext);
 
         //「随机（已升级的）工具」= 括号口径（升级后才给升级版），复用工具那条统一入口。
-        await ThiefTool.CreateRandomToolInHand(Owner, combatState, null, IsUpgraded);
+        var tool = await ThiefTool.CreateRandomToolInHand(Owner, combatState, null, IsUpgraded);
+        CombatFlourish.TrailToTool(impact, tool);
     }
 
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
