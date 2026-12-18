@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System.Threading.Tasks;
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Commands;
@@ -21,6 +22,7 @@ public sealed class TerminalIllnessPower : StS2Power
     {
         if (player.Creature != Owner) return;
 
+        CombatFlourish.PulseHeart(Owner,false);
         await PlayerCmd.GainEnergy(Amount, player);
     }
 }

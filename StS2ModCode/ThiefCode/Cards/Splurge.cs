@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Extensions;
@@ -89,13 +90,15 @@ public sealed class Splurge : ThiefCard
 
         Rng rng = Owner.RunState.Rng.CombatCardSelection;
 
+        int spawned = 0;
         foreach (CardModel canonical in options.TakeRandom(count, rng))
         {
             //加入的牌**不预升级**（升级收益已挪到"多一张"上，见类注释）。
             CardModel card = combatState.CreateCard(canonical, Owner);
 
             card.SetToFreeThisTurn();
-            await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
+            var added = await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
+            if (added.success) CombatFlourish.SpendCoin(card, spawned++);
         }
     }
 }

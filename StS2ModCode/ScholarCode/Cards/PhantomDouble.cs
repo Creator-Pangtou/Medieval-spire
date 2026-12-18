@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -77,6 +78,7 @@ public sealed class PhantomDouble : ScholarCard
 
         try
         {
+            await CombatFlourish.MirrorCast(owner.Creature, state.HittableEnemies);
             await EngineCompat.DamageAsync(
                 choiceContext, state.HittableEnemies, DynamicVars.Damage.BaseValue,
                 ValueProp.Unpowered, owner.Creature, this, null);
@@ -103,6 +105,7 @@ public sealed class PhantomDouble : ScholarCard
             //这里跑在 BeforeFlush（回合末弃牌前），时长比 CardPileFx 的默认值短一些，别拖慢结束回合。
             //（2026-12-08 作者：复制动画再快一点——停留 0.6→0.3s、等待 0.8→0.5s，
             // 仍满足 CardPileFx 约定的 wait ≥ previewTime + 0.2。）
+            if (added.success) CombatFlourish.MirrorCopy(owner.Creature);
             CardCmd.PreviewCardPileAdd(added, 0.3f);
             await Cmd.Wait(0.5f);
         }

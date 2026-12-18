@@ -47,6 +47,28 @@ TAG_RE = re.compile(r"\[(/?[A-Za-z][A-Za-z0-9_?]*)\]")
 BANG_RE = re.compile(r"!(.*?)!")
 
 
+# BaseLib SimpleLoc treats paired hyphens as text removed on upgrade.
+UPGRADE_SWAP = re.compile(r"(?<!/)(?:(?:-(.+?)-)|(?:\+(.*?[^/])\+))(?:\+(.*?[^/])\+)?")
+
+
+def splits_color_tag(value: str) -> bool:
+    if not value.startswith("#"):
+        return False
+    for upgraded in (False, True):
+        def branch(match):
+            old, new, extra = match.groups("")
+            return new + extra if upgraded else old
+        stack = []
+        for tag in TAG_RE.findall(UPGRADE_SWAP.sub(branch, value)):
+            if tag in ("gold", "blue"):
+                stack.append(tag)
+            elif tag in ("/gold", "/blue") and (not stack or stack.pop() != tag[1:]):
+                return True
+        if stack:
+            return True
+    return False
+
+
 def load(path: str):
     with open(path, encoding="utf-8") as fh:
         return json.load(fh, object_pairs_hook=OrderedDict)
@@ -129,6 +151,9 @@ def profile(value: str) -> dict:
 
 def compare(key: str, eng: str, jpn: str) -> list[str]:
     problems = []
+    for label, text in (("eng", eng), ("translation", jpn)):
+        if splits_color_tag(text):
+            problems.append(f"{label}: unbalanced color tags before or after SimpleLoc upgrade")
     a, b = profile(eng), profile(jpn)
     for field in ("strict_placeholders", "placeholder_bases", "bangs", "tags"):
         if a[field] != b[field]:

@@ -10,6 +10,9 @@ internal sealed partial class FlourishArt
 
     internal static (float fast, float normal) Timing(Motif kind, bool automatic) => kind switch
     {
+        Motif.Mirror => (.29f,.46f),
+        Motif.Borrow => (.235f,.38f),
+        Motif.Rebound => (.116f,.18f),
         Motif.Wheel => (.32f,.51f),
         Motif.Nova => (.21f,.34f),
         Motif.Well => (.10f,.15f),

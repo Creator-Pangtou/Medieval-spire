@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.Settings;
 
 namespace MedievalSpire.CardEffects;
 
-internal enum Motif { Garrote, Shatter, Page, Rhapsody, Bind, Stitch, Wound, Curse, Die, ToolTrail, Blight, BlightHit, Beat, Shield, Storm, Slide, ReturnNote, Shuffle, Score, Transfer, Reagent, Surgery, Bell, Soul, Wanted, Bounty, Gild, Coins, Drain, Lock, Wheel, Nova, Halo, Well }
+internal enum Motif { Garrote, Shatter, Page, Rhapsody, Bind, Stitch, Wound, Curse, Die, ToolTrail, Blight, BlightHit, Beat, Shield, Storm, Slide, ReturnNote, Shuffle, Score, Transfer, Reagent, Surgery, Bell, Soul, Wanted, Bounty, Gild, Coins, Drain, Lock, Wheel, Nova, Halo, Well, Clot, Drowse, Rebound, Ward, Rift, Shadow, Glint, HeartGift, HeartRot, Ascend, Zenith, Spend, Borrow, Mirror, Prism, Fold }
 
 internal static partial class CombatFlourish
 {

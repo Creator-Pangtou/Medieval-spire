@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using StS2Mod.BardCode.Utils;
 using System.Collections.Generic;
 using System.Linq;
@@ -62,12 +63,15 @@ public sealed class Climax : BardCard
             if (picked.Length == 0) return;
 
             //② 从低到高逐张打出（免费）。
+            var rise = new CombatFlourish.AscendingScore(owner.Creature);
             foreach (CardModel card in picked)
             {
-                if (card.Pile?.Type != PileType.Draw) continue;   //中途被挪走就跳过
-
-                await AutoPlayEnergySnapshot.PlaySingle(choiceContext, card);
+                if (card.Pile?.Type != PileType.Draw) continue;
+                card.Played += rise.Step;
+                try { await AutoPlayEnergySnapshot.PlaySingle(choiceContext, card); }
+                finally { card.Played -= rise.Step; }
             }
+            rise.Finish();
         });
     }
 
@@ -90,11 +94,15 @@ public sealed class Climax : BardCard
 
         if (picked.Length == 0) return;
 
+        var rise = new CombatFlourish.AscendingScore(owner.Creature);
         foreach (CardModel card in picked)
         {
             if (card.Pile?.Type != PileType.Draw) continue;
-            await AutoPlayEnergySnapshot.PlaySingle(choiceContext, card);
+            card.Played += rise.Step;
+            try { await AutoPlayEnergySnapshot.PlaySingle(choiceContext, card); }
+            finally { card.Played -= rise.Step; }
         }
+        rise.Finish();
     }
 
     /// <summary>升级：获得保留（设计稿里的 `（保留）`——括号内是"升级后才获得"）。</summary>

@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -40,6 +41,7 @@ public sealed class DoubleReturnPower : PaladinPower
         if (dealer == null) return;
 
         decimal reflected = result.BlockedDamage * 2m;
+        await CombatFlourish.Cast(Motif.Rebound, Owner, dealer, (int)result.BlockedDamage);
 #if BETA
         await CreatureCmd.Damage(
             choiceContext, dealer, reflected, ValueProp.Unpowered, Owner, null, null);

@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using BaseLib.Utils.Attributes;
@@ -82,6 +83,7 @@ public sealed class BardLullaby : BardCard
             foreach (Creature enemy in combatState.HittableEnemies)
             {
                 //施加**正数**层数，由 power 自己按 IsPositive=false 扣成负力量（本体尖啸同款）。
+                CombatFlourish.Drowse(enemy);
                 await PowerCmd.Apply<LullabyStrengthDown>(choiceContext, enemy, loss, Owner.Creature, this);
             }
         });
@@ -105,6 +107,7 @@ public sealed class BardLullaby : BardCard
         foreach (Creature enemy in combatState.HittableEnemies)
         {
             //强制旋律（滑弦）不是"打出"：对敌减益的 cardSource 传 null（见 MagicStone 守藏同款注释）。
+            CombatFlourish.Drowse(enemy);
             await PowerCmd.Apply<LullabyStrengthDown>(choiceContext, enemy, loss, Owner.Creature, null);
         }
     }

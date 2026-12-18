@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -69,7 +70,9 @@ public sealed class SlyStep : ThiefCard
         //弃牌堆是空的（或玩家没选）——什么都不发生，本牌的"消耗"照常生效。
         if (card is null) return;
 
+        var trail = CombatFlourish.ShadowFromDiscard(card);
         await CardPileCmd.Add(card, PileType.Hand);
+        trail?.Invoke();
 
         //X 费牌与不可打出的牌（费用为负）不参与减费，对它们写费用修饰符没有意义。
         if (card.EnergyCost.CostsX || card.EnergyCost.Canonical < 0) return;

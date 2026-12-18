@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -52,9 +53,11 @@ public sealed class ManaBarrier : ScholarCard
         if (Owner is not { } owner) return;
 
         decimal block = ((CalculatedVar)DynamicVars["CalculatedBlock"]).Calculate(null);
+        var layers = new CombatFlourish.BarrierLayers();
         for (int i = 0; i < BlockHits && block > 0m; i++)
         {
-            await CreatureCmd.GainBlock(owner.Creature, block, ValueProp.Move, cardPlay, fast: i > 0);
+            if (await CreatureCmd.GainBlock(owner.Creature, block, ValueProp.Move, cardPlay, fast: i > 0) > 0)
+                layers.Light(owner.Creature);
         }
 
         //残影固定 1 层（设计稿 2026-11-25：不再受智慧影响）。

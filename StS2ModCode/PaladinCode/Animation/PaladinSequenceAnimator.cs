@@ -27,6 +27,7 @@ public partial class PaladinSequenceAnimator : Node
     };
 
     private Sprite2D? _sprite;
+    internal Vector2? HammerPosition() => _playback.BonePosition("hammer");
     private readonly CharacterPlayback _playback = new("Paladin");
     private string _currentState = "";
     internal MedievalSpire.CardEffects.PaladinRadiance.Strike? AttackEffect { get; set; }

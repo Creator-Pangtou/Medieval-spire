@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using BaseLib.Abstracts;
@@ -23,13 +24,14 @@ public sealed class BloodArmorPower : StS2Power
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
 
-    public override Task AfterCurrentHpChanged(Creature creature, decimal delta)
+    public override async Task AfterCurrentHpChanged(Creature creature, decimal delta)
     {
         // delta > 0 = 回血；按倍率获得格挡。
-        if (creature != Owner || delta <= 0m) return Task.CompletedTask;
+        if (creature != Owner || delta <= 0m) return;
 
         //Unpowered = 来自能力/遗物/药水的格挡：不吃敏捷加成，也不被脆弱削减
         //（引擎判据 IsPoweredCardOrMonsterMoveBlock = HasFlag(Move) && !HasFlag(Unpowered)）。
-        return CreatureCmd.GainBlock(Owner, delta * Amount, ValueProp.Unpowered, null);
+        decimal gained = await CreatureCmd.GainBlock(Owner, delta * Amount, ValueProp.Unpowered, null);
+        if (gained > 0) CombatFlourish.Clot(Owner, gained);
     }
 }

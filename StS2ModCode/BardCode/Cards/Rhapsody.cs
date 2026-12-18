@@ -58,7 +58,7 @@ public sealed class Rhapsody : BardCard
     /// <summary>升级追加的段数。</summary>
     private const decimal UpgradeHits = 1m;
 
-    /// <summary>每段的伤害（固定 5 点，不随升级变化——升级加的是段数）。</summary>
+    /// <summary>每段的基础伤害（5 点，不随升级变化——升级加的是段数）。</summary>
     private const decimal DamagePerHit = 5m;
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [BardKeywords.Melody];
@@ -69,6 +69,7 @@ public sealed class Rhapsody : BardCard
     /// </summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
+        new DamageVar(DamagePerHit, ValueProp.Move),
         new CalculationBaseVar(BaseHits),
         new CalculationExtraVar(1m),
         new CalculatedVar(CalculatedHitsKey).WithMultiplier((card, _) => CountRhapsodyPlays(card))
@@ -150,7 +151,7 @@ public sealed class Rhapsody : BardCard
         //  与"单牌多段攻击"的直觉不符（2026-11-15 玩家反馈）。
         //  `TargetingRandomOpponents` 每 hit 重新快照存活敌人并随机选一个（有人死也不会打空），
         //  随机流仍是 `Rng.CombatTargets`，与逐段手选同一条。
-        await Attack(DamagePerHit, cardPlay)
+        await Attack(DynamicVars.Damage.BaseValue, cardPlay)
             .WithHitCount(hits)
             .TargetingRandomOpponents(combatState)
             .Flourish(Motif.Rhapsody, hits)
@@ -160,7 +161,7 @@ public sealed class Rhapsody : BardCard
         //引擎写下 CardPlaysFinished 条目，下一次（以及牌库里所有副本）自然就多一段。
     }
 
-    /// <summary>升级：基础段数 1 → 2（伤害固定 5 点）。</summary>
+    /// <summary>升级：基础段数 1 → 2（基础伤害仍为 5 点）。</summary>
     protected override void OnUpgrade()
     {
         DynamicVars.CalculationBase.UpgradeValueBy(UpgradeHits);

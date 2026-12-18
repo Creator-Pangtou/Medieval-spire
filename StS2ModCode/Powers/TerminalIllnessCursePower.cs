@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -33,6 +34,7 @@ public sealed class TerminalIllnessCursePower : StS2Power
         if (!participants.Contains(Owner)) return;
 
         //非打出施加的减益：cardSource 必须为 null（否则会挂起等 AfterCardPlayed）。
+        CombatFlourish.PulseHeart(Owner,true);
         await PowerCmd.Apply<PlaguePower>(new ThrowingPlayerChoiceContext(), Owner, Amount, Owner, null);
     }
 }

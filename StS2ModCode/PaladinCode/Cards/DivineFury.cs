@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -54,7 +55,7 @@ public sealed class DivineFury : PaladinCard
 
         await Attack(damage, cardPlay)
             .Targeting(target)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .BorrowLight(drawn)
             .Execute(choiceContext);
     }
 

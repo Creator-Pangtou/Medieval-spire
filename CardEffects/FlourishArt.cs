@@ -33,6 +33,21 @@ internal sealed partial class FlourishArt(Node2D ink, Motif kind, Vector2 source
 
     public float Duration => kind switch
     {
+        Motif.HeartGift or Motif.HeartRot => .73f,
+        Motif.Ascend => .62f,
+        Motif.Zenith => .72f,
+        Motif.Spend => .79f,
+        Motif.Borrow => .39f,
+        Motif.Mirror => .36f,
+        Motif.Prism => .32f,
+        Motif.Fold => .48f,
+        Motif.Clot => power <= 2 ? .54f : 1.08f,
+        Motif.Drowse => 1.03f,
+        Motif.Rebound => .43f,
+        Motif.Ward => .87f + power,
+        Motif.Rift => .47f,
+        Motif.Shadow => .32f,
+        Motif.Glint => .32f,
         Motif.Drain => .32f,
         Motif.Lock => .71f,
         Motif.Wheel => .41f,
@@ -68,6 +83,20 @@ internal sealed partial class FlourishArt(Node2D ink, Motif kind, Vector2 source
         if (t >= 1) return;
         switch (kind)
         {
+            case Motif.HeartGift: case Motif.HeartRot: Heart(t); break;
+            case Motif.Ascend: case Motif.Zenith: Ascent(t); break;
+            case Motif.Spend: CoinCard(t); break;
+            case Motif.Borrow: Borrow(u,t); break;
+            case Motif.Mirror: Mirror(u,t); break;
+            case Motif.Prism: Prism(u,t); break;
+            case Motif.Fold: Fold(t); break;
+            case Motif.Clot: Clot(t); break;
+            case Motif.Drowse: Drowse(t); break;
+            case Motif.Rebound: Rebound(u,t); break;
+            case Motif.Ward: Ward(Sat((age-power)/.87f)); break;
+            case Motif.Rift: Rift(t); break;
+            case Motif.Shadow: Shadow(t); break;
+            case Motif.Glint: Glint(t); break;
             case Motif.Drain: Drain(t); break;
             case Motif.Lock: Lock(t); break;
             case Motif.Wheel: Wheel(u,t); break;
