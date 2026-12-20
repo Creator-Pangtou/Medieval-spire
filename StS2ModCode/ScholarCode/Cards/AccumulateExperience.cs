@@ -47,7 +47,7 @@ public sealed class AccumulateExperience : ScholarCard
         new CalculationExtraVar(1m),
         new CalculatedBlockVar(ValueProp.Move).WithMultiplier(BonusOf),
         new DynamicVar("HoardBase", 2m),
-        new BonusScaledVar("CalculatedHoardBlock", "HoardBase").WithMultiplier(BonusOf)
+        new BlockScaledVar("CalculatedHoardBlock", "HoardBase", ValueProp.Move).WithMultiplier(BonusOf)
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
@@ -81,10 +81,9 @@ public sealed class AccumulateExperience : ScholarCard
     {
         if (Owner is not { } owner) return;
 
-        decimal gain = DynamicVars["HoardBase"].BaseValue + _blockBonus;
+        decimal gain = ((CalculatedVar)DynamicVars["CalculatedHoardBlock"]).Calculate(null);
         if (gain > 0m)
         {
-            //非出牌时机：补上附魔修正（轻捷等），敏捷由 GainBlock 自己结算。
             await GainBlockWithCardEnchantAsync(owner.Creature, gain);
         }
 
@@ -94,19 +93,4 @@ public sealed class AccumulateExperience : ScholarCard
     /// <summary>本场累积值（典范模型/别的卡实例一律 0）。</summary>
     private static decimal BonusOf(CardModel card, Creature? _)
         => card.IsCanonical || card is not AccumulateExperience self ? 0m : self._blockBonus;
-
-    /// <summary>「基础值 + 累积值」的现算变量：基础值取指定键（守藏那条不能用共享的 CalculationBase）。</summary>
-    private sealed class BonusScaledVar : CalculatedVar
-    {
-        private readonly string _baseVarName;
-
-        public BonusScaledVar(string name, string baseVarName)
-            : base(name)
-        {
-            _baseVarName = baseVarName;
-        }
-
-        protected override DynamicVar GetBaseVar()
-            => ((CardModel)_owner!).DynamicVars[_baseVarName];
-    }
 }

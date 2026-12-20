@@ -61,27 +61,6 @@ internal static class CardFinaleRingPatch
     /// <summary>落幕紫框节点的名字（挂在 %EnergyIcon 下）。</summary>
     private const string FinaleRingName = "BardFinaleRing";
 
-    /// <summary>紫框线宽。</summary>
-    private const int FinaleRingBorderWidth = 3;
-
-    /// <summary>
-    /// 呼吸扩散动画：外扩距离在这两个值之间来回。
-    /// 幅度刻意收着——能量图标在卡面上只有 40~55px，扩太远会盖住费用数字。
-    /// </summary>
-    private const float FinaleRingInflateMin = 1.5f;
-    private const float FinaleRingInflateMax = 6.5f;
-
-    /// <summary>呼吸扩散动画：不透明度在这两个值之间来回。</summary>
-    private const float FinaleRingAlphaMin = 0.35f;
-    private const float FinaleRingAlphaMax = 1f;
-
-    /// <summary>单程时长（秒）——扩展一次或收缩一次各占这么久。</summary>
-    private const float FinaleRingPeriod = 1.05f;
-
-    /// <summary>外发光（StyleBoxFlat 的 shadow）半径与不透明度。</summary>
-    private const int FinaleRingGlowSize = 5;
-    private const float FinaleRingGlowAlpha = 0.55f;
-
     [HarmonyPostfix]
     private static void Postfix(NCard __instance, PileType pileType)
     {
@@ -107,7 +86,7 @@ internal static class CardFinaleRingPatch
     /// <summary>落幕就绪时在能量图标处显示/隐藏紫色描边。</summary>
     private static void ApplyFinaleRing(NCard cardNode, BardCard bard)
     {
-        Panel? ring = FindRing(cardNode);
+        ColorRect? ring = FindRing(cardNode);
 
         bool ready = bard.FinaleReady && cardNode.Model is { } model && model.CanPlay();
         if (!ready)
@@ -120,88 +99,10 @@ internal static class CardFinaleRingPatch
         //提示只是锦上添花，不该因为拿不到节点而出问题。
         if (cardNode.GetNodeOrNull<Control>("%EnergyIcon") is not { } energyIcon) return;
 
-        ring ??= CreateRing(energyIcon);
+        ring ??= FinaleCrystal.Create(energyIcon, FinaleRingName, BardCard.FinaleBorderColor);
         ring.Visible = true;
     }
 
-    /// <summary>取已存在的紫环节点（挂在 %EnergyIcon 下）。</summary>
-    private static Panel? FindRing(NCard cardNode)
-        => cardNode.GetNodeOrNull<Control>("%EnergyIcon")?.GetNodeOrNull<Panel>(FinaleRingName);
-
-    /// <summary>
-    /// 造一个「透明底 + 紫色边框 + 外发光」的面板贴在能量图标上，并挂上呼吸扩散动画。
-    /// 用 StyleBoxFlat 而不是自制贴图或自定义 Control 子类：
-    ///  - 不需要往 pck 里塞额外素材，尺寸随节点自适应；
-    ///  - 不必注册自定义 Godot 脚本（模组的 C# Godot 节点子类需要
-    ///    ScriptManagerBridge.LookupScriptsInAssembly 才能工作，能免则免）。
-    /// </summary>
-    private static Panel CreateRing(Control parent)
-    {
-        var panel = new Panel
-        {
-            Name = FinaleRingName,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-
-        var glow = BardCard.FinaleBorderColor;
-        glow.A = FinaleRingGlowAlpha;
-
-        var style = new StyleBoxFlat
-        {
-            BgColor = new Color(0f, 0f, 0f, 0f),
-            BorderColor = BardCard.FinaleBorderColor,
-
-            //柔和外发光：StyleBoxFlat 的 shadow 从边框向外散开，正是"光效"的观感。
-            ShadowColor = glow,
-            ShadowSize = FinaleRingGlowSize,
-        };
-        style.SetBorderWidthAll(FinaleRingBorderWidth);
-        style.SetCornerRadiusAll(6);
-        panel.AddThemeStyleboxOverride("panel", style);
-
-        parent.AddChild(panel);
-
-        //先铺满父节点，再向外扩一点；顺序不能反（Preset 会把偏移清零）。
-        panel.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        SetInflate(panel, FinaleRingInflateMin);
-
-        StartBreathing(panel);
-        return panel;
-    }
-
-    /// <summary>把面板相对父节点外扩（正数=向外）——只改偏移，不动 anchor。</summary>
-    private static void SetInflate(Control panel, float inflate)
-    {
-        panel.OffsetLeft = -inflate;
-        panel.OffsetTop = -inflate;
-        panel.OffsetRight = inflate;
-        panel.OffsetBottom = inflate;
-    }
-
-    /// <summary>
-    /// 呼吸扩散：边框一边向外扩、一边淡出，再收回来、亮回来，无限循环。
-    /// 参照卡牌高亮 AnimShow 的思路（tween 一个"宽度"参数让光晕扩散），
-    /// 这里用节点的外扩距离 + Modulate 透明度代替 shader 参数。
-    ///
-    /// 卡片节点会被复用手牌槽位，但本节点是新建的、每个卡槽只建一次，
-    /// 所以 tween 也只挂一次；可见性由 ApplyFinaleRing 控制，tween 持续跑着的开销可忽略。
-    /// </summary>
-    private static void StartBreathing(Control panel)
-    {
-        Tween tween = panel.CreateTween().SetLoops();
-
-        //扩展 + 淡出
-        tween.TweenMethod(Callable.From<float>(t =>
-        {
-            SetInflate(panel, Mathf.Lerp(FinaleRingInflateMin, FinaleRingInflateMax, t));
-            panel.Modulate = new Color(1f, 1f, 1f, Mathf.Lerp(FinaleRingAlphaMax, FinaleRingAlphaMin, t));
-        }), 0f, 1f, FinaleRingPeriod);
-
-        //收缩 + 亮回
-        tween.TweenMethod(Callable.From<float>(t =>
-        {
-            SetInflate(panel, Mathf.Lerp(FinaleRingInflateMax, FinaleRingInflateMin, t));
-            panel.Modulate = new Color(1f, 1f, 1f, Mathf.Lerp(FinaleRingAlphaMin, FinaleRingAlphaMax, t));
-        }), 0f, 1f, FinaleRingPeriod);
-    }
+    private static ColorRect? FindRing(NCard cardNode) =>
+        cardNode.GetNodeOrNull<ColorRect>($"%EnergyIcon/{FinaleRingName}");
 }

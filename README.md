@@ -2,7 +2,7 @@
 
 《杀戮尖塔 2》模组，包含瘟疫医生、吟游诗人、盗贼、圣骑士和学者。[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3796794054)
 
-当前版本为 v5.7.1，详见[更新日志](CHANGELOG.md)。发布版本以创意工坊更新日志为准。卡牌插画使用 AI 制作。
+当前版本为 v5.7.3，详见[更新日志](CHANGELOG.md)。发布版本以创意工坊更新日志为准。卡牌插画使用 AI 制作。
 
 ## 开发环境
 

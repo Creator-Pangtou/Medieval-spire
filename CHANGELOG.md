@@ -1,5 +1,18 @@
 # 更新日志 / Changelog
 
+## v5.7.3（2026-12-20）
+【吟游诗人】卡面统一按升调、降调、落幕排列，分别使用橙色、淡蓝色和紫色。共用效果仍合并显示。
+【吟游诗人】落幕就绪时，紫色光边沿能量水晶的轮廓向内收拢，贴合时两端闪光。每秒循环一次，收拢用时 0.6 秒。
+【学者】乱流每段基础伤害由 8 降至 6，守藏的伤害成长由 4 降至 3，次数成长仍为 1。门道增加虚无，升级移除虚无，费用始终为 1。
+【修复】书卷风暴按精确切击的顺序计算伤害，空位惩罚后仍计算力量。修复微型城堡与精进未加成守藏格挡的问题，更新积累经验和全能宝珠的格挡预览。
+使用海克斯拓展包的玩家请同时更新至 v0.3.3，联机请保持版本一致。
+
+Bard cards now list Upbeat, Downbeat and Finale in order, with distinct colors. When Finale is ready, a violet outline contracts around the energy crystal over 0.6 seconds and glints at both tips once per second. Turbulence deals 6 damage per hit and gains 3 damage or 1 hit from Hoard. Knack costs 1 and loses Ethereal when upgraded. Tome Storm now applies Strength before flooring damage at zero. Fixed Hoard Block modifiers and previews. Update Hextech Runes to v0.3.3 if installed.
+
+## v5.7.2（2026-12-20）
+新增第六、七批卡牌战斗特效，调整血铠和病入膏肓的特效触发时机。修正部分攻击牌的伤害预览及英文标签。
+Added two batches of combat effects and corrected effect triggers for Blood Armor and Terminal Illness. Fixed attack damage previews and English labels.
+
 ## v5.7.1
 
 ### 中文

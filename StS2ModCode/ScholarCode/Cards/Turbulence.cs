@@ -12,13 +12,13 @@ namespace StS2Mod.ScholarCode.Cards;
 
 /// <summary>
 /// 乱流（Turbulence）——罕见攻击：**X 费**，**保留**，**【固有】升级添加**。
-/// 随机对敌人造成 8 点伤害 X 次。
-/// **守藏**：随机使这张牌的伤害 +4，或使这张牌的伤害次数 +1。
+/// 随机对敌人造成 6 点伤害 X 次。
+/// **守藏**：随机使这张牌的伤害 +3，或使这张牌的伤害次数 +1。
 ///
 /// · X 用引擎的 `HasEnergyCostX` / `ResolveEnergyXValue()`（打出时结算一次）；
 /// · 守藏的加值**永久作用于本场战斗的这张牌**（战斗克隆自带、跨战斗归零）；
 ///   伤害走本体的「爪击 / 重锤」写法：累积值**直接写进 `DynamicVars.Damage.BaseValue`**，
-///   卡面 `{Damage:diff()}` 才会跟着涨（只记私有字段的话卡面永远显示 8——2026-11-25 作者报的口径）；
+///   卡面 `{Damage:diff()}` 才会跟着涨（只记私有字段的话卡面永远显示基础值——2026-11-25 作者报的口径）；
 ///   私有字段 `_damageBonus` 只用来在降级重建 DynamicVars 后补回去（本体同款 `AfterDowngraded`）；
 /// · 次数被 +1 后卡面要显示 `X+1`——描述里次数用 `{HitsText}`，
 ///   由 <see cref="AddExtraArgsToDescription"/> 每次格式化时按当前字段注入
@@ -34,7 +34,8 @@ public sealed class Turbulence : ScholarCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(8m, ValueProp.Move)
+        new DamageVar(6m, ValueProp.Move),
+        new DynamicVar("HoardGrowth", 3m)
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
@@ -75,7 +76,7 @@ public sealed class Turbulence : ScholarCard
     protected override void OnUpgrade()
         => AddKeyword(CardKeyword.Innate);
 
-    /// <summary>守藏：50/50 加伤害（+4）或加段数（+1），本场战斗永久。</summary>
+    /// <summary>守藏：50/50 加伤害（+3）或加段数（+1），本场战斗永久。</summary>
     protected override Task OnHoardRetainedAsync(PlayerChoiceContext choiceContext)
     {
         if (Owner is not { } owner) return Task.CompletedTask;
@@ -83,8 +84,9 @@ public sealed class Turbulence : ScholarCard
         if (owner.RunState.Rng.CombatTargets.NextBool())
         {
             //照本体「爪击 / 重锤」：累积值直接写进 DynamicVars，卡面伤害才跟着涨。
-            _damageBonus += 4;
-            DynamicVars.Damage.BaseValue += 4m;
+            int growth = (int)DynamicVars["HoardGrowth"].BaseValue;
+            _damageBonus += growth;
+            DynamicVars.Damage.BaseValue += growth;
         }
         else
         {

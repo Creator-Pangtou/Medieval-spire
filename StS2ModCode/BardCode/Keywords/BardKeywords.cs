@@ -10,7 +10,7 @@ namespace StS2Mod.BardCode.Keywords;
 /// 即 STS2MOD-UPBEAT.title / .description（见 localization/{zhs,eng}/card_keywords.json）。
 /// 刻意用单词名（Upbeat/Downbeat/Finale）保证转换无歧义。
 ///
-/// 不自动往描述追加文本——卡牌描述里用 [gold]升调[/gold] 手动放置金色关键词字样，
+/// 不自动往描述追加文本——卡面按升调（橙）、降调（淡蓝）、落幕（紫）的顺序手动标注，
 /// hover 仍然关联到此处的 card_keywords 说明。
 /// </summary>
 public class BardKeywords

@@ -10,12 +10,14 @@ using StS2Mod.ScholarCode.Powers;
 namespace StS2Mod.ScholarCode.Cards;
 
 /// <summary>
-/// 门道（Knack）——罕见能力：1（0）费。
+/// 门道（Knack）——罕见能力：1 费，虚无，升级移除虚无。
 /// **回合结束时，升级 1 张手牌并在本回合将其保留。**
 /// 可叠加（N 层 = 回合结束选 N 张）；**玩家自选**，已升级/已满级的牌也能选（只给保留）。
 /// </summary>
 public sealed class Knack : ScholarCard
 {
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal];
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new PowerVar<KnackPower>("Knack", 1m)
@@ -41,5 +43,5 @@ public sealed class Knack : ScholarCard
     }
 
     protected override void OnUpgrade()
-        => EnergyCost.UpgradeBy(-1);
+        => RemoveKeyword(CardKeyword.Ethereal);
 }

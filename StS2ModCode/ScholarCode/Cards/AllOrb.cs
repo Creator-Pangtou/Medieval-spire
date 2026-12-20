@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -24,7 +25,7 @@ namespace StS2Mod.ScholarCode.Cards;
 /// </summary>
 public sealed class AllOrb : ScholarCard
 {
-    private const int BlockAmount = 2;
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(2m, ValueProp.Move)];
     private const int HpLoss = 2;
     private const int ExtraDraw = 1;
 
@@ -49,7 +50,7 @@ public sealed class AllOrb : ScholarCard
     {
         if (Owner is not { } owner || CombatState is not { } state) return;
 
-        await GainBlockWithCardEnchantAsync(owner.Creature, BlockAmount);
+        await GainBlockWithCardEnchantAsync(owner.Creature, DynamicVars.Block.BaseValue);
 
         await CreatureCmd.Damage(
             choiceContext, state.HittableEnemies, HpLoss,

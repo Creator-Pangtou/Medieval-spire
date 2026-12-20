@@ -60,9 +60,9 @@ def splits_color_tag(value: str) -> bool:
             return new + extra if upgraded else old
         stack = []
         for tag in TAG_RE.findall(UPGRADE_SWAP.sub(branch, value)):
-            if tag in ("gold", "blue"):
+            if tag in ("gold", "blue", "orange", "purple"):
                 stack.append(tag)
-            elif tag in ("/gold", "/blue") and (not stack or stack.pop() != tag[1:]):
+            elif tag in ("/gold", "/blue", "/orange", "/purple") and (not stack or stack.pop() != tag[1:]):
                 return True
         if stack:
             return True

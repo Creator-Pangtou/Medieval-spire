@@ -4,42 +4,51 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace StS2Mod.ScholarCode.Utils;
 
-// 守藏没有出牌事件。保留 Move 让敏捷和脆弱正常生效，避免伪造 CardPlay 触发出牌加成。
-[HarmonyPatch(typeof(FastenPower), nameof(FastenPower.ModifyBlockAdditive))]
+// 守藏有来源牌，但没有出牌事件。只在本次格挡计算时补回来源，让预览与结算走同一套规则。
+[HarmonyPatch(typeof(Hook), nameof(Hook.ModifyBlock))]
 internal static class HoardBlock
 {
-    private static readonly AsyncLocal<Creature?> Recipient = new();
-
-    internal static async Task GainAsync(Creature creature, decimal amount, bool fast)
+    private sealed class Pending(CardModel source, Creature target, decimal amount)
     {
-        var previous = Recipient.Value;
-        Recipient.Value = creature;
+        internal readonly CardModel Source = source;
+        internal readonly Creature Target = target;
+        internal readonly decimal Amount = amount;
+        internal int Consumed;
+    }
+
+    private static readonly AsyncLocal<Pending?> Current = new();
+
+    internal static async Task GainAsync(CardModel source, Creature creature, decimal amount, bool fast)
+    {
+        var previous = Current.Value;
+        var pending = new Pending(source, creature, amount);
+        Current.Value = pending;
         try
         {
             await CreatureCmd.GainBlock(creature, amount, ValueProp.Move, cardPlay: null, fast);
         }
         finally
         {
-            Recipient.Value = previous;
+            Interlocked.Exchange(ref pending.Consumed, 1);
+            Current.Value = previous;
         }
     }
 
-    // 原版勒紧仅在来源牌非空时检查 Defend 标签。三张守藏格挡牌均非防御。
     [HarmonyPrefix]
-    private static bool Prefix(Creature target, ValueProp props, CardModel? cardSource,
-        CardPlay? cardPlay, ref decimal __result)
+    private static void Prefix(Creature target, decimal block, ValueProp props,
+        ref CardModel? cardSource, CardPlay? cardPlay)
     {
-        if (props != ValueProp.Move || cardSource != null || cardPlay != null ||
-            !ReferenceEquals(Recipient.Value, target))
-            return true;
+        if (cardSource != null || cardPlay != null || props != ValueProp.Move ||
+            Current.Value is not { } pending || !ReferenceEquals(pending.Target, target) ||
+            pending.Amount != block || Interlocked.Exchange(ref pending.Consumed, 1) != 0)
+            return;
 
-        __result = 0m;
-        return false;
+        cardSource = pending.Source;
     }
 }

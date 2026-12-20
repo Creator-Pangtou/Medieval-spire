@@ -262,29 +262,9 @@ public abstract class ScholarCard(int cost, CardType type, CardRarity rarity, Ta
     protected virtual Task OnHoardRetainedAsync(PlayerChoiceContext choiceContext)
         => Task.CompletedTask;
 
-    /// <summary>
-    /// 以「这张牌」的名义获得格挡（守藏等**非出牌**时机专用）。
-    ///
-    /// ⚠️ `CreatureCmd.GainBlock(..., cardPlay: null)` 拿不到 `cardSource`，而本体
-    /// `Hook.ModifyBlock` 只在 **cardSource != null** 时结算附魔的
-    /// `EnchantBlockAdditive / EnchantBlockMultiplicative`——「轻捷」（Nimble）这类
-    /// 加格挡的附魔会被整段跳过（2026-12-05 作者报「积累经验的守藏格挡不吃附魔」）。
-    /// 这里按本体顺序（先加后乘）手动补上附魔修正，再交给 GainBlock 走敏捷/脆弱等其余修正。
-    ///
-    /// **敏捷不受影响**：`DexterityPower.ModifyBlockAdditive` 在 `cardSource == null` 时
-    /// 按 `Owner == target` 判定，本来就吃得（只要 `ValueProp.Move` 且没带 `Unpowered`）。
-    /// </summary>
-    protected async Task GainBlockWithCardEnchantAsync(
-        Creature creature, decimal amount, bool fast = false)
-    {
-        if (Enchantment is { } enchantment)
-        {
-            amount += enchantment.EnchantBlockAdditive(amount);
-            amount *= enchantment.EnchantBlockMultiplicative(amount);
-        }
-
-        await HoardBlock.GainAsync(creature, amount, fast);
-    }
+    // 由原版 ModifyBlock 统一处理附魔、敏捷、微型城堡和精进，避免重复加算。
+    protected Task GainBlockWithCardEnchantAsync(Creature creature, decimal amount, bool fast = false)
+        => HoardBlock.GainAsync(this, creature, amount, fast);
 
     // ───────────────────────── 攻击起手式 ─────────────────────────
 
