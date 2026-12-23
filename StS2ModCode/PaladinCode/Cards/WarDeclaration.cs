@@ -50,6 +50,7 @@ public sealed class WarDeclaration : PaladinCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
+        new BlockVar("InitialBlock", 4m, ValueProp.Move),
         new BlockVar(10m, ValueProp.Move)
     ];
 
@@ -61,7 +62,7 @@ public sealed class WarDeclaration : PaladinCard
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         // 设计稿：**无条件**先获得 4 点格挡。
-        await CreatureCmd.GainBlock(Owner.Creature, 4m, ValueProp.Move, cardPlay);
+        await CreatureCmd.GainBlock(Owner.Creature, (BlockVar)DynamicVars["InitialBlock"], cardPlay);
 
         // 目标意图不是攻击时，才把这一回合的意图改成攻击，并再获得 10（14）点格挡。
         if (cardPlay.Target is not { IsAlive: true, Monster: { } monster }) return;

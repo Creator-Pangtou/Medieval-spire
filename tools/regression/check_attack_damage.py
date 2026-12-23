@@ -1,4 +1,4 @@
-"""Audit every attack description, including attacks that upgrade only cost or hit count."""
+"""Audit attack and block previews, even when upgrades change only costs or keywords."""
 import json
 import re
 from collections import Counter
@@ -17,6 +17,46 @@ def code(path):
     return re.sub(r"/\*[\s\S]*?\*/|//[^\n]*", "", path.read_text(encoding="utf-8-sig"))
 
 
+
+BLOCK_VAR = re.compile(r'\bnew\s+(CalculatedBlock|Block)Var\s*\(\s*(?:"(\w+)"\s*,)?')
+FIXED_BLOCK = re.compile(r'\bGainBlock\s*\(\s*[^,]+,\s*(?:amount:\s*)?\d+(?:\.\d+)?[mM]?\s*,')
+GUARD_OPTIONS = {"NOVICE_AURA_GUARD": "Retribution", "ADVANCED_AURA_GUARD": "AdvancedAura"}
+
+
+def audit_block(path, source, name, tables, errors):
+    """Check each amount independently, including named BlockVar instances on multi-part cards."""
+    if FIXED_BLOCK.search(source):
+        errors.append(f"{name}: hard-coded GainBlock amount")
+    variables = [custom or kind for kind, custom in BLOCK_VAR.findall(source)]
+    if not variables:
+        return 0
+    if name == "DIVINE_AEGIS":
+        # Described as current HP, without a numeric amount.
+        if "card.Owner.Creature.CurrentHp" not in source:
+            errors.append(f"{name}: review current HP formula")
+        return 0
+    if name in GUARD_OPTIONS:
+        parent = code(path.with_name(GUARD_OPTIONS[name] + ".cs"))
+        if "guardOption.DynamicVars.Block.BaseValue = DynamicVars.Block.PreviewValue" not in parent:
+            errors.append(f"{name}: check aura block preview transfer")
+        expected = ["{Block}"]
+    else:
+        expected = ["{" + var + ":diff()}" for var in variables]
+    if name == "WAR_DECLARATION" and variables != ["InitialBlock", "Block"]:
+        errors.append(f"{name}: missing separate initial or conditional block")
+    for lang, table in tables.items():
+        text = table.get(f"STS2MOD-{name}.description", "")
+        if text.startswith("#"):
+            text = text.replace("!B!", "{Block:diff()}").replace("!CB!", "{CalculatedBlock:diff()}")
+        for token in expected:
+            if token not in text:
+                errors.append(f"{lang}/{name}: expected {token}")
+        if name == "WAR_DECLARATION" and text.find("{InitialBlock:diff()}") > text.find("{Block:diff()}"):
+            errors.append(f"{lang}/{name}: block amounts reversed")
+    return len(variables)
+
+
+
 def audit(root):
     tables = {p.parent.name: json.loads(p.read_bytes())
               for p in (root / "StS2Mod/localization").glob("*/cards.json")}
@@ -24,12 +64,15 @@ def audit(root):
         raise ValueError("Missing cards.json language table")
     errors = []
     counts = Counter()
+    block_count = 0
     for path in sorted((root / "StS2ModCode").rglob("*.cs")):
         source = code(path)
+        name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", path.stem).upper()
+        if "Cards" in path.parts:
+            block_count += audit_block(path, source, name, tables, errors)
         kind = TYPES.search(source)
         if not kind or kind[1] != "Attack":
             continue
-        name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", path.stem).upper()
         key = "STS2MOD-" + name + ".description"
         if name in LATE:
             counts["resolved on play"] += 1
@@ -64,6 +107,9 @@ def audit(root):
     if not counts["Damage"] or not counts["CalculatedDamage"]:
         errors.append("No attack cards found for one or both damage variable types")
     print(f"{sum(counts.values())} attacks x {len(tables)} languages: {dict(counts)}")
+    if not block_count:
+        errors.append("No block variables found")
+    print(f"{block_count} block values x {len(tables)} languages")
     return errors
 
 

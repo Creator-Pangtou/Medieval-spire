@@ -27,6 +27,7 @@ public sealed class Ambition : PaladinCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
+        new BlockVar(10m, ValueProp.Move),
         new DynamicVar("Stacks", 5m)
     ];
 
@@ -37,7 +38,7 @@ public sealed class Ambition : PaladinCard
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await CreatureCmd.GainBlock(Owner.Creature, 10m, ValueProp.Move, cardPlay);
+        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
         await PowerCmd.Apply<AmbitionPower>(
             choiceContext, Owner.Creature, DynamicVars["Stacks"].BaseValue, Owner.Creature, this);
     }

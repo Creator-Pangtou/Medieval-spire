@@ -1,13 +1,15 @@
 using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Enchantments;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Enchantments;
 
 namespace StS2Mod.StS2ModCode.Powers;
 
 /// <summary>
 /// 内啡肽：拥有此 buff 时，你打出的带有**熟练**的牌不再进弃牌堆，而是**洗入抽牌堆**
-/// （随机插入位 = 1 代观者「发泄」口径，引擎用 RunState.Rng.Shuffle 取插入下标）。
+/// （完美契合置顶，其余由引擎用 RunState.Rng.Shuffle 随机插入）。
 ///
 /// 实现走落点钩子（原版「回弹」ReboundPower 同款）：钩子在卡牌仍处于 Play 堆时调用
 /// （比引擎真正移动卡牌早），因此不会出现"先进弃牌堆再跳走"的视觉穿帮，也无需事后搬运。
@@ -35,7 +37,10 @@ public sealed class EndorphinsPower : StS2Power
         if (!MasteryHelper.IsMasteryCard(card)) return location;
 
         location.pileType = PileType.Draw;
-        location.position = CardPilePosition.Random;
+        // 单张回洗不经过 PerfectFit.ModifyShuffleOrder。仅对本次回洗复用其置顶规则。
+        location.position = card.Enchantment is PerfectFit { Status: EnchantmentStatus.Normal }
+            ? CardPilePosition.Top
+            : CardPilePosition.Random;
         return location;
     }
 
