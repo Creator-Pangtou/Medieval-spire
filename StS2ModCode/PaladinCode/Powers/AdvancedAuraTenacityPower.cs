@@ -9,7 +9,7 @@ namespace StS2Mod.PaladinCode.Powers;
 /// <summary>
 /// 高阶光环的「**1 回合内**获得 2（3）点韧性」借条。
 /// 逻辑复用 <see cref="OneTurnTenacityPower"/>（撑过敌方回合、下回合开始扣回），
-/// 只把来源牌改成高阶光环。
+/// 使用高阶光环的来源牌和独立图标。
 /// </summary>
 public sealed class AdvancedAuraTenacityPower : OneTurnTenacityPower
 {
@@ -22,8 +22,8 @@ public sealed class AdvancedAuraTenacityPower : OneTurnTenacityPower
     ];
 
     public override string CustomPackedIconPath =>
-        "temporary_tenacity_power.png".PowerImagePath();
+        "advanced_aura_tenacity_power.png".PowerImagePath();
 
     public override string CustomBigIconPath =>
-        "temporary_tenacity_power.png".BigPowerImagePath();
+        "advanced_aura_tenacity_power.png".BigPowerImagePath();
 }

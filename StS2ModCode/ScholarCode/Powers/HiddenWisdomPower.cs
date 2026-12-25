@@ -14,8 +14,8 @@ public sealed class HiddenWisdomPower : ScholarPower
     protected override bool IsVisibleInternal => false;
 
     public override string CustomPackedIconPath =>
-        "wisdom_power.png".PowerImagePath();
+        "hidden_wisdom_power.png".PowerImagePath();
 
     public override string CustomBigIconPath =>
-        "wisdom_power.png".BigPowerImagePath();
+        "hidden_wisdom_power.png".BigPowerImagePath();
 }

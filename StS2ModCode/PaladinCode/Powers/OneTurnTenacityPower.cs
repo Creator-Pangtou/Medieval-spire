@@ -32,8 +32,8 @@ public class OneTurnTenacityPower : TemporaryTenacityPower
     }
 
     public override string CustomPackedIconPath =>
-        "temporary_tenacity_power.png".PowerImagePath();
+        "one_turn_tenacity_power.png".PowerImagePath();
 
     public override string CustomBigIconPath =>
-        "temporary_tenacity_power.png".BigPowerImagePath();
+        "one_turn_tenacity_power.png".BigPowerImagePath();
 }

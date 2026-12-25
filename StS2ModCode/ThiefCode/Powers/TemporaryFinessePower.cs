@@ -146,14 +146,11 @@ public sealed class TemporaryFinessePower : TemporaryFinessePowerBase
 /// <summary>
 /// 「同谋」给**另一名玩家**的临时技巧：来源牌 = <see cref="Conspiracy"/>（他的 buff 栏显示「同谋」）。
 ///
-/// ⓘ 图标**复用** `temporary_finesse_power.png`：这个图标表达的是"临时技巧"这件事本身
-///   （来源是谁由标题区分），与本体「临时力量」一族同一套用法。
 /// </summary>
 public sealed class ConspiracyFinessePower : TemporaryFinessePowerBase
 {
     protected override CardModel OriginCard => ModelDb.Card<Conspiracy>();
 
-    //图标复用临时技巧那枚（entry 按类名推导会去找 conspiracy_finesse_power.png，那张不存在）。
-    public override string CustomPackedIconPath => "temporary_finesse_power.png".PowerImagePath();
-    public override string CustomBigIconPath => "temporary_finesse_power.png".BigPowerImagePath();
+    public override string CustomPackedIconPath => "conspiracy_finesse_power.png".PowerImagePath();
+    public override string CustomBigIconPath => "conspiracy_finesse_power.png".BigPowerImagePath();
 }

@@ -11,15 +11,15 @@ namespace StS2Mod.PaladinCode.Powers;
 ///
 /// 复用本体 <see cref="TemporaryStrengthPower"/> 的正面分支（灵活药剂 / 攻击准备同家族）：
 /// 真数值加在 <see cref="StrengthPower"/> 上，回合结束自动扣回。
-/// 只覆写来源牌（状态栏标题显示「高阶光环」）与图标（借原版力量图标）。
+/// 只覆写来源牌（状态栏标题显示「高阶光环」）与图标。
 /// </summary>
 public class AdvancedAuraStrengthPower : TemporaryStrengthPower, ICustomModel, ICustomPower
 {
     public override AbstractModel OriginModel => ModelDb.Card<AdvancedAura>();
 
-    public string? CustomPackedIconPath => "res://images/powers/strength_power.png";
+    public string? CustomPackedIconPath => "res://StS2Mod/images/powers/advanced_aura_strength_power.png";
 
-    public string? CustomBigIconPath => "res://images/powers/big/strength_power.png";
+    public string? CustomBigIconPath => "res://StS2Mod/images/powers/big/advanced_aura_strength_power.png";
 
     public string? CustomBigBetaIconPath => null;
 }

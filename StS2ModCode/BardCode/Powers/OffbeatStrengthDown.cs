@@ -23,8 +23,6 @@ namespace StS2Mod.BardCode.Powers;
 /// 描述走原版通用文案（本回合内失去 N 点力量，回合末恢复）。
 /// 仅保留图标覆写：模组 power 不指定图标路径会取不到图、显示占位。
 ///
-/// ⚠️ **图标暂时借用延缓的** `stall_strength_down.png`（同为"本回合失去力量"，语义一致）。
-/// 反拍自己的专属图还没有；有源图丢进 arts/ 就能换（改下面两行路径即可）。
 /// </summary>
 public class OffbeatStrengthDown : TemporaryStrengthPower, ICustomModel, ICustomPower
 {
@@ -34,10 +32,10 @@ public class OffbeatStrengthDown : TemporaryStrengthPower, ICustomModel, ICustom
     protected override bool IsPositive => false;
 
     public string? CustomPackedIconPath =>
-        "res://StS2Mod/images/powers/stall_strength_down.png";
+        "res://StS2Mod/images/powers/offbeat_strength_down.png";
 
     public string? CustomBigIconPath =>
-        "res://StS2Mod/images/powers/big/stall_strength_down.png";
+        "res://StS2Mod/images/powers/big/offbeat_strength_down.png";
 
     public string? CustomBigBetaIconPath => null;
 }
