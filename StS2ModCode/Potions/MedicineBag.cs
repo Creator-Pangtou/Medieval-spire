@@ -47,6 +47,8 @@ public sealed class MedicineBag : CustomPotionModel
 
     // 图标：后续把图放到 StS2Mod/images/potions/medical_kit.png 即自动生效（未放时回退原版占位图）。
     public override string? CustomPackedImagePath => "medical_kit.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "medical_kit_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [

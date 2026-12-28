@@ -39,5 +39,11 @@
   "STS2MOD-CONCENTRATED_KNOWLEDGE.description": "#자신의 모든 카드를 [gold]업그레이드[/gold]합니다.",
   "STS2MOD-STABILIZING_POTION.title": "안정 포션",
   "STS2MOD-STABILIZING_POTION.description": "#[gold]손[/gold]에 있는 카드 1장에 [gold]보존[/gold]을 부여합니다.",
-  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "손에 있는 카드 1장을 선택합니다."
+  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "손에 있는 카드 1장을 선택합니다.",
+  "TRAINERMOD-COMMAND_POTION.title": "명령 포션",
+  "TRAINERMOD-COMMAND_POTION.description": "무작위 [gold]명령[/gold] 카드 1장을 손에 넣습니다.\n이번 턴에 한 번, 이 카드를 무료로 사용하거나 명령으로 내릴 수 있습니다.",
+  "TRAINERMOD-INSTINCT_POTION.title": "본능 포션",
+  "TRAINERMOD-INSTINCT_POTION.description": "모든 아군 [gold]야수[/gold]가 [gold]본능[/gold]을 {Instinct} 얻습니다.",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.title": "대용량 과일 주스",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.description": "전열의 [gold]야수[/gold]가 최대 체력을 영구적으로 {MaxHp} 얻습니다.\n이미 죽었다면 다음 전투부터 적용됩니다."
 }

@@ -46,6 +46,8 @@ public sealed class StabilizingPotion : CustomPotionModel
 
     /// <summary>图标：`images/potions/stabilizing_potion.png`。</summary>
     public override string? CustomPackedImagePath => "stabilizing_potion.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "stabilizing_potion_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     /// <summary>药水不"拥有"关键词，悬停说明手动挂。</summary>
     public override IEnumerable<IHoverTip> ExtraHoverTips =>

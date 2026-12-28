@@ -41,5 +41,9 @@
   "STS2MOD-WISDOM.title": "Sabedoria",
   "STS2MOD-WISDOM.description": "Melhora o poder das cartas de [gold]Feitiço[/gold]. As partes [blue]azuis[/blue] das cartas de [gold]Feitiço[/gold] são aprimoradas por [gold]Sabedoria[/gold].",
   "STS2MOD-HOARD.title": "Acúmulo",
-  "STS2MOD-HOARD.description": "Sempre que esta carta for [gold]Mantida[/gold], ative um efeito adicional. Resolve antes do descarte de fim de turno."
+  "STS2MOD-HOARD.description": "Sempre que esta carta for [gold]Mantida[/gold], ative um efeito adicional. Resolve antes do descarte de fim de turno.",
+  "TRAINERMOD-TRIGGER.title": "Ativação",
+  "TRAINERMOD-TRIGGER.description": "Quando a condição for atendida, jogue esta carta de qualquer pilha, exceto a de cartas Exauridas.",
+  "TRAINERMOD-COMMAND.title": "Ordem",
+  "TRAINERMOD-COMMAND.description": "Jogue a carta ou arraste-a para o espaço de uma [gold]Fera[/gold].\nA Ordem substituída volta à Mão e a Fera recebe 1 de [gold]Instinto[/gold].\nDar uma Ordem gasta Energia, mas não conta como jogar uma carta."
 }

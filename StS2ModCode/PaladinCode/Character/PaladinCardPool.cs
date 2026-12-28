@@ -1,4 +1,3 @@
-using BaseLib.Abstracts;
 using BaseLib.Patches.UI;
 using Godot;
 using StS2Mod.StS2ModCode.Extensions;
@@ -13,7 +12,7 @@ namespace StS2Mod.PaladinCode.Character;
 /// 卡背颜色由 ShaderColor 决定——BaseLib 把它拆成 HSV 三个值喂给 shader 重上色。
 /// 圣骑士用**淡金色**：H/S/V 在这里直接覆写（细节见 <see cref="Paladin.CardFrameColor"/>）。
 /// </summary>
-public class PaladinCardPool : CustomCardPoolModel
+public class PaladinCardPool : MedievalCardPool
 {
     /// <summary>内部标识（非显示名）。</summary>
     public override string Title => Paladin.CharacterId;

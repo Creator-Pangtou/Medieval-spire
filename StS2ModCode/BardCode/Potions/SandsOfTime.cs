@@ -50,6 +50,8 @@ public sealed class SandsOfTime : CustomPotionModel
 
     /// <summary>图标：把图放到 images/potions/sands_of_time.png 即自动生效（缺时回退原版占位图）。</summary>
     public override string? CustomPackedImagePath => "sands_of_time.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "sands_of_time_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     /// <summary>
     /// 收益是「额外回合」，挂它的说明。

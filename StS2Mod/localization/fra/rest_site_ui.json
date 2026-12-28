@@ -14,5 +14,7 @@
   "SPICE_VIEWER.collection": "Toutes les herbes",
   "SPICE_VIEWER.close": "Fermer",
   "OPTION_PRAY.name": "Prier",
-  "OPTION_PRAY.description": "Transformez [green]Foi[/green] en [green]Dépassement de soi[/green]."
+  "OPTION_PRAY.description": "Transformez [green]Foi[/green] en [green]Dépassement de soi[/green].",
+  "OPTION_TRAINER_LEGION.name": "Formation",
+  "OPTION_TRAINER_LEGION.description": "Choisissez 1 à 3 bêtes et placez-les à l’avant, au centre ou à l’arrière. Réorganisez-les à volonté, sans utiliser votre repos."
 }

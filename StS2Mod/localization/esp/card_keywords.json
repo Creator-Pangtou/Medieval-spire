@@ -41,5 +41,9 @@
   "STS2MOD-WISDOM.title": "Sabiduría",
   "STS2MOD-WISDOM.description": "Mejora el poder de las cartas de [gold]Hechizo[/gold]. Las partes [blue]azules[/blue] de las cartas de [gold]Hechizo[/gold] se mejoran con [gold]Sabiduría[/gold].",
   "STS2MOD-HOARD.title": "Acopio",
-  "STS2MOD-HOARD.description": "Cada vez que esta carta se [gold]retiene[/gold], activa un efecto adicional. Se resuelve antes del descarte de fin de turno."
+  "STS2MOD-HOARD.description": "Cada vez que esta carta se [gold]retiene[/gold], activa un efecto adicional. Se resuelve antes del descarte de fin de turno.",
+  "TRAINERMOD-TRIGGER.title": "Activación",
+  "TRAINERMOD-TRIGGER.description": "Al cumplirse la condición, juegas esta carta desde cualquier pila salvo la de cartas agotadas.",
+  "TRAINERMOD-COMMAND.title": "Orden",
+  "TRAINERMOD-COMMAND.description": "Puedes jugar una orden o arrastrarla al espacio de una [gold]bestia[/gold].\nAl cambiarla, la anterior vuelve a tu mano y la bestia obtiene 1 de [gold]Instinto[/gold].\nDar una orden cuesta energía, pero no cuenta como jugar una carta."
 }

@@ -1,0 +1,20 @@
+images/wolf.png
+size: 1536,1024
+filter: Linear,Linear
+pma: false
+wolf
+bounds: 0,0,1536,1024
+
+images/strike.png
+size: 512,341
+filter: Linear,Linear
+pma: false
+strike
+bounds: 0,0,512,341
+
+images/howl.png
+size: 1536,1024
+filter: Linear,Linear
+pma: false
+howl
+bounds: 0,0,1536,1024

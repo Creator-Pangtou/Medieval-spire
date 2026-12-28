@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using StS2Mod.ThiefCode.Cards;
 using StS2Mod.ThiefCode.Powers;
+using TrainerCards = TrainerMod.Content.Cards;
 
 namespace StS2Mod.ThiefCode.Utils;
 
@@ -42,6 +43,17 @@ namespace StS2Mod.ThiefCode.Utils;
 /// </summary>
 public static class CardUsability
 {
+    // 使用模型类型判定，不依赖抽取时的战场、队友或本地化文本。
+    internal static bool IsExcludedTrainerCard(CardModel card) => card is
+        TrainerCards.ChooseBeast or TrainerCards.SpurBeast // 爱抚、适者生存、特训、鞭策
+        or TrainerCards.Pursuit or TrainerCards.FeedBeasts or TrainerCards.InspireTrainer
+        or TrainerCards.NatureTrainer or TrainerCards.ReflexTrainer or TrainerCards.ExcitementTrainer
+        or TrainerCards.SwiftOrders or TrainerCards.StoneToss or TrainerCards.PrimalWildness
+        // 额外排除可独立打出、但不纳入盗贼偷取池的牌。
+        or TrainerCards.Advance or TrainerCards.FollowUpTrainer or TrainerCards.GuardMaster
+        or TrainerCards.LeadPackTrainer or TrainerCards.FeastTrainer or TrainerCards.TakeCoverTrainer
+        or TrainerCards.RoarTrainer;
+
     /// <summary>这张牌给<paramref name="owner"/>这位盗贼有没有意义（能不能真的打出来）。</summary>
     /// <param name="owner">
     /// **取牌的那位玩家**（不是牌的拥有者）。跨颜色来源按玩家算候选集，所以玩家屏蔽表要按人取
@@ -50,6 +62,9 @@ public static class CardUsability
     /// </param>
     public static bool IsUsableByThief(CardModel card, Player? owner)
     {
+        // 仅过滤跨角色取牌，不影响驯兽师自己的卡池。
+        if (IsExcludedTrainerCard(card)) return false;
+
         //储君：要花辉星的牌（盗贼没有这条资源）。
         if (card.CurrentStarCost > 0 || card.HasStarCostX) return false;
 
@@ -79,11 +94,11 @@ public static class CardUsability
     }
 
     /// <summary>
-    /// 候选清单的收窄写法：`pools.SelectMany(...).WhereUsable(Owner)` —— 免得每张牌各写一遍 lambda。
+    /// 跨池候选先过滤再按 ID 排序，消除角色与卡牌注册顺序的影响：`pools.SelectMany(...).WhereUsable(Owner)` —— 免得每张牌各写一遍 lambda。
     /// ⚠️ **每个调用点都要把"取牌的玩家"传进来**，别图省事传 null（那就退回全体并集的保守口径了）。
     /// </summary>
     public static IEnumerable<CardModel> WhereUsable(this IEnumerable<CardModel> cards, Player? owner)
-        => cards.Where(card => IsUsableByThief(card, owner));
+        => MedievalCardPool.InStableOrder(cards.Where(card => IsUsableByThief(card, owner)));
 
     /// <summary>
     /// **跨颜色取牌只该拿普通 / 罕见 / 稀有** —— 与本体自己"随机造牌/变化"的口径一致
@@ -101,7 +116,7 @@ public static class CardUsability
     public static bool IsRewardRarity(CardModel card)
         => card.Rarity is CardRarity.Common or CardRarity.Uncommon or CardRarity.Rare;
 
-    /// <summary>候选清单的收窄写法：`.WhereRewardable()`（见 <see cref="IsRewardRarity"/>）。</summary>
+    /// <summary>跨池候选先过滤再按 ID 排序，消除角色与卡牌注册顺序的影响：`.WhereRewardable()`（见 <see cref="IsRewardRarity"/>）。</summary>
     public static IEnumerable<CardModel> WhereRewardable(this IEnumerable<CardModel> cards)
         => cards.Where(IsRewardRarity);
 

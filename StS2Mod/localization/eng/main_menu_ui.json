@@ -1,3 +1,13 @@
 {
-  "COMPENDIUM_HERB_CODEX.title": "Herb Codex"
+  "COMPENDIUM_HERB_CODEX.title": "Herb Codex",
+  "COMPENDIUM_BEAST_CODEX.title": "Beast Guide",
+  "COMPENDIUM_BEAST_CODEX.idle_loop": "Idle",
+  "COMPENDIUM_BEAST_CODEX.attack": "Attack",
+  "COMPENDIUM_BEAST_CODEX.cast": "Cast",
+  "COMPENDIUM_BEAST_CODEX.hurt": "Hurt",
+  "COMPENDIUM_BEAST_CODEX.death": "Death",
+  "COMPENDIUM_BEAST_CODEX.revive": "Revive",
+  "COMPENDIUM_BEAST_CODEX.traits": "Traits",
+  "COMPENDIUM_BEAST_CODEX.back": "Back",
+  "COMPENDIUM_BEAST_CODEX.stage": "Form"
 }

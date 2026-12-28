@@ -50,8 +50,8 @@ public sealed class MagicMirror : ScholarRelic
 
         List<CardModel> cards = CardFactory.GetDistinctForCombat(
             Owner,
-            Owner.Character.CardPool.GetUnlockedCards(
-                Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint),
+            MedievalCardPool.InStableOrder(Owner.Character.CardPool.GetUnlockedCards(
+                Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)),
             DynamicVars.Cards.IntValue,
             Owner.RunState.Rng.CombatCardGeneration).ToList();
 

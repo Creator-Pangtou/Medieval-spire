@@ -74,5 +74,21 @@
   "STS2MOD-SCHOLAR.cardsModifierTitle": "__Scholar Cards",
   "STS2MOD-SCHOLAR.cardsModifierDescription": "__Scholar cards will appear in rewards and shops.",
   "STS2MOD-SCHOLAR.banter.alive.endTurnPing": "There is more than one answer.",
-  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "The page... tears."
+  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "The page... tears.",
+  "TRAINERMOD-TRAINER.title": "The Tamer",
+  "TRAINERMOD-TRAINER.shortTitle": "The Tamer",
+  "TRAINERMOD-TRAINER.goldMonologue": "Enough to buy meat for the whole pack.",
+  "TRAINERMOD-TRAINER.aromaPrinciple": "Her cloak smells of pine sap and wet fur.",
+  "TRAINERMOD-TRAINER.banter.alive.endTurnPing": "Hurry up! Even the wolf is getting restless.",
+  "TRAINERMOD-TRAINER.banter.dead.endTurnPing": "Only the wolf whimpers.",
+  "TRAINERMOD-TRAINER.titleObject": "The Tamer",
+  "TRAINERMOD-TRAINER.description": "A hunter who fights alongside beasts. She hands Command cards to her beasts and lets them act in her stead.",
+  "TRAINERMOD-TRAINER.pronounObject": "her",
+  "TRAINERMOD-TRAINER.possessiveAdjective": "her",
+  "TRAINERMOD-TRAINER.pronounPossessive": "hers",
+  "TRAINERMOD-TRAINER.pronounSubject": "she",
+  "TRAINERMOD-TRAINER.cardsModifierTitle": "Beast Handling",
+  "TRAINERMOD-TRAINER.cardsModifierDescription": "Cards that can command a beast.",
+  "TRAINERMOD-TRAINER.eventDeathPrevention": "Not yet... I still have to hand her the whistle.",
+  "TRAINERMOD-TRAINER.unlockText": "Unlocked by default."
 }

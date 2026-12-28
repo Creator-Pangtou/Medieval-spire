@@ -14,5 +14,7 @@
   "SPICE_VIEWER.collection": "Todas as Ervas",
   "SPICE_VIEWER.close": "Fechar",
   "OPTION_PRAY.name": "Orar",
-  "OPTION_PRAY.description": "Transforme [green]Fé[/green] em [green]Autotranscendência[/green]."
+  "OPTION_PRAY.description": "Transforme [green]Fé[/green] em [green]Autotranscendência[/green].",
+  "OPTION_TRAINER_LEGION.name": "Formação",
+  "OPTION_TRAINER_LEGION.description": "Escolha de 1 a 3 Feras e organize a vanguarda, o centro e a retaguarda. Ajuste quantas vezes quiser sem gastar seu descanso."
 }

@@ -41,5 +41,9 @@
   "STS2MOD-WISDOM.title": "Wisdom",
   "STS2MOD-WISDOM.description": "Improves the power of [gold]Spell[/gold] cards. [blue]Blue[/blue] parts on [gold]Spell[/gold] cards are enhanced by [gold]Wisdom[/gold].",
   "STS2MOD-HOARD.title": "Hoard",
-  "STS2MOD-HOARD.description": "Whenever this card is [gold]Retained[/gold], trigger an additional effect. Resolves before the end of turn discard."
+  "STS2MOD-HOARD.description": "Whenever this card is [gold]Retained[/gold], trigger an additional effect. Resolves before the end of turn discard.",
+  "TRAINERMOD-TRIGGER.title": "Trigger",
+  "TRAINERMOD-TRIGGER.description": "When the condition is met, play this card from any pile except the Exhaust Pile.",
+  "TRAINERMOD-COMMAND.title": "Command",
+  "TRAINERMOD-COMMAND.description": "Play a Command directly or assign it to a [gold]beast[/gold] to execute. Assigning a Command costs Energy. Assigning and executing Commands do not count as playing cards. Replacing a Command returns it to your Hand and gives that [gold]beast[/gold] 1 [gold]Instinct[/gold]."
 }

@@ -39,5 +39,11 @@
   "STS2MOD-CONCENTRATED_KNOWLEDGE.description": "#[gold]升级[/gold]你的全部卡牌。",
   "STS2MOD-STABILIZING_POTION.title": "稳定药水",
   "STS2MOD-STABILIZING_POTION.description": "#为1张[gold]手牌[/gold]添加[gold]保留[/gold]。",
-  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "选择1张手牌。"
+  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "选择1张手牌。",
+  "TRAINERMOD-COMMAND_POTION.title": "指令药水",
+  "TRAINERMOD-COMMAND_POTION.description": "将1张随机[gold]指令[/gold]牌加入你的手牌。\n这张牌在本回合可以免费打出或施加一次。",
+  "TRAINERMOD-INSTINCT_POTION.title": "本能药水",
+  "TRAINERMOD-INSTINCT_POTION.description": "你的所有[gold]野兽[/gold]各获得{Instinct}点[gold]本能[/gold]。",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.title": "大瓶果汁",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.description": "你的前排[gold]野兽[/gold]永久获得{MaxHp}点最大生命值。\n若其已死亡，则从下一场战斗起生效。"
 }

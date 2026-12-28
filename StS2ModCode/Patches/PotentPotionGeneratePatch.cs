@@ -93,7 +93,7 @@ internal static class PotentPotionCardGainShared
     public static List<CardModel> BuildCharacterPool(Player player, CardType type)
     {
         return CardFactory.GetDistinctForCombat(player,
-            from c in player.Character.CardPool.GetUnlockedCards(player.UnlockState, player.RunState.CardMultiplayerConstraint)
+            from c in MedievalCardPool.InStableOrder(player.Character.CardPool.GetUnlockedCards(player.UnlockState, player.RunState.CardMultiplayerConstraint))
             where c.Type == type
             select c, 3, player.RunState.Rng.CombatCardGeneration).ToList();
     }
@@ -102,7 +102,7 @@ internal static class PotentPotionCardGainShared
     public static List<CardModel> BuildColorlessPool(Player player)
     {
         return CardFactory.GetDistinctForCombat(player,
-            ModelDb.CardPool<ColorlessCardPool>().GetUnlockedCards(player.UnlockState, player.RunState.CardMultiplayerConstraint),
+            MedievalCardPool.InStableOrder(ModelDb.CardPool<ColorlessCardPool>().GetUnlockedCards(player.UnlockState, player.RunState.CardMultiplayerConstraint)),
             3, player.RunState.Rng.CombatCardGeneration).ToList();
     }
 }

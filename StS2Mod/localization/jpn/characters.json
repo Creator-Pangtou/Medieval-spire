@@ -74,5 +74,21 @@
   "STS2MOD-SCHOLAR.cardsModifierTitle": "__学者カード",
   "STS2MOD-SCHOLAR.cardsModifierDescription": "__学者カードが報酬とショップに出現するようになる。",
   "STS2MOD-SCHOLAR.banter.alive.endTurnPing": "答えは一つではない。",
-  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "ページが……破れる。"
+  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "ページが……破れる。",
+  "TRAINERMOD-TRAINER.title": "獣使い",
+  "TRAINERMOD-TRAINER.shortTitle": "獣使い",
+  "TRAINERMOD-TRAINER.goldMonologue": "これでみんなに肉を買ってやれる。",
+  "TRAINERMOD-TRAINER.aromaPrinciple": "彼女のマントからは松やにと濡れた獣の毛の匂いがする。",
+  "TRAINERMOD-TRAINER.banter.alive.endTurnPing": "急いで！狼もしびれを切らしてるよ！",
+  "TRAINERMOD-TRAINER.banter.dead.endTurnPing": "狼のかすかな鳴き声だけが聞こえる。",
+  "TRAINERMOD-TRAINER.titleObject": "獣使い",
+  "TRAINERMOD-TRAINER.description": "野獣と共に戦う狩人。\n獣に指令を出し、自らに代わって行動させる。",
+  "TRAINERMOD-TRAINER.pronounObject": "彼女を",
+  "TRAINERMOD-TRAINER.possessiveAdjective": "彼女の",
+  "TRAINERMOD-TRAINER.pronounPossessive": "彼女のもの",
+  "TRAINERMOD-TRAINER.pronounSubject": "彼女",
+  "TRAINERMOD-TRAINER.cardsModifierTitle": "調教術",
+  "TRAINERMOD-TRAINER.cardsModifierDescription": "野獣に指令を出せるカード。",
+  "TRAINERMOD-TRAINER.eventDeathPrevention": "まだだ……あの子に笛を渡していない。",
+  "TRAINERMOD-TRAINER.unlockText": "最初から解放済み。"
 }

@@ -1,4 +1,3 @@
-using BaseLib.Abstracts;
 using BaseLib.Patches.UI;
 using Godot;
 using StS2Mod.StS2ModCode.Extensions;
@@ -14,7 +13,7 @@ namespace StS2Mod.ThiefCode.Character;
 /// 盗贼用**中性灰** `#7d7d7d`（S=0，无任何色偏）；亮度只由 V 决定、S 只影响色度不影响明暗
 /// （两者互不干扰，理由与"纯色块预览会低估实际暗度"的坑见 Thief.CardFrameColor 的注释）。
 /// </summary>
-public class ThiefCardPool : CustomCardPoolModel
+public class ThiefCardPool : MedievalCardPool
 {
     /// <summary>内部标识（非显示名）。</summary>
     public override string Title => Thief.CharacterId;

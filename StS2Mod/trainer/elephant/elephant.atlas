@@ -1,0 +1,6 @@
+images/elephant.png
+size: 1536,1024
+filter: Linear,Linear
+pma: false
+elephant
+bounds: 0,0,1536,1024

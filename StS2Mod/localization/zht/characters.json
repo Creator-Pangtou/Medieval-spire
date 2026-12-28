@@ -74,5 +74,21 @@
   "STS2MOD-SCHOLAR.cardsModifierTitle": "__學者卡牌",
   "STS2MOD-SCHOLAR.cardsModifierDescription": "__學者卡牌將出現在獎勵與商店中。",
   "STS2MOD-SCHOLAR.banter.alive.endTurnPing": "答案從來不止一個。",
-  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "這一頁……被撕掉了。"
+  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "這一頁……被撕掉了。",
+  "TRAINERMOD-TRAINER.title": "馴獸師",
+  "TRAINERMOD-TRAINER.shortTitle": "馴獸師",
+  "TRAINERMOD-TRAINER.goldMonologue": "這些錢夠給大夥兒買頓肉了。",
+  "TRAINERMOD-TRAINER.aromaPrinciple": "她的斗篷上沾著松脂和溼獸毛的氣味。",
+  "TRAINERMOD-TRAINER.banter.alive.endTurnPing": "快點，狼都等急了！",
+  "TRAINERMOD-TRAINER.banter.dead.endTurnPing": "只有狼在低聲嗚咽。",
+  "TRAINERMOD-TRAINER.titleObject": "馴獸師",
+  "TRAINERMOD-TRAINER.description": "與野獸同行的獵人。\n永無休止地追尋，捕獵，馴服他的目標。",
+  "TRAINERMOD-TRAINER.pronounObject": "她",
+  "TRAINERMOD-TRAINER.possessiveAdjective": "她的",
+  "TRAINERMOD-TRAINER.pronounPossessive": "她的",
+  "TRAINERMOD-TRAINER.pronounSubject": "她",
+  "TRAINERMOD-TRAINER.cardsModifierTitle": "馴獸技藝",
+  "TRAINERMOD-TRAINER.cardsModifierDescription": "可以指揮野獸的卡牌。",
+  "TRAINERMOD-TRAINER.eventDeathPrevention": "不……我還沒把哨子交給它。",
+  "TRAINERMOD-TRAINER.unlockText": "預設解鎖。"
 }

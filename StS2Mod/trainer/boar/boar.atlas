@@ -1,0 +1,38 @@
+page.png
+size: 2048,2048
+filter: Linear,Linear
+pma: false
+body
+bounds: 4,4,1049,761
+head
+bounds: 1059,4,521,542
+hip
+bounds: 1586,4,345,462
+shoulder
+bounds: 4,771,240,384
+tail
+bounds: 250,771,243,200
+hipFar
+bounds: 499,771,200,188
+shin
+bounds: 705,771,152,169
+shinFar
+bounds: 863,771,167,143
+armFar
+bounds: 1036,771,151,143
+arm
+bounds: 1193,771,126,136
+ring
+bounds: 1325,771,117,129
+shoulderFar
+bounds: 1448,771,185,125
+heel
+bounds: 1639,771,161,95
+hoof
+bounds: 1806,771,161,92
+hoofFar
+bounds: 4,1161,166,83
+heelFar
+bounds: 176,1161,155,68
+lid
+bounds: 337,1161,64,48

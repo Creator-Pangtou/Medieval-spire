@@ -1,0 +1,56 @@
+page.png
+size: 1024,1024
+filter: Linear,Linear
+pma: false
+remains
+bounds: 4,4,990,330
+flame2
+bounds: 4,340,120,200
+flame1
+bounds: 130,340,120,200
+flame0
+bounds: 256,340,120,200
+body
+bounds: 382,340,236,196
+high
+bounds: 624,340,197,179
+tail
+bounds: 4,546,216,173
+glow
+bounds: 226,546,164,160
+band
+bounds: 396,546,87,137
+middle
+bounds: 489,546,188,122
+low
+bounds: 683,546,162,122
+throat
+bounds: 851,546,110,108
+bolt
+bounds: 4,725,176,90
+foreFar
+bounds: 186,725,144,87
+elbowR
+bounds: 336,725,81,81
+rump
+bounds: 423,725,137,75
+footF
+bounds: 566,725,101,75
+rearFar
+bounds: 673,725,106,74
+chest
+bounds: 785,725,112,74
+upperR
+bounds: 4,821,120,70
+jaw
+bounds: 130,821,81,67
+footR
+bounds: 217,821,108,64
+elbowF
+bounds: 331,821,66,64
+spark
+bounds: 403,821,64,64
+upperF
+bounds: 473,821,75,61
+ember
+bounds: 554,821,24,44

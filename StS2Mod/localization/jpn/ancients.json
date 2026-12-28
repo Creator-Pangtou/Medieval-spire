@@ -20,5 +20,9 @@
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-0r.char": "偉大なるアーキテクトよ。私は学びに参りました。",
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-0r.next": "続ける",
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-1r.ancient": "ひよっこにすぎぬ。まだ私に値する器ではないぞ、小娘。",
-  "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-attack": "Both"
+  "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-attack": "Both",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-0r.char": "狼がここであんたの匂いを嗅ぎつけた。ずっと辿ってきたんだ。",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-0r.next": "続ける",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-1r.ancient": "ならば、いつ尻尾を巻いて逃げるべきかも分かるだろう。",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-attack": "Both"
 }

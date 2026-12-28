@@ -92,6 +92,8 @@ internal static class CreatureCmdTriggerAnimPatch
         if (__0?.GetCreatureNode() is { } node)
         {
             CreatureAnimationTriggerPatch.Broadcast(node, __1);
+            if (__1 == "Attack" && __0.IsPlayer && __0.IsAlive && __0.Player?.Character is TrainerMod.Content.Trainer)
+                TrainerMod.Patches.TrainerSelectAudio.PlayWhip(node);
         }
     }
 }

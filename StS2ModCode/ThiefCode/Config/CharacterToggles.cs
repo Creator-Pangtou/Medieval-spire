@@ -30,12 +30,13 @@ internal static class CharacterToggles
     public const string BardEntry = "STS2MOD-BARD";
     public const string ThiefEntry = "STS2MOD-THIEF";
     public const string PaladinEntry = "STS2MOD-PALADIN";
+    public const string TrainerEntry = "TRAINERMOD-TRAINER";
     public const string ScholarEntry = "STS2MOD-SCHOLAR";
 
     public static bool AnyDisabled =>
         !ThiefConfig.EnablePlagueDoctor || !ThiefConfig.EnableBard
         || !ThiefConfig.EnableThief || !ThiefConfig.EnablePaladin
-        || !ThiefConfig.EnableScholar;
+        || !ThiefConfig.EnableScholar || !ThiefConfig.EnableTrainer;
 
     public static bool IsEnabled(string entry) => entry switch
     {
@@ -43,6 +44,7 @@ internal static class CharacterToggles
         BardEntry => ThiefConfig.EnableBard,
         ThiefEntry => ThiefConfig.EnableThief,
         PaladinEntry => ThiefConfig.EnablePaladin,
+        TrainerEntry => ThiefConfig.EnableTrainer,
         ScholarEntry => ThiefConfig.EnableScholar,
         _ => true,
     };
@@ -50,11 +52,12 @@ internal static class CharacterToggles
 
 internal partial class ThiefConfig
 {
-    // ── 五个角色开关（默认 true：老玩家行为完全不变）────────────────────────────
+    // ── 六个角色开关（默认 true：老玩家行为完全不变）────────────────────────────
     public static bool EnablePlagueDoctor { get; set; } = true;
     public static bool EnableBard { get; set; } = true;
     public static bool EnableThief { get; set; } = true;
     public static bool EnablePaladin { get; set; } = true;
+    public static bool EnableTrainer { get; set; } = true;
     public static bool EnableScholar { get; set; } = true;
 
     private static readonly (string Entry, string PropertyName)[] CharacterRows =
@@ -64,10 +67,11 @@ internal partial class ThiefConfig
         (CharacterToggles.ThiefEntry, nameof(EnableThief)),
         (CharacterToggles.PaladinEntry, nameof(EnablePaladin)),
         (CharacterToggles.ScholarEntry, nameof(EnableScholar)),
+        (CharacterToggles.TrainerEntry, nameof(EnableTrainer)),
     ];
 
     /// <summary>
-    /// 在配置页顶部生成「角色开关」区。行是动态生成的（四个固定行；BaseLib 的自动 UI
+    /// 在配置页顶部生成「角色开关」区。行是动态生成的（六个固定行；BaseLib 的自动 UI
     /// 只认静态属性，但我们的 <see cref="SetupConfigUI"/> 已经整体接管，所以这里手动建行）。
     /// </summary>
     private void SetupCharacterToggleUI(Control optionContainer)

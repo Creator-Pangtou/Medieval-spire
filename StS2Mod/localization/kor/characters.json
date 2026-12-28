@@ -74,5 +74,21 @@
   "STS2MOD-SCHOLAR.cardsModifierTitle": "__학자 카드",
   "STS2MOD-SCHOLAR.cardsModifierDescription": "__학자 카드가 이제 보상과 상점에 등장합니다.",
   "STS2MOD-SCHOLAR.banter.alive.endTurnPing": "답은 하나가 아닙니다.",
-  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "페이지가... 찢어집니다."
+  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "페이지가... 찢어집니다.",
+  "TRAINERMOD-TRAINER.title": "조련사",
+  "TRAINERMOD-TRAINER.shortTitle": "조련사",
+  "TRAINERMOD-TRAINER.goldMonologue": "이 정도면 다들 고기 한 끼는 먹겠네.",
+  "TRAINERMOD-TRAINER.aromaPrinciple": "망토에서 송진과 비에 젖은 짐승 털 냄새가 난다.",
+  "TRAINERMOD-TRAINER.banter.alive.endTurnPing": "서둘러, 늑대도 기다리다 지쳤어!",
+  "TRAINERMOD-TRAINER.banter.dead.endTurnPing": "늑대가 낮게 낑낑대는 소리만 들린다.",
+  "TRAINERMOD-TRAINER.titleObject": "조련사",
+  "TRAINERMOD-TRAINER.description": "야수와 동행하는 사냥꾼.\n사냥감을 끝없이 뒤쫓아 붙잡고 길들입니다.",
+  "TRAINERMOD-TRAINER.pronounObject": "그녀를",
+  "TRAINERMOD-TRAINER.possessiveAdjective": "그녀의",
+  "TRAINERMOD-TRAINER.pronounPossessive": "그녀의 것",
+  "TRAINERMOD-TRAINER.pronounSubject": "그녀",
+  "TRAINERMOD-TRAINER.cardsModifierTitle": "야수 조련술",
+  "TRAINERMOD-TRAINER.cardsModifierDescription": "야수에게 명령을 내릴 수 있는 카드입니다.",
+  "TRAINERMOD-TRAINER.eventDeathPrevention": "안 돼… 아직 녀석한테 호루라기를 못 줬는데.",
+  "TRAINERMOD-TRAINER.unlockText": "처음부터 잠금 해제되어 있습니다."
 }

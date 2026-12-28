@@ -14,5 +14,7 @@
   "SPICE_VIEWER.collection": "すべての薬草",
   "SPICE_VIEWER.close": "閉じる",
   "OPTION_PRAY.name": "祈る",
-  "OPTION_PRAY.description": "[green]信仰[/green]を[green]自己超越[/green]に変化させる。"
+  "OPTION_PRAY.description": "[green]信仰[/green]を[green]自己超越[/green]に変化させる。",
+  "OPTION_TRAINER_LEGION.name": "編成",
+  "OPTION_TRAINER_LEGION.description": "獣を1～3体選び、前列・中列・後列に配置する。休憩の機会を消費せず、何度でも変更できる。"
 }

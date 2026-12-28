@@ -14,5 +14,7 @@
   "SPICE_VIEWER.collection": "All Herbs",
   "SPICE_VIEWER.close": "Close",
   "OPTION_PRAY.name": "Pray",
-  "OPTION_PRAY.description": "Transform [green]Faith[/green] into [green]Self-Transcendence[/green]."
+  "OPTION_PRAY.description": "Transform [green]Faith[/green] into [green]Self-Transcendence[/green].",
+  "OPTION_TRAINER_LEGION.name": "Prepare",
+  "OPTION_TRAINER_LEGION.description": "Choose 1 to 3 beasts and set their positions. Free and repeatable. Does not spend your rest action."
 }

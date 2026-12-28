@@ -1,4 +1,3 @@
-using BaseLib.Abstracts;
 using BaseLib.Patches.UI;
 using Godot;
 using StS2Mod.StS2ModCode.Extensions;
@@ -21,7 +20,7 @@ namespace StS2Mod.PaladinCode.Character;
 /// <c>ModelDb.AllSharedCardPools</c>；否则 <c>CardModel.Pool</c> 解析不到池，
 /// 启动时报 "Card ... is not in any card pool!"。
 /// </summary>
-public class PaladinVowCardPool : CustomCardPoolModel
+public class PaladinVowCardPool : MedievalCardPool
 {
     /// <summary>内部标识（非显示名）。不能与角色池同名。</summary>
     public override string Title => "paladin_vow";

@@ -1,0 +1,15 @@
+{
+  "TRAINERMOD-RAT_MODEL.name": "鼠",
+  "TRAINERMOD-TURTLE_MODEL.name": "龜",
+  "TRAINERMOD-RABBIT_MODEL.name": "兔",
+  "TRAINERMOD-STITCHED_MODEL.name": "縫合獸",
+  "TRAINERMOD-FOX_MODEL.name": "狐",
+  "TRAINERMOD-LION_MODEL.name": "獅子",
+  "TRAINERMOD-ELEPHANT_MODEL.name": "象",
+  "TRAINERMOD-WOLF_MODEL.name": "狼",
+  "TRAINERMOD-HAWK_MODEL.name": "鷹",
+  "TRAINERMOD-BEAR_MODEL.name": "熊",
+  "TRAINERMOD-VULTURE_MODEL.name": "禿鷲",
+  "TRAINERMOD-BOAR_MODEL.name": "野豬",
+  "TRAINERMOD-EXPERIMENT_MODEL.name": "實驗獸"
+}

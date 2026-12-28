@@ -1,0 +1,63 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://StS2Mod/trainer/images/char_select/trainer/background.png" id="1_bg"]
+
+[sub_resource type="GDScript" id="Rig"]
+script/source = "extends Control
+
+const BASE = 'res://StS2Mod/trainer/images/char_select/trainer/selection'
+const AUTO = 'res://src/Core/Nodes/Animation/NSpineAutoPlayer.cs'
+
+func _ready():
+    if not ClassDB.class_exists('SpineSprite'):
+        return
+    var atlas = ClassDB.instantiate('SpineAtlasResource')
+    var file = ClassDB.instantiate('SpineSkeletonFileResource')
+    if atlas.load_from_atlas_file(BASE + '.atlas') != OK or file.load_from_file(BASE + '.spine-json') != OK:
+        return
+    var data = ClassDB.instantiate('SpineSkeletonDataResource')
+    data.set_atlas_res(atlas)
+    data.set_skeleton_file_res(file)
+    if not data.is_skeleton_data_loaded():
+        return
+    var actor = ClassDB.instantiate('SpineSprite')
+    actor.name = 'SpineSprite'
+    actor.set_skeleton_data_res(data)
+    add_child(actor)
+    if ResourceLoader.exists(AUTO):
+        var auto_player = load(AUTO).new()
+        actor.add_child(auto_player)
+    else:
+        actor.get_animation_state().set_animation('animation', true, 0)
+    resized.connect(_fit)
+    _fit()
+
+func _fit():
+    var source_size = $Background.texture.get_size()
+    var zoom = maxf(size.x/source_size.x, size.y/source_size.y)
+    $SpineSprite.scale = Vector2.ONE * zoom
+    $SpineSprite.position = (size - source_size * zoom) * 0.5
+"
+
+[node name="TrainerBg" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+clip_contents = true
+script = SubResource("Rig")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_bg")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2

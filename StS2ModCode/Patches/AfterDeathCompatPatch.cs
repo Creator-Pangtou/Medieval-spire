@@ -18,7 +18,7 @@ using StS2Mod.ThiefCode.Powers;
 namespace StS2Mod.StS2ModCode.Patches;
 
 /// <summary>
-/// 死亡钩子统一分发（0.111 / 0.113+ 双版本签名适配），把本模组四个「死亡时改状态」的
+/// 死亡钩子统一分发（0.111 / 0.113+ 双版本签名适配），把本模组「死亡时改状态」的
 /// 模型集中到 <see cref="Hook.AfterDeath"/> 上执行：
 ///   <see cref="TissueCollectionPower"/>（收集组织）、<see cref="CoveredByPaladinPower"/>（护至身后）、
 ///   <see cref="SachetRelic"/>（香囊击杀记账/寄生虫回血）、<see cref="WantedPosterPower"/>（悬赏令赏金）。
@@ -26,7 +26,7 @@ namespace StS2Mod.StS2ModCode.Patches;
 /// ## 为什么模型不直接 override AfterDeath
 /// 0.113 起 `AbstractModel.AfterDeath` 多了一个 `CardModel? source` 参数（0.111 是 4 参、0.113+ 是
 /// 5 参），而 C# 的 override 在**编译期**绑定基类槽位——同一份 dll 不可能同时 override 两个签名
-/// （换版本 TypeLoadException）。所以四类模型改用普通方法 <c>HandleDeathHook</c>（逻辑不变），
+/// （换版本 TypeLoadException）。所以相关模型改用普通方法 <c>HandleDeathHook</c>（逻辑不变），
 /// 由本类在运行时找到**当前版本存在的** `Hook.AfterDeath` 统一调用。
 ///
 /// ## 为什么从 AbstractModel.AfterDeath 迁到 Hook.AfterDeath
@@ -47,7 +47,7 @@ namespace StS2Mod.StS2ModCode.Patches;
 /// - **postfix #1（Priority.First，最先执行）**：此刻 `__result` 还是原版 Hook.AfterDeath 返回的
 ///   完整分发任务 → 抓进 `__state.OriginalResult`。
 /// - **postfix #2（Priority.Last，最后执行）**：`__result = Combine(最终__result, 原版任务, 我们的分发)`。
-///   调用方（CreatureCmd.Kill）await 的就是这份组合，所以四段逻辑一定在下一个 checksum 之前完成；
+///   调用方（CreatureCmd.Kill）await 的就是这份组合，所以死亡逻辑一定在下一个 checksum 之前完成；
 ///   等原版分发跑完也保证「死亡动画/死亡召唤」先结束（与疫病传播同一时序口径）。
 /// - 各段用 try/catch 隔离，单个失败只记日志，绝不把死亡处理流程炸掉。
 ///
@@ -90,7 +90,7 @@ internal static class AfterDeathCompatPatch
     }
 
     /// <summary>
-    /// 分发前快照：收集属于本模组的四类监听者。
+    /// 分发前快照：收集属于本模组的监听者。
     /// 放在最高优先级，保证在任何 prefix 可能跳过原方法之前拿到与引擎一致的集合。
     /// </summary>
     [HarmonyPriority(Priority.First)]
@@ -107,7 +107,11 @@ internal static class AfterDeathCompatPatch
             //其余监听者仍由引擎原样调用（基类 no-op），这里完全不碰。
             List<AbstractModel> listeners = runState.IterateHookListeners(combatState)
                 .Where(m => m is TissueCollectionPower or CoveredByPaladinPower or SachetRelic
-                    or WantedPosterPower)
+                    or WantedPosterPower
+                    or TrainerMod.Content.Monsters.BeastModel
+                    or TrainerMod.Content.Relics.GiantCollar
+                    or TrainerMod.Content.Powers.BeastCommandPower
+                    or TrainerMod.Content.Powers.ScavengeTrainerPower)
                 .ToList();
             if (listeners.Count == 0) return;
 
@@ -139,8 +143,8 @@ internal static class AfterDeathCompatPatch
     }
 
     /// <summary>
-    /// **最后执行的 postfix**：把「最终 `__result` + 原版分发任务 + 我们的四段逻辑」组合写回。
-    /// 调用方 await 的就是这份组合 → 四段逻辑一定在下一个校验点之前完成。
+    /// **最后执行的 postfix**：把「最终 `__result` + 原版分发任务 + 我们的死亡逻辑」组合写回。
+    /// 调用方 await 的就是这份组合 → 死亡逻辑一定在下一个校验点之前完成。
     /// </summary>
     [HarmonyPriority(Priority.Last)]
     [HarmonyPostfix]
@@ -150,9 +154,9 @@ internal static class AfterDeathCompatPatch
     }
 
     /// <summary>
-    /// 依次等：最终结果（含第三方补丁）、原版分发任务，最后按引擎的监听者顺序跑我们的四段逻辑。
+    /// 依次等：最终结果（含第三方补丁）、原版分发任务，最后按引擎的监听者顺序跑我们的死亡逻辑。
     /// 同一任务 await 两次无害（已完成任务直接返回）。
-    /// 上下文用 Throwing：四段逻辑都不该请求玩家选择；第三方监听者若在 Apply 链上请求选择
+    /// 上下文用 Throwing：死亡逻辑都不该请求玩家选择；第三方监听者若在 Apply 链上请求选择
     /// 就抛异常（逐段兜住），避免任务被暂停、拖到校验点之后（与疫病传播同款）。
     /// </summary>
     private static async Task Combine(Task? finalResult, DeathPlan plan)
@@ -176,6 +180,18 @@ internal static class AfterDeathCompatPatch
                         break;
                     case SachetRelic r:
                         await r.HandleDeathHook(choiceContext, plan.Creature, plan.WasRemovalPrevented);
+                        break;
+                    case TrainerMod.Content.Monsters.BeastModel p:
+                        await p.HandleDeathHook(choiceContext, plan.Creature, plan.WasRemovalPrevented);
+                        break;
+                    case TrainerMod.Content.Relics.GiantCollar p:
+                        await p.HandleDeathHook(choiceContext, plan.Creature, plan.WasRemovalPrevented);
+                        break;
+                    case TrainerMod.Content.Powers.BeastCommandPower p:
+                        await p.HandleDeathHook(choiceContext, plan.Creature, plan.WasRemovalPrevented);
+                        break;
+                    case TrainerMod.Content.Powers.ScavengeTrainerPower p:
+                        await p.HandleDeathHook(choiceContext, plan.Creature, plan.WasRemovalPrevented);
                         break;
                     case WantedPosterPower p:
                         await p.HandleDeathHook(choiceContext, plan.Creature, plan.WasRemovalPrevented);

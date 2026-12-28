@@ -11,3 +11,7 @@ config/icon="res://icon.svg"
 [dotnet]
 
 project/assembly_name="StS2Mod"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/trainer_scenes/plugin.cfg")

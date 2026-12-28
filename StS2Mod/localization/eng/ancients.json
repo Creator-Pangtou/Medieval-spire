@@ -20,5 +20,9 @@
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-0r.char": "Great Architect, I have come to learn from you.",
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-0r.next": "Continue",
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-1r.ancient": "A mere novice. You are not worthy yet, little girl.",
-  "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-attack": "Both"
+  "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-attack": "Both",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-0r.char": "My wolf knows your scent. We followed it all the way up.",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-0r.next": "Continue",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-1r.ancient": "Then it should know when to turn tail and run.",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-attack": "Both"
 }

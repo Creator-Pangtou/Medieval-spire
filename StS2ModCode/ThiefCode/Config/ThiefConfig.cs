@@ -82,13 +82,17 @@ internal partial class ThiefConfig : SimpleModConfig
     [ConfigHideInUI]
     public static bool ScholarUnblockDone { get; set; }
 
+    // 跟随学者的迁移规则，只处理曾被识别为独立模组的驯兽师一次。
+    [ConfigHideInUI]
+    public static bool TrainerUnblockDone { get; set; }
+
     /// <summary>
     /// 保证**屏蔽表的新默认口径**生效：**只勾选本体角色与本模组角色，其它模组（第三方角色 mod）
     /// 的角色默认不勾选**（作者 2026-10-13 要求）；**本体「愚者」例外地也默认不勾选**
     /// （作者 2026-11-14 要求，见 <see cref="FoolEntry"/>）。
     ///
     /// 判据用**程序集**、不用名字也不看 entry 前缀：本体角色在游戏自己的程序集里、
-    /// 本模组五个角色在本模组程序集里，**其余一律算第三方**。
+    /// 本模组六个角色在本模组程序集里，**其余一律算第三方**。
     ///
     /// 用"**见过与否**"来播（<see cref="SeenThirdParty"/>）：每次启动/进设置页时，
     /// 凡是**没见过的第三方角色**一律加进屏蔽表（= 新装的角色 mod 也默认不勾选 ✓），
@@ -143,6 +147,13 @@ internal partial class ThiefConfig : SimpleModConfig
             {
                 MainFile.Logger.Info($"[{MainFile.ModId}] 盗贼偷取池：学者并入迁移，解除对 STS2MOD-SCHOLAR 的默认屏蔽");
             }
+        }
+
+        if (!TrainerUnblockDone && EnableTrainer)
+        {
+            if (seen.Contains(CharacterToggles.TrainerEntry)) blocked.Remove(CharacterToggles.TrainerEntry);
+            TrainerUnblockDone = true;
+            dirty = true;
         }
 
         List<CharacterModel> thirdParty = SelectableCharacters()

@@ -1,4 +1,3 @@
-using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using BaseLib.Patches.UI;
 using Godot;
@@ -15,7 +14,7 @@ namespace StS2Mod.BardCode.Character;
 /// （见 ShaderUtils.GenerateHsv）。这里刻意用暖麦色而不是角色的米白：
 /// 米白 S≈13% 上到卡框上会失去明暗层次、看起来像"没上色"。
 /// </summary>
-public class BardCardPool : CustomCardPoolModel
+public class BardCardPool : MedievalCardPool
 {
     /// <summary>内部标识（非显示名）。</summary>
     public override string Title => Bard.CharacterId;

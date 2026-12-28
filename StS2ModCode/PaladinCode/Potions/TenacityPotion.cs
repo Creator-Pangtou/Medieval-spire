@@ -51,6 +51,8 @@ public sealed class TenacityPotion : CustomPotionModel
 
     /// <summary>图标：把图放到 images/potions/tenacity_potion.png 即自动生效（缺时回退原版占位图）。</summary>
     public override string? CustomPackedImagePath => "tenacity_potion.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "tenacity_potion_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     /// <summary>描述里的 `{TenacityPower}` 取自这里（改数值只动 <see cref="Charges"/>）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>

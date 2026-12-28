@@ -87,6 +87,7 @@ internal static class DreadCompat
             PlagueDoctor => new Color("1dd9afc0"),
             Thief => new Color("000000ff"),
             Paladin => new Color("e8c86ac0"),
+            TrainerMod.Content.Trainer => new Color("c78d5dc0"),
             Scholar => new Color("cbb3e6c0"),
             _ => __result
         };

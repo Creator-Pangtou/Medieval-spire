@@ -1,4 +1,3 @@
-using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using BaseLib.Patches.UI;
 using Godot;
@@ -11,7 +10,7 @@ namespace StS2Mod.StS2ModCode.Character;
 /// 卡背颜色由 ShaderColor（HSV shader）决定——把默认 "card_frame_red" 的 HSV 换成瘟疫绿。
 /// 能量图标暂时复用无色的，等有 .pck 资源后可换成专属贴图。
 /// </summary>
-public class PlagueDoctorCardPool : CustomCardPoolModel
+public class PlagueDoctorCardPool : MedievalCardPool
 {
     /// <summary>内部标识（非显示名）。</summary>
     public override string Title => PlagueDoctor.CharacterId;

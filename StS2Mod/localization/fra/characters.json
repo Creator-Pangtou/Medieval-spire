@@ -74,5 +74,21 @@
   "STS2MOD-SCHOLAR.cardsModifierTitle": "__Cartes de l'érudite",
   "STS2MOD-SCHOLAR.cardsModifierDescription": "__Les cartes Érudite apparaîtront dans les récompenses et les boutiques.",
   "STS2MOD-SCHOLAR.banter.alive.endTurnPing": "Il y a plus d'une réponse.",
-  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "La page... se déchire."
+  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "La page... se déchire.",
+  "TRAINERMOD-TRAINER.title": "La Dompteuse",
+  "TRAINERMOD-TRAINER.shortTitle": "Dompteuse",
+  "TRAINERMOD-TRAINER.goldMonologue": "De quoi acheter de la viande pour toute la meute.",
+  "TRAINERMOD-TRAINER.aromaPrinciple": "Sa cape sent la résine de pin et le poil mouillé.",
+  "TRAINERMOD-TRAINER.banter.alive.endTurnPing": "Dépêche-toi ! Même le loup s’impatiente !",
+  "TRAINERMOD-TRAINER.banter.dead.endTurnPing": "Seul le loup gémit encore.",
+  "TRAINERMOD-TRAINER.titleObject": "la Dompteuse",
+  "TRAINERMOD-TRAINER.description": "Une chasseuse qui combat aux côtés de ses bêtes.\nElle leur donne des ordres pour qu’elles agissent à sa place.",
+  "TRAINERMOD-TRAINER.pronounObject": "la",
+  "TRAINERMOD-TRAINER.possessiveAdjective": "sa",
+  "TRAINERMOD-TRAINER.pronounPossessive": "la sienne",
+  "TRAINERMOD-TRAINER.pronounSubject": "elle",
+  "TRAINERMOD-TRAINER.cardsModifierTitle": "Dressage",
+  "TRAINERMOD-TRAINER.cardsModifierDescription": "Cartes permettant de donner des ordres aux bêtes.",
+  "TRAINERMOD-TRAINER.eventDeathPrevention": "Pas encore… Je dois encore lui donner le sifflet.",
+  "TRAINERMOD-TRAINER.unlockText": "Débloquée par défaut."
 }

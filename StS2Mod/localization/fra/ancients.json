@@ -20,5 +20,9 @@
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-0r.char": "Grand Architecte, je suis venue apprendre de vous.",
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-0r.next": "Continuer",
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-1r.ancient": "Une simple novice. Tu n'es pas encore digne de moi, petite fille.",
-  "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-attack": "Both"
+  "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-attack": "Both",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-0r.char": "Mon loup a reconnu ton odeur. On a suivi ta piste jusqu’ici.",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-0r.next": "Continuer",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-1r.ancient": "Alors il saura quand détaler la queue entre les jambes.",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-attack": "Both"
 }

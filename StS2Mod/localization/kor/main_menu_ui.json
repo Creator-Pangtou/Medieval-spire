@@ -1,3 +1,13 @@
 {
-  "COMPENDIUM_HERB_CODEX.title": "약초 도감"
+  "COMPENDIUM_HERB_CODEX.title": "약초 도감",
+  "COMPENDIUM_BEAST_CODEX.title": "야수 도감",
+  "COMPENDIUM_BEAST_CODEX.idle_loop": "대기",
+  "COMPENDIUM_BEAST_CODEX.attack": "공격",
+  "COMPENDIUM_BEAST_CODEX.cast": "시전",
+  "COMPENDIUM_BEAST_CODEX.hurt": "피격",
+  "COMPENDIUM_BEAST_CODEX.death": "사망",
+  "COMPENDIUM_BEAST_CODEX.revive": "부활",
+  "COMPENDIUM_BEAST_CODEX.traits": "특성",
+  "COMPENDIUM_BEAST_CODEX.back": "뒤로",
+  "COMPENDIUM_BEAST_CODEX.stage": "형태"
 }

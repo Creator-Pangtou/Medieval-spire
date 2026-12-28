@@ -23,7 +23,7 @@ FIXED_BLOCK = re.compile(r'\bGainBlock\s*\(\s*[^,]+,\s*(?:amount:\s*)?\d+(?:\.\d
 GUARD_OPTIONS = {"NOVICE_AURA_GUARD": "Retribution", "ADVANCED_AURA_GUARD": "AdvancedAura"}
 
 
-def audit_block(path, source, name, tables, errors):
+def audit_block(path, source, name, tables, errors, prefix="STS2MOD-"):
     """Check each amount independently, including named BlockVar instances on multi-part cards."""
     if FIXED_BLOCK.search(source):
         errors.append(f"{name}: hard-coded GainBlock amount")
@@ -45,7 +45,7 @@ def audit_block(path, source, name, tables, errors):
     if name == "WAR_DECLARATION" and variables != ["InitialBlock", "Block"]:
         errors.append(f"{name}: missing separate initial or conditional block")
     for lang, table in tables.items():
-        text = table.get(f"STS2MOD-{name}.description", "")
+        text = table.get(f"{prefix}{name}.description", "")
         if text.startswith("#"):
             text = text.replace("!B!", "{Block:diff()}").replace("!CB!", "{CalculatedBlock:diff()}")
         for token in expected:
@@ -57,6 +57,23 @@ def audit_block(path, source, name, tables, errors):
 
 
 
+def trainer_cards(root):
+    # Trainer groups multiple cards in a file. Include inherited vars and attack type.
+    classes = {}
+    for path in (root / "StS2ModCode/TrainerCode/Content/Cards").glob("*.cs"):
+        source = code(path)
+        for match in re.finditer(r"^public (abstract |sealed )?class (\w+)(?:\([^{}]*?\))?\s*:\s*(\w+)[^{]*\{(?:[ \t]*\}|.*?^\})", source, re.M | re.S):
+            classes[match[2]] = (path, match[1], match[3], match[0])
+    for name, (path, kind, parent, source) in classes.items():
+        if kind == "abstract ":
+            continue
+        while parent in classes:
+            _, _, parent, inherited = classes[parent]
+            source += "\n" + inherited
+        if "TrainerCard" in source and "BeastChoice" not in source:
+            yield path, re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).upper(), source
+
+
 def audit(root):
     tables = {p.parent.name: json.loads(p.read_bytes())
               for p in (root / "StS2Mod/localization").glob("*/cards.json")}
@@ -66,6 +83,8 @@ def audit(root):
     counts = Counter()
     block_count = 0
     for path in sorted((root / "StS2ModCode").rglob("*.cs")):
+        if "TrainerCode" in path.parts:
+            continue
         source = code(path)
         name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", path.stem).upper()
         if "Cards" in path.parts:
@@ -103,6 +122,28 @@ def audit(root):
             if expected not in text:
                 errors.append(f"{lang}/{name}: expected {expected}")
             if name == "RHAPSODY" and "{CalculatedHits:diff()}" not in text:
+                errors.append(f"{lang}/{name}: missing live hit count")
+    trainer = list(trainer_cards(root))
+    if len(trainer) != 87:
+        errors.append(f"Expected 87 Trainer cards, found {len(trainer)}")
+    for path, name, source in trainer:
+        source = re.sub(r"new (Trigger|Command)BlockVar\(", "new BlockVar(", source)
+        block_count += audit_block(path, source, name, tables, errors, "TRAINERMOD-")
+        attack = bool(re.search(r",\s*CardType\.Attack\s*,", source))
+        var = "CalculatedDamage" if "CalculatedDamageVar" in source else "Damage"
+        if attack:
+            counts[var] += 1
+            if not re.search(r"\bnew\s+\w*DamageVar\s*\(", source):
+                errors.append(f"{name}: missing damage variable")
+            if re.search(r"\bAttack\(\s*\d+", source):
+                errors.append(f"{name}: attack uses literal damage")
+        key = f"TRAINERMOD-{name}.description"
+        for lang, table in tables.items():
+            if not table.get(key):
+                errors.append(f"{lang}: missing {key}")
+            elif attack and TOKEN[var] not in table[key]:
+                errors.append(f"{lang}/{name}: expected {TOKEN[var]}")
+            if "TrainerCompat.Hits(" in source and "{Hits:diff()}" not in table.get(key, ""):
                 errors.append(f"{lang}/{name}: missing live hit count")
     if not counts["Damage"] or not counts["CalculatedDamage"]:
         errors.append("No attack cards found for one or both damage variable types")

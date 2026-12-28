@@ -50,6 +50,8 @@ public sealed class SongInABottle : CustomPotionModel
 
     /// <summary>图标：把图放到 images/potions/song_in_a_bottle.png 即自动生效（缺时回退原版占位图）。</summary>
     public override string? CustomPackedImagePath => "song_in_a_bottle.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "song_in_a_bottle_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     /// <summary>描述里的两个占位符取自这里。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>

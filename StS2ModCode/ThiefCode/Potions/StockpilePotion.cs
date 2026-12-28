@@ -59,6 +59,8 @@ public sealed class StockpilePotion : CustomPotionModel
 
     /// <summary>图标：把图放到 images/potions/stockpile_potion.png 即自动生效（缺时回退原版占位图）。</summary>
     public override string? CustomPackedImagePath => "stockpile_potion.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "stockpile_potion_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     /// <summary>描述里的 `[blue]{Cards}[/blue]` 取自这里（改张数只动 <see cref="ToolCount"/>）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>

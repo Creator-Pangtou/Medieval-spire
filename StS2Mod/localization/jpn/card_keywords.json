@@ -41,5 +41,9 @@
   "STS2MOD-WISDOM.title": "知恵",
   "STS2MOD-WISDOM.description": "[gold]呪文[/gold]カードの威力を高める。[gold]呪文[/gold]カードの[blue]青い[/blue]部分は[gold]知恵[/gold]によって強化される。",
   "STS2MOD-HOARD.title": "秘蔵",
-  "STS2MOD-HOARD.description": "このカードが[gold]保留[/gold]されるたび、追加効果を発動する。ターン終了時のカードを捨てる処理より先に解決される。"
+  "STS2MOD-HOARD.description": "このカードが[gold]保留[/gold]されるたび、追加効果を発動する。ターン終了時のカードを捨てる処理より先に解決される。",
+  "TRAINERMOD-TRIGGER.title": "発動",
+  "TRAINERMOD-TRIGGER.description": "条件を満たすと、廃棄札以外のどの山からでもこのカードをプレイする。",
+  "TRAINERMOD-COMMAND.title": "指令",
+  "TRAINERMOD-COMMAND.description": "指令カードは自分でプレイするか、[gold]野獣[/gold]の指令枠にドラッグして指令を出す。\n交換すると前の指令が手札に戻り、その獣が[gold]本能[/gold]1を得る。\n指令を出すとエナジーを消費するが、カードをプレイしたことにはならない。"
 }

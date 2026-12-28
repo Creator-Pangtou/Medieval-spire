@@ -1,0 +1,9 @@
+{
+  "SOFT_SHOES_GIFT.title": "Мягкие башмаки",
+  "SOFT_SHOES_GIFT.description": "Даёт {Amount:energyIcons()}.",
+  "GRAPPLING_HOOK_GIFT.title": "Крюк-кошка",
+  "GRAPPLING_HOOK_GIFT.description": "Доберите {Amount} {Amount:plural(ru):карту|карты|карт}.",
+  "FATED_SHADOW_ESSENCE.title": "Смертельная тень",
+  "FATED_SHADOW_ESSENCE.hover": "Эта карта всегда копирует последнюю сыгранную карту.",
+  "TENDER_CARE_HOARD.descriptionLine": "[gold]Хранение[/gold]: стоимость карты снижается на {Stacks}."
+}

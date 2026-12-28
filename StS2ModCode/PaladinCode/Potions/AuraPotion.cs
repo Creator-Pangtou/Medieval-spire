@@ -49,6 +49,8 @@ public sealed class AuraPotion : CustomPotionModel
 
     /// <summary>图标：把图放到 images/potions/aura_potion.png 即自动生效（缺时回退原版占位图）。</summary>
     public override string? CustomPackedImagePath => "aura_potion.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "aura_potion_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     public override IEnumerable<IHoverTip> ExtraHoverTips =>
     [

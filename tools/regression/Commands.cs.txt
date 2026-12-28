@@ -1,0 +1,652 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Models;
+using BaseLib.Patches.Content;
+using TrainerMod.Content.Piles;
+using TrainerMod.Content.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Combat;
+using System.Threading.Tasks;
+using TrainerMod.Content.Monsters;
+using TrainerMod.Content.Powers;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.ValueProps;
+
+class Probe
+{
+    static Creature submitted;
+    static int count;
+    static UnplayableReason reason;
+    static bool CanPlay(ref bool __result, ref UnplayableReason __0)
+    {
+        __0 = reason;
+        __result = (int)reason == 0;
+        return false;
+    }
+
+    static bool Enqueue(Creature __0)
+    {
+        submitted = __0;
+        count++;
+        return false;
+    }
+
+    // Model the two native branches, including the null literal in the non-targeted path.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static bool Play(NCardPlay play, Creature target, CardModel card, bool single)
+    {
+        if (!card.CanPlayTargeting(target))
+            return false;
+        if (single)
+            return card.TryManualPlay(target);
+        return card.TryManualPlay(null);
+    }
+
+    static void VerifySubmission(Assembly mod)
+    {
+        var type = mod.GetType("TrainerMod.Patches.CommandSubmissionPatch", true);
+        var tracking = mod.GetType("TrainerMod.Patches.CommandTargeting", true);
+        var choice = tracking.GetNestedType("DropChoice", BindingFlags.NonPublic);
+        var dict = AccessTools.Field(tracking, "Choices").GetValue(null);
+        var mouse = New<NMouseCardPlay>();
+        GC.SuppressFinalize(mouse);
+        var wolf = new Creature(player, 12, 12)
+        {
+            CombatId = 5
+        };
+        Field(wolf, "<Monster>k__BackingField", New<WolfModel>());
+        Field(wolf, "_petOwner", player);
+        var power = New<WolfCommandPower>();
+        Field(power, "<IsMutable>k__BackingField", true);
+        Field(power, "_owner", wolf);
+        Field(power, "_internalData", Activator.CreateInstance(typeof(BeastCommandPower).GetNestedType("State", BindingFlags.NonPublic), true));
+        ((List<PowerModel>)wolf.Powers).Add(power);
+        var rush = New<RushTrainer>();
+        void Setup(CardModel card, TargetType target)
+        {
+            Field(card, "_owner", player);
+            Field(card, "<IsMutable>k__BackingField", true);
+            Field(card, "<TargetType>k__BackingField", target);
+        }
+
+        Setup(rush, TargetType.Self);
+        void Drop(Creature target, bool click = false)
+        {
+            var c = Activator.CreateInstance(choice, new object[] { click ? TargetMode.ClickMouseToTarget : TargetMode.ReleaseMouseToTarget });
+            var record = AccessTools.Method(choice, "Record");
+            record.Invoke(c, new object[] { click, target });
+            record.Invoke(c, new object[] { click, target == null ? wolf : null });
+            AccessTools.Method(dict.GetType(), "AddOrUpdate").Invoke(dict, new object[] { mouse, c });
+        }
+
+        var hooks = new Harmony("test.io");
+        hooks.Patch(AccessTools.Method(typeof(CardModel), "EnqueueManualPlay"), prefix: new HarmonyMethod(typeof(Probe), "Enqueue"));
+        hooks.Patch(AccessTools.Method(typeof(CardModel), "CanPlay", new[] { typeof(UnplayableReason).MakeByRefType(), typeof(AbstractModel).MakeByRefType() }), prefix: new HarmonyMethod(typeof(Probe), "CanPlay"));
+        hooks.Patch(AccessTools.Method(typeof(Probe), "Play"), transpiler: new HarmonyMethod(type, "Transpiler"));
+        Drop(wolf);
+        Check(Play(mouse, null, rush, false) && submitted == wolf && count == 1, "Rush release -> wolf despite native null");
+        Drop(null);
+        Check(Play(mouse, null, rush, false) && submitted == null && count == 2, "confirmed miss stays direct");
+        Drop(wolf, true);
+        Check(Play(mouse, null, rush, false) && submitted == wolf && count == 3, "click -> wolf");
+        var rend = New<RendTrainer>();
+        Setup(rend, TargetType.AnyEnemy);
+        rabbit.CombatId = 2;
+        Check(Play(mouse, rabbit, rend, true) && submitted == rabbit && count == 4, "Rend -> rabbit");
+        reason = UnplayableReason.BlockedByHook;
+        Drop(null);
+        Check(!Play(mouse, null, rush, false) && count == 4, "blocked direct");
+        Drop(wolf);
+        Check(Play(mouse, null, rush, false) && submitted == wolf && count == 5, "blocked delivery allowed");
+        reason = (UnplayableReason)int.MaxValue;
+        Drop(wolf);
+        Check(!Play(mouse, null, rush, false) && count == 5, "other restriction still enforced");
+        reason = 0;
+        Check(!Play(mouse, null, rush, false) && count == 5, "missing gesture cannot play twice");
+        wolf.CombatId = null;
+        Drop(wolf);
+        Check(!Play(mouse, null, rush, false) && count == 5, "no combat ID cancels");
+        wolf.CombatId = 5;
+        foreach (var t in mod.GetTypes().Where(t => !t.IsAbstract && typeof(TrainerCommandCard).IsAssignableFrom(t)))
+        {
+            var card = (CardModel)Activator.CreateInstance(t);
+            Setup(card, card.TargetType);
+            var single = card.TargetType == TargetType.AnyEnemy;
+            int before = count;
+            if (!single)
+                Drop(wolf);
+            Check(Play(mouse, single ? wolf : null, card, single) && submitted == wolf && count == before + 1, t.Name + " -> wolf " + card.TargetType);
+            if (!single)
+            {
+                Drop(null);
+                Check(Play(mouse, null, card, false) && submitted == null && count == before + 2, t.Name + " -> direct");
+            }
+        }
+
+        int previous = count;
+        Drop(rabbit);
+        Check(Play(mouse, null, rush, false) && submitted == rabbit && count == ++previous, "Rush -> rabbit");
+        var controller = New<NControllerCardPlay>();
+        GC.SuppressFinalize(controller);
+        Drop(wolf);
+        Check(Play(controller, null, rush, false) && submitted == null && count == ++previous, "controller ignores active mouse gesture");
+        Check(Play(mouse, null, rush, false) && submitted == wolf && count == ++previous, "mouse gesture survives unrelated input");
+        var action = New<MegaCrit.Sts2.Core.GameActions.PlayCardAction>();
+        Field(action, "<TargetId>k__BackingField", (uint? )5);
+        Field(action, "<Player>k__BackingField", player);
+        var canExecute = AccessTools.Method(mod.GetType("TrainerMod.Patches.CommandQueueDeliveryPatch"), "CanExecute");
+        Check(!(bool)canExecute.Invoke(null, new object[] { rush, null, null, action }), "stale network target cancels before payment");
+        Field(wolf, "_petOwner", New<Player>());
+        Drop(wolf);
+        Check(!Play(mouse, null, rush, false) && count == previous, "foreign beast cancels");
+    }
+
+    static Player player;
+    static Creature rabbit;
+    static int normal, delivered;
+    static bool Ordinary(ref Task __result)
+    {
+        normal++;
+        __result = Task.CompletedTask;
+        return false;
+    }
+
+    static bool Delivered(ref Task __result)
+    {
+        delivered++;
+        __result = Task.CompletedTask;
+        return false;
+    }
+
+    static void Move(CardModel c, CardPile p)
+    {
+        if (c.Pile != null)
+            ((List<CardModel>)c.Pile.Cards).Remove(c);
+        ((List<CardModel>)p.Cards).Add(c);
+    }
+
+    static bool ToPlay(CardModel __0, ref Task __result)
+    {
+        Move(__0, __0.Owner.PlayerCombatState.PlayPile);
+        __result = Task.CompletedTask;
+        return false;
+    }
+
+    static bool ToPile(CardModel __0, PileType __1, CardPilePosition __2, ref Task<CardPileAddResult> __result)
+    {
+        var pile = __1.GetPile(__0.Owner);
+        Move(__0, pile);
+        if (__2 == CardPilePosition.Top)
+        {
+            var cards = (List<CardModel>)pile.Cards;
+            cards.Remove(__0);
+            cards.Insert(0, __0);
+        }
+        __result = Task.FromResult(new CardPileAddResult { success = true, cardAdded = __0 });
+        return false;
+    }
+
+    static bool SkipWait(ref Task __result)
+    {
+        __result = Task.CompletedTask;
+        return false;
+    }
+
+    static bool Skip() => false;
+    static bool NotEnding(ref bool __result)
+    {
+        __result = false;
+        return false;
+    }
+
+    static void ThrowOnMove() => throw new InvalidOperationException("simulated move failure");
+    static T New<T>() => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
+    static void Field(object x, string k, object v) => AccessTools.Field(x.GetType(), k).SetValue(x, v);
+    static void Check(bool pass, string label)
+    {
+        if (!pass)
+            throw new Exception(label);
+        Console.WriteLine("PASS " + label);
+    }
+
+    static void VerifyPile()
+    {
+        var b = new Harmony("offline.piles");
+        foreach (string n in new[]
+        {
+            "GetCombatPile",
+            "IsCombatPile",
+            "SpecialPileInCombat"
+        }
+
+        )
+            b.CreateClassProcessor(typeof(CustomPiles).Assembly.GetType("BaseLib.Patches.Content." + n, true)).Patch();
+        CommandPile.CommandPileType = (PileType)400;
+        var resolve = AccessTools.Method(typeof(CommandPile), "Resolve");
+        player = New<Player>();
+        var state = New<PlayerCombatState>();
+        Field(player, "<PlayerCombatState>k__BackingField", state);
+        Field(state, "_player", player);
+        foreach (string name in new[]
+        {
+            "Hand",
+            "Draw",
+            "Discard",
+            "Play",
+            "Exhaust"
+        }
+
+        )
+            Field(state, "<" + name + (name == "Hand" ? "" : "Pile") + ">k__BackingField", new CardPile(Enum.Parse<PileType>(name)));
+        object Resolve() => resolve.Invoke(null, new object[] { player });
+        Check(Resolve() == null, "reject unregistered");
+        CustomPiles.RegisterCustomPile(CommandPile.CommandPileType, () => new CommandPile());
+        var pile = Resolve() as CommandPile;
+        Check(pile != null && state.AllPiles.Contains(pile) && pile.IsCombatPile, "registered, resolved, included");
+        var claw = New<AmbushTrainer>();
+        Field(claw, "_owner", player);
+        Field(claw, "<IsMutable>k__BackingField", true);
+        ((List<CardModel>)pile.Cards).Add(claw);
+        Check(claw.Pile == pile, "AmbushTrainer recognizes command pile");
+        var mod = typeof(AmbushTrainer).Assembly;
+        var bc = mod.GetType("TrainerMod.Systems.BeastCommands", true);
+        var body = new Creature(player, 60, 60);
+        Field(player, "<Creature>k__BackingField", body);
+        var diag = mod.GetType("TrainerMod.Patches.CommandDiagnostics", true);
+        b.Patch(AccessTools.Method(diag, "Trace"), prefix: new HarmonyMethod(typeof(Probe), "Skip"));
+        b.Patch(AccessTools.PropertyGetter(typeof(CombatManager), "IsOverOrEnding"), prefix: new HarmonyMethod(typeof(Probe), "NotEnding"));
+        b.Patch(typeof(CardPileCmd).GetMethods().Single(m => m.Name == "Add" && m.GetParameters()[0].ParameterType == typeof(CardModel) && m.GetParameters()[1].ParameterType == typeof(PileType)), prefix: new HarmonyMethod(typeof(Probe), "ThrowOnMove"));
+        var refund = AccessTools.Method(bc, "Refund");
+        foreach (int paid in new[]
+        {
+            0,
+            1,
+            3
+        }
+
+        )
+        {
+            state.Energy = 2;
+            ((Task)refund.Invoke(null, new object[] { player, body, claw, paid, 0 })).GetAwaiter().GetResult();
+            Check(state.Energy == 2 + paid && claw.Pile == state.Hand && state.Hand.Cards.Count == 1 && !pile.Cards.Contains(claw), "refund and same card in hand paid=" + paid);
+            ((List<CardModel>)state.Hand.Cards).Clear();
+            ((List<CardModel>)state.PlayPile.Cards).Add(claw);
+        }
+
+        var add = typeof(CardPileCmd).GetMethods().Single(m => m.Name == "Add" && m.GetParameters()[0].ParameterType == typeof(CardModel) && m.GetParameters()[1].ParameterType == typeof(PileType));
+        b.Unpatch(add, HarmonyPatchType.Prefix, b.Id);
+        void Replace(MethodBase m, string hook) => b.Patch(m, prefix: new HarmonyMethod(typeof(Probe), hook));
+        Replace(add, "ToPile");
+        Replace(AccessTools.Method(typeof(CardPileCmd), "AddDuringManualCardPlay"), "ToPlay");
+        Replace(AccessTools.Method(typeof(CardModel), "OnPlayWrapper"), "Ordinary");
+        Replace(AccessTools.Method(mod.GetType("TrainerMod.UI.CommandSlotBar"), "DelayRefresh"), "Skip");
+        Replace(AccessTools.Method(mod.GetType("TrainerMod.UI.CommandSlotBar"), "Refresh"), "Skip");
+        Replace(AccessTools.Method(mod.GetType("TrainerMod.Systems.InstinctEngine"), "Delivered"), "Delivered");
+        rabbit = new Creature(player, 8, 8);
+        Field(rabbit, "<Monster>k__BackingField", New<RabbitModel>());
+        Field(rabbit, "_petOwner", player);
+        Field(claw, "<Id>k__BackingField", new ModelId("CARD", "TRAINERMOD-AMBUSH_TRAINER"));
+        var ctx = new BlockingPlayerChoiceContext();
+        var route = AccessTools.Method(mod.GetType("TrainerMod.Patches.CommandQueueDeliveryPatch"), "Route");
+        void Run(Creature t, bool auto = false) => ((Task)route.Invoke(null, new object[] { claw, ctx, t, auto, new ResourceInfo { EnergySpent = 1, EnergyValue = 1, StarsSpent = 0, StarValue = 0 }, false })).GetAwaiter().GetResult();
+        Move(claw, state.Hand);
+        state.Energy = 0;
+        Run(rabbit);
+        Check(state.Energy == 1 && state.Hand.Cards.Contains(claw) && normal == 0, "no power refunds and returns");
+        var power = New<RabbitCommandPower>();
+        Field(power, "<IsMutable>k__BackingField", true);
+        Field(power, "_owner", rabbit);
+        Field(power, "_internalData", Activator.CreateInstance(typeof(BeastCommandPower).GetNestedType("State", BindingFlags.NonPublic), true));
+        ((List<PowerModel>)rabbit.Powers).Add(power);
+        var enemy = New<Creature>();
+        Run(enemy);
+        Run(rabbit, true);
+        Check(normal == 2 && delivered == 0, "enemy attack and autoplay passed through");
+        Run(rabbit);
+        Check(claw.Pile == pile && power.Peek(0)?.LiveCard == claw && state.Energy == 1 && delivered == 1 && normal == 2, "queue delivered once to rabbit with wrapper bypassed");
+        Replace(AccessTools.Method(typeof(Cmd), "Wait", new[] { typeof(float), typeof(bool) }), "SkipWait");
+        Replace(AccessTools.Method(bc, "PlayReturnToHandAnim"), "Skip");
+        var previous = claw;
+        claw = New<AmbushTrainer>();
+        Field(claw, "_owner", player);
+        Field(claw, "<IsMutable>k__BackingField", true);
+        Field(claw, "<Id>k__BackingField", previous.Id);
+        var left = New<StrikeTrainer>();
+        var right = New<StrikeTrainer>();
+        ((List<CardModel>)state.Hand.Cards).AddRange(new CardModel[] { left, claw, right });
+        Run(rabbit);
+        Check(power.Peek(0)?.LiveCard == claw && state.Hand.Cards.SequenceEqual(new CardModel[] { left, right, previous }),
+            "replaced command returns rightmost without reordering other cards");
+        b.Unpatch(AccessTools.Method(typeof(CardModel), "OnPlayWrapper"), HarmonyPatchType.Prefix, b.Id);
+        var old = state.AllPiles;
+        Field(state, "_piles", Array.Empty<CardPile>());
+        Check(Resolve() == null, "reject invisible pile");
+        Field(state, "_piles", old);
+    }
+
+    static List<string> lines = new();
+    static void Capture(string line)
+    {
+        lines.Add(line);
+        if (!line.Contains("startup FAIL"))
+            Console.WriteLine(line);
+    }
+
+    static int Main()
+    {
+        try
+        {
+            Test();
+            return 0;
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return 1;
+        }
+    }
+
+    static void VerifyCrabLayout()
+    {
+        var layout = typeof(TrainerMod.Systems.BeastLayout);
+        var place = layout.GetNestedType("Place", BindingFlags.NonPublic);
+        var offset = AccessTools.Method(layout, "CrabOffset");
+        Godot.Vector2 Position(int index, int count, bool flying = false, bool hawk = false)
+        {
+            var slot = Activator.CreateInstance(place, new object[] { index, count, -1 });
+            return (Godot.Vector2)offset.Invoke(null, new object[] { slot, flying, hawk });
+        }
+
+        for (int count = 1; count <= 3; count++)
+        {
+            var ground = Enumerable.Range(0, count).Select(i => Position(i, count)).ToArray();
+            Check(ground.All(p => Math.Abs(p.X) >= 260 && Math.Abs(p.X) <= 510),
+                $"Kaiser Crab: {count} ground beasts clear player HUD and claws");
+            Check(ground.Zip(ground.Skip(1), (a, b) => a.X - b.X).All(gap => gap >= 240),
+                $"Kaiser Crab: {count} ground beasts keep rank and bar spacing");
+        }
+
+        Check(Position(0, 2).X > 0 && Position(1, 2).X < 0, "Kaiser Crab: lion and rabbit flank player");
+        var stitched = Position(0, 1, true);
+        var eagle = Position(0, 1, true, true);
+        Check(stitched.X >= 190 && eagle.X <= -190 && stitched.Y <= -400 && eagle.Y <= -400,
+            "Kaiser Crab: flyers clear central command slot and ground row");
+        Check(Position(0, 2, true).X - Position(1, 2, true).X >= 380, "Kaiser Crab: paired flyers");
+    }
+
+    static void VerifyVowExhaustion()
+    {
+        var mod = typeof(RushTrainer).Assembly;
+        var patch = mod.GetType("StS2Mod.PaladinCode.Patches.BurningSticksVowExclusionPatch", true);
+        var harmony = new Harmony("test.vow-exhaustion");
+        harmony.CreateClassProcessor(patch).Patch();
+        var sticks = New<MegaCrit.Sts2.Core.Models.Relics.BurningSticks>();
+        var vows = mod.GetTypes().Where(t => !t.IsAbstract &&
+            typeof(StS2Mod.PaladinCode.Keywords.IVowCard).IsAssignableFrom(t) &&
+            typeof(CardModel).IsAssignableFrom(t)).ToArray();
+        Check(vows.Length > 0, "found vow cards");
+        foreach (var type in vows)
+        {
+            var vow = (CardModel)RuntimeHelpers.GetUninitializedObject(type);
+            foreach (bool ethereal in new[] { false, true })
+            {
+                Task task = sticks.AfterCardExhausted(new BlockingPlayerChoiceContext(), vow, ethereal);
+                if (task == null) throw new Exception($"Null task for {type.Name}, ethereal={ethereal}");
+                task.GetAwaiter().GetResult();
+            }
+        }
+        var args = new object[] { New<StS2Mod.PaladinCode.Cards.Sanctity>(), null };
+        Check((bool)AccessTools.Method(patch, "Prefix").Invoke(null, args) && args[1] == null,
+            "Burning Sticks still handles ordinary skills");
+        Check(true, $"Burning Sticks safely skips {vows.Length} vows on manual and turn-end exhaust");
+    }
+
+    static int blasts;
+    static bool CaptureBlast(ref Task __result)
+    {
+        blasts++;
+        __result = Task.CompletedTask;
+        return false;
+    }
+
+    static void VerifyBeastCodex()
+    {
+        var assembly = typeof(BeastChoice).Assembly;
+        var recruitment = assembly.GetType("TrainerMod.UI.BeastRecruitment", true);
+        var screen = assembly.GetType("TrainerMod.UI.BeastCodexScreen", true);
+        var art = AccessTools.Method(recruitment, "Art");
+        var powers = AccessTools.Method(screen, "Powers");
+        var adjust = AccessTools.Method(recruitment, "AdjustHealth");
+        var choices = assembly.GetTypes().Where(t => typeof(BeastChoice).IsAssignableFrom(t) && !t.IsAbstract).ToList();
+        Check(choices.Count == 13, "Codex roster includes all 13 beast choices");
+        foreach (var type in choices)
+        {
+            object[] args = { RuntimeHelpers.GetUninitializedObject(type) };
+            var (id, scale, _) = ((string, float, bool))art.Invoke(null, args);
+            var keys = (string[])powers.Invoke(null, args);
+            Check(scale > 0 && keys.SequenceEqual(id == "experiment"
+                ? new[] { "experiment_command_power", "two_heads_power", "three_heads_power" }
+                : new[] { id + "_command_power" }), "Codex traits: " + id);
+        }
+        foreach (var hp in new[] { "8点生命值", "8點生命值", "HP8", "체력 8", "8 HP", "8 PV", "8 ОЗ" })
+            Check((string)adjust.Invoke(null, new object[] { hp + " / " + hp, 6 }) == hp.Replace("8", "14") + " / " + hp,
+                "Only initial HP gets roster bonus: " + hp);
+    }
+
+    static int shrinkTicks;
+    static bool RecordTick(ref Task __result)
+    {
+        shrinkTicks++;
+        __result = Task.CompletedTask;
+        return false;
+    }
+
+    static void VerifyBeastCompatibility()
+    {
+        var hooks = new Harmony("test.beast.compat");
+        hooks.CreateClassProcessor(typeof(TrainerCommandCard).Assembly.GetType("TrainerMod.Patches.MomentumCommandPatch", true)).Patch();
+        var momentum = New<MegaCrit.Sts2.Core.Models.Enchantments.Momentum>();
+        CardModel Attack(CardModel card)
+        {
+            Field(card, "<Type>k__BackingField", CardType.Attack);
+            Field(card, "<IsMutable>k__BackingField", true);
+            return card;
+        }
+        Check(!momentum.CanEnchant(Attack(New<AmbushTrainer>())) &&
+            !momentum.CanEnchant(Attack(New<RoarTrainer>())), "Punch Dagger excludes single and area attack commands");
+        Check(momentum.CanEnchant(Attack(New<StrikeTrainer>())), "Punch Dagger keeps ordinary attacks");
+
+        var decrement = AccessTools.Method(typeof(PowerCmd), "Decrement", new[] { typeof(PowerModel) });
+        hooks.Patch(decrement, prefix: new HarmonyMethod(typeof(Probe), nameof(RecordTick)));
+        var shrink = New<MegaCrit.Sts2.Core.Models.Powers.ShrinkPower>();
+        Field(shrink, "<IsMutable>k__BackingField", true);
+        Field(shrink, "_owner", rabbit);
+        Field(shrink, "_amount", 2);
+        var powers = (List<PowerModel>)rabbit.Powers;
+        powers.Add(shrink);
+        var command = powers.OfType<RabbitCommandPower>().Single();
+        var ctx = new BlockingPlayerChoiceContext();
+        void End(CombatSide side, params Creature[] roster)
+        {
+            command.AfterSideTurnEnd(ctx, side, roster).GetAwaiter().GetResult();
+            shrink.AfterSideTurnEnd(ctx, side, roster).GetAwaiter().GetResult();
+        }
+        End(CombatSide.Enemy, player.Creature);
+        End(CombatSide.Player, new Creature(player, 1, 1));
+        Check(shrinkTicks == 0, "Shrink ignores other turns");
+        End(CombatSide.Player, player.Creature);
+        Check(shrinkTicks == 1, "Shrink ticks once when only the owner participates");
+        End(CombatSide.Player, player.Creature, rabbit);
+        Check(shrinkTicks == 2, "Native pet Shrink tick is not duplicated");
+        Field(shrink, "_amount", -1);
+        End(CombatSide.Player, player.Creature);
+        Check(shrinkTicks == 2, "Permanent Shrink stays permanent");
+        powers.Remove(shrink);
+        hooks.Unpatch(decrement, HarmonyPatchType.Prefix, hooks.Id);
+    }
+
+    static void VerifyNewBeasts()
+    {
+        T Power<T>() where T : BeastCommandPower
+        {
+            var power = New<T>();
+            Field(power, "<IsMutable>k__BackingField", true);
+            Field(power, "_owner", rabbit);
+            Field(power, "_internalData", Activator.CreateInstance(typeof(BeastCommandPower).GetNestedType("State", BindingFlags.NonPublic), true));
+            return power;
+        }
+        var assign = AccessTools.Method(typeof(BeastCommandPower), "AssignRank");
+        var middle = New<MiddleRankPower>();
+        var boar = Power<BoarCommandPower>();
+        assign.Invoke(boar, new object[] { middle });
+        Check(boar.Instinct == 10, "Boar opening bonus stacks with middle rank");
+        BeastCommandPower lion = Power<LionCommandPower>();
+        var spend = AccessTools.Method(typeof(BeastCommandPower), "TrySpend");
+        bool Spend() => (bool)spend.Invoke(lion, null);
+        AccessTools.Property(typeof(BeastCommandPower), "Instinct").SetValue(lion, 3);
+        Check(lion.Threshold == 4 && !Spend() && lion.Instinct == 3, "Lion waits at three Instinct");
+        AccessTools.Property(typeof(BeastCommandPower), "Instinct").SetValue(lion, 8);
+        Check(Spend() && lion.Instinct == 4 && Spend() && lion.Instinct == 0 && !Spend(), "Lion spends four per action");
+        AccessTools.Property(typeof(BeastCommandPower), "Threshold").SetValue(lion, 2);
+        AccessTools.Property(typeof(BeastCommandPower), "Instinct").SetValue(lion, 2);
+        Check(lion.DynamicVars["InstinctCost"].IntValue == 2 && Spend() && lion.Instinct == 0, "Trained lion displays and spends two");
+        var ice = New<IceTrap>();
+        Field(ice, "<IsMutable>k__BackingField", true);
+        Check(ice.DynamicVars["StrengthLoss"].IntValue == 2, "Ice Trap removes two Strength");
+        AccessTools.Method(typeof(IceTrap), "OnUpgrade").Invoke(ice, null);
+        Check(ice.DynamicVars["StrengthLoss"].IntValue == 3, "Upgraded Ice Trap removes three Strength");
+        var patience = New<PatienceTrainer>();
+        Field(patience, "<IsMutable>k__BackingField", true);
+        Check(patience.DynamicVars.Block.IntValue == 11, "Patience grants eleven Block");
+        AccessTools.Method(typeof(PatienceTrainer), "OnUpgrade").Invoke(patience, null);
+        Check(patience.DynamicVars.Block.IntValue == 15, "Upgraded Patience grants fifteen Block");
+        var one = Power<ExperimentCommandPower>();
+        var two = Power<TwoHeadsPower>();
+        var three = Power<ThreeHeadsPower>();
+        assign.Invoke(one, new object[] { middle });
+        var card = New<AmbushTrainer>();
+        Field(card, "<IsMutable>k__BackingField", true);
+        Field(card, "_owner", player);
+        one.Set(0, new BeastCommandPower.Slot { LiveCard = card });
+        var transfer = AccessTools.Method(typeof(BeastCommandPower), "TransferCommandStateTo");
+        transfer.Invoke(one, new object[] { two });
+        Check(one.Peek(0) == null && two.Peek(0)?.LiveCard == card && card.BaseReplayCount == 1, "Two heads transfer command and add one replay");
+        transfer.Invoke(two, new object[] { three });
+        Check(three.Instinct == 2 && card.BaseReplayCount == 2 && AccessTools.Property(typeof(BeastCommandPower), "Rank").GetValue(three).Equals(2), "Three heads keep rank and instinct and grant two replays");
+        three.Take(0);
+        Check(card.BaseReplayCount == 0, "Leaving experiment slot clears bonus replays");
+        // Inheritance reads the fallen beast's powers from the awaited AfterDeath hook.
+        var kill = AccessTools.Method(typeof(CreatureCmd), "KillWithoutCheckingWinCondition");
+        var machine = kill.GetCustomAttribute<AsyncStateMachineAttribute>().StateMachineType;
+        var calls = PatchProcessor.GetOriginalInstructions(AccessTools.Method(machine, "MoveNext"))
+            .Select(i => i.operand).OfType<MethodInfo>().ToList();
+        int death = calls.FindIndex(m => m.Name == "AfterDeath" && m.DeclaringType.Name == "Hook");
+        int cleanup = calls.FindIndex(m => m.Name == "RemoveAllPowersAfterDeath");
+        Check(death >= 0 && cleanup > death && calls.Skip(death + 1).Take(cleanup - death - 1)
+            .Any(m => m.DeclaringType == typeof(TaskAwaiter) && m.Name == "GetResult"),
+            "Death hook awaited before power cleanup for Vulture inheritance");
+        var vulture = Power<VultureCommandPower>();
+        var inherit = AccessTools.Method(typeof(BeastCommandPower), "AsInheritedTrait");
+        inherit.Invoke(three, null);
+        var powers = (List<PowerModel>)rabbit.Powers;
+        powers.Add(three);
+        var endGain = AccessTools.Method(typeof(BlastTrap).Assembly.GetType("TrainerMod.Systems.InstinctEngine"), "EndGain");
+        Check((int)endGain.Invoke(null, new object[] { vulture, 1 }) == 3, "Vulture inherits experiment end-turn gain");
+        powers.Remove(three);
+    }
+
+    static void VerifyBlastTrap()
+    {
+        // The isolated probe has no live combat piles. Record actual trigger requests.
+        var hooks = new Harmony("test.blast");
+        var trigger = AccessTools.Method(typeof(TriggerCard), "TriggerAsync");
+        hooks.Patch(trigger, prefix: new HarmonyMethod(typeof(Probe), nameof(CaptureBlast)));
+        var trap = New<BlastTrap>();
+        Field(trap, "<IsMutable>k__BackingField", true);
+        Field(trap, "_owner", player);
+        var enemy = New<Creature>();
+        Field(enemy, "<Side>k__BackingField", CombatSide.Enemy);
+        var hero = player.Creature;
+        var ctx = new BlockingPlayerChoiceContext();
+        int Hits() => (int)AccessTools.Field(typeof(BlastTrap), "hits").GetValue(trap);
+        void Begin(int amount, Creature target) =>
+            trap.BeforeDamageReceived(ctx, target, amount, ValueProp.Move, enemy, null).GetAwaiter().GetResult();
+        void End(DamageResult r) =>
+            trap.AfterDamageGiven(ctx, enemy, r, r.Props, r.Receiver, null).GetAwaiter().GetResult();
+        for (int i = 1; i <= 6; i++)
+        {
+            Begin(4, hero);
+            End(new(hero, ValueProp.Move) { WasFullyBlocked = true, BlockedDamage = 4 });
+            Check(Hits() == i % 3 && blasts == i / 3, "Blast Trap blocked hit " + i);
+        }
+        Begin(5, hero);
+        End(new(hero, ValueProp.Move) { IntendedHpLoss = 2 });
+        End(new(rabbit, ValueProp.Move) { OriginalTarget = hero, UnblockedDamage = 3, OverkillDamage = 2 });
+        Check(Hits() == 1, "Blast Trap buffered overflow counts once");
+        Begin(5, hero);
+        End(new(rabbit, ValueProp.Move) { OriginalTarget = hero, UnblockedDamage = 3 });
+        End(new(hero, ValueProp.Move) { BlockedDamage = 2 });
+        Check(Hits() == 2, "Blast Trap partial block and front pet count once");
+        Begin(0, hero);
+        End(new(hero, ValueProp.Move));
+        Check(Hits() == 2, "Blast Trap ignores zero damage");
+        Begin(4, hero);
+        Begin(4, rabbit);
+        End(new(hero, ValueProp.Move) { UnblockedDamage = 4 });
+        End(new(rabbit, ValueProp.Move) { UnblockedDamage = 4 });
+        Check(Hits() == 1 && blasts == 3, "Blast Trap counts each original area target");
+        hooks.Unpatch(trigger, HarmonyPatchType.Prefix, hooks.Id);
+    }
+
+    static void Test()
+    {
+        VerifyVowExhaustion();
+        VerifyCrabLayout();
+        var mod = typeof(RushTrainer).Assembly;
+        var h = new Harmony("StS2Mod");
+        var check = mod.GetType("TrainerMod.Patches.CommandDiagnostics", true).GetMethod("Inspect", BindingFlags.NonPublic | BindingFlags.Static);
+        void Run(bool enabled, string want)
+        {
+            lines.Clear();
+            check.Invoke(null, new object[] { enabled, h.GetPatchedMethods().ToList(), (Action<string>)(s => Capture(s)), (Action<string>)(s => Capture(s)) });
+            if (!lines.Any(s => s.Contains(want)))
+                throw new Exception("expected " + want);
+        }
+
+        var lib = new Harmony("BaseLib");
+        foreach (string n in "Features.TryPlayCardPatch Fixes.NCardPlayTryPlayCardAnyPlayerPatch Features.CanPlayTargetingPatch Features.IsValidTargetPatch Fixes.CardModelIsValidTargetAnyPlayerPatch".Split(' '))
+            lib.CreateClassProcessor(typeof(CustomPiles).Assembly.GetType("BaseLib.Patches." + n, true)).Patch();
+        VerifyPile();
+        Run(false, "startup disabled");
+        foreach (string n in "BeastPotionThrowPatch BeastPotionValidationPatch CommandDragArrow CommandDropInput CommandDragPosition CommandSnapArrow CommandSubmissionPatch CommandQueueDeliveryPatch CommandCanPlayPatch CommandTargetCheckPatch CommandManualCheckPatch CommandHandHighlightPatch IsValidTargetPatch AllowedToTargetCreaturePatch AllowedToTargetNodePatch TargetHoverPollPatch SlotSelectionFinishedPatch CommandReleasePatch".Split(' '))
+        {
+            var t = mod.GetType("TrainerMod.Patches." + n, true);
+            h.CreateClassProcessor(t).Patch();
+        }
+
+        Run(true, "startup OK hooks=18");
+        var original = AccessTools.AsyncMoveNext(AccessTools.Method(typeof(MegaCrit.Sts2.Core.GameActions.PlayCardAction), "ExecuteAction"));
+        var il = PatchProcessor.GetCurrentInstructions(original);
+        Check(il.Count(i => i.Calls(AccessTools.Method(mod.GetType("TrainerMod.Patches.CommandQueueDeliveryPatch"), "Route"))) == 1 && !il.Any(i => i.Calls(AccessTools.Method(typeof(CardModel), "OnPlayWrapper"))), "actual queue IL uses route exactly once");
+        var play = AccessTools.Method(typeof(MegaCrit.Sts2.Core.Nodes.Combat.NCardPlay), "TryPlayCard");
+        il = PatchProcessor.GetCurrentInstructions(play);
+        Check(il.Count(i => i.Calls(AccessTools.Method(mod.GetType("TrainerMod.Patches.CommandSubmissionPatch"), "Validate"))) == 1, "validate once");
+        Check(il.Count(i => i.Calls(AccessTools.Method(mod.GetType("TrainerMod.Patches.CommandSubmissionPatch"), "Submit"))) == 2, "both manual branches");
+        VerifySubmission(mod);
+        VerifyBlastTrap();
+        VerifyNewBeasts();
+        VerifyBeastCompatibility();
+        VerifyBeastCodex();
+        h.Unpatch(AccessTools.Method(Assembly.Load("sts2").GetType("MegaCrit.Sts2.Core.Nodes.Combat.NMouseCardPlay"), "_Input"), HarmonyPatchType.Prefix, "StS2Mod");
+        Run(true, "CommandDropInput.Prefix=0/1");
+        Check(true, "self-check detects deliberately removed hook");
+    }
+}

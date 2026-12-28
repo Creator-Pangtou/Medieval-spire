@@ -52,6 +52,8 @@ public sealed class HolyDew : CustomPotionModel
 
     /// <summary>图标：把图放到 images/potions/holy_dew.png 即自动生效（缺时回退原版占位图）。</summary>
     public override string? CustomPackedImagePath => "holy_dew.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "holy_dew_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     /// <summary>描述里的三个占位符都取自这里（改数值只动 <see cref="Layers"/>）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>

@@ -41,5 +41,9 @@
   "STS2MOD-WISDOM.title": "Sagesse",
   "STS2MOD-WISDOM.description": "Améliore la puissance des cartes [gold]Sort[/gold]. Les parties [blue]bleues[/blue] des cartes [gold]Sort[/gold] sont renforcées par la [gold]Sagesse[/gold].",
   "STS2MOD-HOARD.title": "Magot",
-  "STS2MOD-HOARD.description": "Chaque fois que cette carte est [gold]retenue[/gold], déclenchez un effet supplémentaire. Se résout avant la défausse de fin de tour."
+  "STS2MOD-HOARD.description": "Chaque fois que cette carte est [gold]retenue[/gold], déclenchez un effet supplémentaire. Se résout avant la défausse de fin de tour.",
+  "TRAINERMOD-TRIGGER.title": "Déclenchement",
+  "TRAINERMOD-TRIGGER.description": "Une fois la condition remplie, jouez cette carte depuis n’importe quelle pile sauf celle des cartes épuisées.",
+  "TRAINERMOD-COMMAND.title": "Ordre",
+  "TRAINERMOD-COMMAND.description": "Jouez la carte ou glissez-la dans l’emplacement d’une [gold]bête[/gold].\nL’ordre remplacé revient dans votre main et la bête gagne 1 d’[gold]Instinct[/gold].\nDonner un ordre coûte de l’énergie mais ne compte pas comme une carte jouée."
 }

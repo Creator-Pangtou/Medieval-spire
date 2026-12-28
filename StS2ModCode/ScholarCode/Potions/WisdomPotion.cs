@@ -46,6 +46,8 @@ public sealed class WisdomPotion : CustomPotionModel
 
     /// <summary>图标：`images/potions/wisdom_potion.png`。</summary>
     public override string? CustomPackedImagePath => "wisdom_potion.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "wisdom_potion_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new PowerVar<WisdomPower>("Wisdom", 1m)];

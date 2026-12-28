@@ -64,6 +64,8 @@ public sealed class FinessePotion : CustomPotionModel
 
     /// <summary>图标：把图放到 images/potions/finesse_potion.png 即自动生效（缺时回退原版占位图）。</summary>
     public override string? CustomPackedImagePath => "finesse_potion.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "finesse_potion_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     /// <summary>描述里的 `{FinessePower}` 取自这里（改数值只动 <see cref="Charges"/>）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>

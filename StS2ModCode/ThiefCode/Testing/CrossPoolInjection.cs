@@ -200,7 +200,7 @@ public static class CrossPoolInjection
         => [.. ModelDb.AllCharacterCardPools
             .Where(pool => pool is not ThiefCardPool)
             .Where(pool => !StealFilter.IsPoolBlocked(pool, owner))
-            .OrderBy(pool => pool.Id.Entry)];     //排序：结果与注册顺序无关（多人两端必须同序）
+            .OrderBy(pool => pool.Id.Entry, StringComparer.Ordinal)];     //排序：结果与注册顺序无关（多人两端必须同序）
 
     /// <summary>日志用：这批牌是给谁抽的（看不清就明说）。</summary>
     private static string DescribeOwner(Player? owner)

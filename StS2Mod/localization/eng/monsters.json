@@ -1,0 +1,15 @@
+{
+  "TRAINERMOD-RAT_MODEL.name": "Rat",
+  "TRAINERMOD-TURTLE_MODEL.name": "Turtle",
+  "TRAINERMOD-RABBIT_MODEL.name": "Rabbit",
+  "TRAINERMOD-STITCHED_MODEL.name": "Patchwork Beast",
+  "TRAINERMOD-FOX_MODEL.name": "Fox",
+  "TRAINERMOD-LION_MODEL.name": "Lion",
+  "TRAINERMOD-ELEPHANT_MODEL.name": "Elephant",
+  "TRAINERMOD-WOLF_MODEL.name": "Wolf",
+  "TRAINERMOD-HAWK_MODEL.name": "Hawk",
+  "TRAINERMOD-BEAR_MODEL.name": "Bear",
+  "TRAINERMOD-VULTURE_MODEL.name": "Vulture",
+  "TRAINERMOD-BOAR_MODEL.name": "Boar",
+  "TRAINERMOD-EXPERIMENT_MODEL.name": "Experiment"
+}

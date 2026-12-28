@@ -20,5 +20,9 @@
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-0r.char": "伟大的建筑师，我前来向您求学。",
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-0r.next": "继续",
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-1r.ancient": "一个刚入门的学徒。你还不够格，小姑娘。",
-  "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-attack": "Both"
+  "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-attack": "Both",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-0r.char": "狼在这儿闻到了你的气味。一路上都有。",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-0r.next": "继续",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-1r.ancient": "那它也该知道，什么时候该夹着尾巴逃跑。",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-attack": "Both"
 }

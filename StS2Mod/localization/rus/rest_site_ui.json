@@ -1,0 +1,20 @@
+{
+  "OPTION_BLEND.name": "Смешать травы",
+  "OPTION_BLEND.description": "Откройте саше, чтобы добавить, заменить или убрать травы.",
+  "OPTION_BLEND.free_count": "Бесплатных смешиваний: {count}",
+  "OPTION_BLEND.tray_title": "Смешать травы",
+  "OPTION_BLEND.tray_hint": "Перетаскивайте травы в ячейки, чтобы добавить или заменить их. Чтобы снять траву, перетащите её обратно в коллекцию внизу.",
+  "OPTION_BLEND.collection_title": "Собрание трав",
+  "OPTION_BLEND.slot_empty": "Пусто",
+  "OPTION_BLEND.done_button": "Готово",
+  "OPTION_BLEND.boss_limit": "Можно использовать только одну траву босса. Сначала снимите текущую.",
+  "SPICE_VIEWER.title": "Собрание трав",
+  "SPICE_VIEWER.description": "Посмотрите травы, собранные за этот забег.",
+  "SPICE_VIEWER.equipped": "Травы в саше",
+  "SPICE_VIEWER.collection": "Все травы",
+  "SPICE_VIEWER.close": "Закрыть",
+  "OPTION_PRAY.name": "Молитва",
+  "OPTION_PRAY.description": "Превращает «[green]Убеждение[/green]» в «[green]Превзойти себя[/green]».",
+  "OPTION_TRAINER_LEGION.name": "Расстановка",
+  "OPTION_TRAINER_LEGION.description": "Выберите от 1 до 3 зверей и расставьте их. Бесплатно и без ограничений. Действие отдыха не расходуется."
+}

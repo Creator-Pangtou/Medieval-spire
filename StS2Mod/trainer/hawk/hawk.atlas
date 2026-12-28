@@ -1,0 +1,6 @@
+images/hawk.png
+size: 1536,1024
+filter: Linear,Linear
+pma: false
+hawk
+bounds: 0,0,1536,1024

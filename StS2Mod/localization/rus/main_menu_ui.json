@@ -1,0 +1,13 @@
+{
+  "COMPENDIUM_HERB_CODEX.title": "Травник",
+  "COMPENDIUM_BEAST_CODEX.title": "Звери",
+  "COMPENDIUM_BEAST_CODEX.idle_loop": "Покой",
+  "COMPENDIUM_BEAST_CODEX.attack": "Атака",
+  "COMPENDIUM_BEAST_CODEX.cast": "Чары",
+  "COMPENDIUM_BEAST_CODEX.hurt": "Ранение",
+  "COMPENDIUM_BEAST_CODEX.death": "Смерть",
+  "COMPENDIUM_BEAST_CODEX.revive": "Воскрешение",
+  "COMPENDIUM_BEAST_CODEX.traits": "Особенности",
+  "COMPENDIUM_BEAST_CODEX.back": "Назад",
+  "COMPENDIUM_BEAST_CODEX.stage": "Облик"
+}

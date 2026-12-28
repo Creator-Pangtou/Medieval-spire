@@ -1,3 +1,13 @@
 {
-  "COMPENDIUM_HERB_CODEX.title": "Códice de hierbas"
+  "COMPENDIUM_HERB_CODEX.title": "Códice de hierbas",
+  "COMPENDIUM_BEAST_CODEX.title": "Bestias",
+  "COMPENDIUM_BEAST_CODEX.idle_loop": "Reposo",
+  "COMPENDIUM_BEAST_CODEX.attack": "Ataque",
+  "COMPENDIUM_BEAST_CODEX.cast": "Hechizo",
+  "COMPENDIUM_BEAST_CODEX.hurt": "Impacto",
+  "COMPENDIUM_BEAST_CODEX.death": "Muerte",
+  "COMPENDIUM_BEAST_CODEX.revive": "Revivir",
+  "COMPENDIUM_BEAST_CODEX.traits": "Rasgos",
+  "COMPENDIUM_BEAST_CODEX.back": "Volver",
+  "COMPENDIUM_BEAST_CODEX.stage": "Forma"
 }

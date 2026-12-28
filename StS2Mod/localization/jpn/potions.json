@@ -39,5 +39,11 @@
   "STS2MOD-CONCENTRATED_KNOWLEDGE.description": "#すべてのカードを[gold]アップグレード[/gold]する。",
   "STS2MOD-STABILIZING_POTION.title": "安定化ポーション",
   "STS2MOD-STABILIZING_POTION.description": "#[gold]手札[/gold]のカード1枚に[gold]保留[/gold]を付与する。",
-  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "手札のカードを1枚選ぶ。"
+  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "手札のカードを1枚選ぶ。",
+  "TRAINERMOD-COMMAND_POTION.title": "指令のポーション",
+  "TRAINERMOD-COMMAND_POTION.description": "ランダムな[gold]指令[/gold]カード1枚を手札に加える。\nこのターン、1回だけ無料でプレイするか指令として出せる。",
+  "TRAINERMOD-INSTINCT_POTION.title": "本能のポーション",
+  "TRAINERMOD-INSTINCT_POTION.description": "すべての獣が[gold]本能[/gold]{Instinct}を得る。",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.title": "大瓶のフルーツジュース",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.description": "前列の獣の最大HPが永続的に{MaxHp}増える。\nすでに死亡している場合、次の戦闘から適用される。"
 }

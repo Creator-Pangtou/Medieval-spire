@@ -1,0 +1,6 @@
+- come_here_whistle.wav by mael46, https://freesound.org/people/mael46/sounds/551960/ (CC0, https://creativecommons.org/publicdomain/zero/1.0/)
+trainer_select.wav - second whistle from the HQ preview, trimmed, faded, resampled and level adjusted. Added filtered valley echoes and soft peak limiting.
+- wolf-growl.wav by newagesoup, https://freesound.org/people/newagesoup/sounds/338674/ (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+trainer_transition.wav - first 1.10 s of the HQ preview, pitch lowered three semitones with tempo compensation, resampled, faded and level adjusted. CC BY 4.0.
+- 鞭子, 耳聆网, sound ID 42530 (user-provided MP3).
+trainer_attack.wav - second whip crack, trimmed, faded and level adjusted. Redistribution license unverified.

@@ -1,0 +1,6 @@
+images/lion.png
+size: 1536,1024
+filter: Linear,Linear
+pma: false
+lion
+bounds: 0,0,1536,1024

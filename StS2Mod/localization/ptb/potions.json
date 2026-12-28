@@ -39,5 +39,11 @@
   "STS2MOD-CONCENTRATED_KNOWLEDGE.description": "#[gold]Melhore[/gold] todas as suas cartas.",
   "STS2MOD-STABILIZING_POTION.title": "Poção Estabilizadora",
   "STS2MOD-STABILIZING_POTION.description": "#Conceda [gold]Manter[/gold] a 1 carta na sua [gold]mão[/gold].",
-  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "Escolha uma carta na sua mão."
+  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "Escolha uma carta na sua mão.",
+  "TRAINERMOD-COMMAND_POTION.title": "Poção de Ordens",
+  "TRAINERMOD-COMMAND_POTION.description": "Adicione uma [gold]Ordem[/gold] aleatória à Mão.\nNeste turno, você pode jogá-la ou atribuí-la de graça uma vez.",
+  "TRAINERMOD-INSTINCT_POTION.title": "Poção de Instinto",
+  "TRAINERMOD-INSTINCT_POTION.description": "Todas as suas Feras recebem {Instinct} de [gold]Instinto[/gold].",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.title": "Suco de Frutas Grande",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.description": "Sua Fera da vanguarda recebe {MaxHp} PV máximos permanentes.\nSe já morreu, o efeito vale a partir do próximo combate."
 }

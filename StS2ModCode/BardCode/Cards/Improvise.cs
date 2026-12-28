@@ -55,8 +55,8 @@ public sealed class Improvise : BardCard
         List<CardModel> pool =
         [
             .. CardFactory.FilterForCombat(
-                Owner.Character.CardPool.GetUnlockedCards(
-                    Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint))
+                MedievalCardPool.InStableOrder(Owner.Character.CardPool.GetUnlockedCards(
+                    Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)))
         ];
 
         Rng rng = Owner.RunState.Rng.CombatCardGeneration;

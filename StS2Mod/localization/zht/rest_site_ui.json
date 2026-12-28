@@ -14,5 +14,7 @@
   "SPICE_VIEWER.collection": "全部藥材",
   "SPICE_VIEWER.close": "關閉",
   "OPTION_PRAY.name": "禱告",
-  "OPTION_PRAY.description": "將[green]信念[/green]變化為[green]突破自我[/green]。"
+  "OPTION_PRAY.description": "將[green]信念[/green]變化為[green]突破自我[/green]。",
+  "OPTION_TRAINER_LEGION.name": "整備",
+  "OPTION_TRAINER_LEGION.description": "選擇1至3只野獸上陣，調整前排、中排和後排。免費，可反覆調整，不消耗休息機會。"
 }

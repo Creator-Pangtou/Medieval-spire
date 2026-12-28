@@ -1,0 +1,15 @@
+{
+  "TRAINERMOD-RAT_MODEL.name": "Rata",
+  "TRAINERMOD-TURTLE_MODEL.name": "Tortuga",
+  "TRAINERMOD-RABBIT_MODEL.name": "Conejo",
+  "TRAINERMOD-STITCHED_MODEL.name": "Bestia remendada",
+  "TRAINERMOD-FOX_MODEL.name": "Zorro",
+  "TRAINERMOD-LION_MODEL.name": "León",
+  "TRAINERMOD-ELEPHANT_MODEL.name": "Elefante",
+  "TRAINERMOD-WOLF_MODEL.name": "Lobo",
+  "TRAINERMOD-HAWK_MODEL.name": "Halcón",
+  "TRAINERMOD-BEAR_MODEL.name": "Oso",
+  "TRAINERMOD-VULTURE_MODEL.name": "Buitre",
+  "TRAINERMOD-BOAR_MODEL.name": "Jabalí",
+  "TRAINERMOD-EXPERIMENT_MODEL.name": "Bestia experimental"
+}

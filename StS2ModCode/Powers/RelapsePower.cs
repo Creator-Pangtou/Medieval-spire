@@ -47,7 +47,7 @@ public sealed class RelapsePower : StS2Power
                      && c is not UnexpectedFinding);
 
         //恒为普通牌（不升级）；允许重复（同原版添柴）。随机流走 CombatCardGeneration 保证多人确定性。
-        CardModel[] cards = CardFactory.GetForCombat(owner, pool,
+        CardModel[] cards = CardFactory.GetForCombat(owner, MedievalCardPool.InStableOrder(pool),
             Amount, owner.RunState.Rng.CombatCardGeneration).ToArray();
 
         await CardPileCmd.AddGeneratedCardsToCombat(cards, PileType.Hand, owner);

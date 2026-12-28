@@ -44,6 +44,8 @@ public sealed class ConcentratedKnowledge : CustomPotionModel
 
     /// <summary>图标：`images/potions/concentrated_knowledge.png`。</summary>
     public override string? CustomPackedImagePath => "concentrated_knowledge.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "concentrated_knowledge_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     protected override Task OnUse(PlayerChoiceContext choiceContext, Creature? target)
     {

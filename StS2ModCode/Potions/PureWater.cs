@@ -30,6 +30,8 @@ public sealed class PureWater : CustomPotionModel
 
     // 图标：后续把图放到 StS2Mod/images/potions/pure_water.png 即自动生效（未放时回退原版占位图）。
     public override string? CustomPackedImagePath => "pure_water.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "pure_water_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     protected override async Task OnUse(PlayerChoiceContext choiceContext, Creature? target)
     {

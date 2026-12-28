@@ -148,7 +148,7 @@ public abstract class ThiefTool(int cost, CardType type, CardRarity toolRarity, 
         .. ModelDb.CardPool<TokenCardPool>().AllCards
             .OfType<ThiefTool>()                                  // 「工具」关键词就挂在基类上，所以这里等价于按关键词筛
             .Where(card => card.Keywords.Contains(ThiefKeywords.Tool))
-            .OrderBy(card => card.Id.Entry)
+            .OrderBy(card => card.Id.Entry, System.StringComparer.Ordinal)
     ];
 
     /// <summary>

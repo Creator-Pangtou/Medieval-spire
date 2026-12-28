@@ -74,5 +74,21 @@
   "STS2MOD-SCHOLAR.cardsModifierTitle": "__学者卡牌",
   "STS2MOD-SCHOLAR.cardsModifierDescription": "__学者卡牌将出现在奖励与商店中。",
   "STS2MOD-SCHOLAR.banter.alive.endTurnPing": "答案从来不止一个。",
-  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "这一页……被撕掉了。"
+  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "这一页……被撕掉了。",
+  "TRAINERMOD-TRAINER.title": "驯兽师",
+  "TRAINERMOD-TRAINER.shortTitle": "驯兽师",
+  "TRAINERMOD-TRAINER.goldMonologue": "这些钱够给大伙儿买顿肉了。",
+  "TRAINERMOD-TRAINER.aromaPrinciple": "她的斗篷上沾着松脂和湿兽毛的气味。",
+  "TRAINERMOD-TRAINER.banter.alive.endTurnPing": "快点，狼都等急了！",
+  "TRAINERMOD-TRAINER.banter.dead.endTurnPing": "只有狼在低声呜咽。",
+  "TRAINERMOD-TRAINER.titleObject": "驯兽师",
+  "TRAINERMOD-TRAINER.description": "与野兽同行的猎人。\n永无休止地追寻，捕猎，驯服他的目标。",
+  "TRAINERMOD-TRAINER.pronounObject": "她",
+  "TRAINERMOD-TRAINER.possessiveAdjective": "她的",
+  "TRAINERMOD-TRAINER.pronounPossessive": "她的",
+  "TRAINERMOD-TRAINER.pronounSubject": "她",
+  "TRAINERMOD-TRAINER.cardsModifierTitle": "驯兽技艺",
+  "TRAINERMOD-TRAINER.cardsModifierDescription": "可以指挥野兽的卡牌。",
+  "TRAINERMOD-TRAINER.eventDeathPrevention": "不……我还没把哨子交给它。",
+  "TRAINERMOD-TRAINER.unlockText": "默认解锁。"
 }

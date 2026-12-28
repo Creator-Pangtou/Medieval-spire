@@ -126,10 +126,17 @@ public partial class MainFile : Node
         // 当时的原因：`[HarmonyPatch(typeof(CardModel), "AfterCardDrawnEarly")]` —— 方法其实**声明在
         // AbstractModel 上**，能编译（C# 认继承成员）但运行时解析不到（详见 MelodyAutoPlayPatch 注释）。
         // 改成逐类 try/catch 后：坏掉的只有那一个补丁，其余照常，且失败会**点名**打印。
+        bool trainerEnabled = StS2Mod.ThiefCode.Config.ThiefConfig.EnableTrainer;
+        if (trainerEnabled)
+        {
+            global::TrainerMod.Content.Trainer.RegisterEnergyCounter();
+            global::TrainerMod.Content.Relics.BeastRecruitReward.Register();
+        }
         var harmony = new Harmony(ModId);
         var broken = new List<string>();
         foreach (Type type in assembly.GetTypes())
         {
+            if (!trainerEnabled && type.Namespace?.StartsWith("TrainerMod.", StringComparison.Ordinal) == true) continue;
             bool isPatchClass = type.GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0
                 || type.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
                        .Any(m => m.GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0);
@@ -149,6 +156,7 @@ public partial class MainFile : Node
         DreadCompat.Apply(harmony);
         // 确认所有模组补丁挂载成功（打印每个被 patch 方法的完整签名）。
         var patchedMethods = harmony.GetPatchedMethods().ToList();
+        global::TrainerMod.Patches.CommandDiagnostics.Check(trainerEnabled, patchedMethods);
         foreach (var m in patchedMethods)
         {
             Logger.Info($"[StS2Mod] patched: {m.DeclaringType?.Name}.{m.Name}");

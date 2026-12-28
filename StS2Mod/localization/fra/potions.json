@@ -39,5 +39,11 @@
   "STS2MOD-CONCENTRATED_KNOWLEDGE.description": "#[gold]Améliorez[/gold] toutes vos cartes.",
   "STS2MOD-STABILIZING_POTION.title": "Potion stabilisante",
   "STS2MOD-STABILIZING_POTION.description": "#Accordez [gold]Retenue[/gold] à 1 carte de votre [gold]main[/gold].",
-  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "Choisissez une carte dans votre main."
+  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "Choisissez une carte dans votre main.",
+  "TRAINERMOD-COMMAND_POTION.title": "Potion d’ordres",
+  "TRAINERMOD-COMMAND_POTION.description": "Ajoutez un [gold]Ordre[/gold] aléatoire à votre main.\nCe tour, vous pouvez le jouer ou l’assigner gratuitement une fois.",
+  "TRAINERMOD-INSTINCT_POTION.title": "Potion d’instinct",
+  "TRAINERMOD-INSTINCT_POTION.description": "Toutes vos bêtes gagnent {Instinct} d’[gold]Instinct[/gold].",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.title": "Grand jus de fruits",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.description": "La bête à l’avant gagne définitivement {MaxHp} PV max.\nSi elle est morte, l’effet s’applique dès le prochain combat."
 }

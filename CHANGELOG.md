@@ -1,5 +1,110 @@
 # 更新日志 / Changelog
 
+## v6.1.0
+
+新增野兽图鉴，可查看野兽特性、播放动画，切换实验兽的三种形态。
+新增俄语本地化，补齐驯兽师的多语言文本。更新角色专属药水图标。
+
+驯兽师调整
+• 耐心的格挡从 12（16）降至 11（15）。
+• 冰冻陷阱降低的力量从 3（4）降至 2（3）。
+• 狮子每次行动消耗 4 点本能。特训后仍消耗 2 点。
+• 修复野兽身上的限时缩小不会随回合消退的问题，更新秃鹫的特性说明。
+
+The new Beast Codex lets you inspect traits, play animations and switch between the Experiment’s three forms.
+Added Russian localization, expanded language support for The Tamer and updated character potion icons.
+
+The Tamer
+• Patience now grants 11 Block (15 upgraded), down from 12 (16).
+• Ice Trap now reduces Strength by 2 (3 upgraded), down from 3 (4).
+• The Lion spends 4 Instinct per action, or 2 after Special Training.
+• Fixed temporary Shrink effects persisting on beasts and clarified the Vulture’s trait.
+
+## v6.0.6
+
+修复驯兽师「爆炸陷阱」在多段攻击中可能漏计的问题。格挡、缓冲和前排野兽代伤不影响计数，同一击不会重复计算。
+
+替换下来的指令回到手牌最右侧。修复恐惧模式下驯兽师名称显示为代码的问题。
+
+Fixed missed hits on Blast Trap during multi-hit attacks. Block, Buffer and damage redirected to a front-row beast no longer interfere with the count.
+
+Replaced Commands now return to the right end of your hand. Fixed The Tamer’s missing title in Fear Mode.
+
+## v6.0.5
+
+驯兽师的英文名改为 The Tamer，施法动画缩短至 0.93 秒。攻击时播放短促的鞭响，连击时每一段独立播放。
+
+修复持有燃烧木棍时消耗誓言牌可能导致战斗卡死的问题。誓言牌不会触发燃烧木棍。
+
+圣骑士的负荣耀现在按增益处理，不会被人工制品拦截或被清除减益的效果移除。新增「至高无上」荣耀翻倍异常日志。
+
+Renamed the Trainer to The Tamer and shortened the casting animation to 0.93 seconds. Each hit now plays its own whip crack.
+
+Fixed a combat freeze when exhausting Vow cards with Burning Sticks. Vows do not trigger the relic.
+
+Negative Glory now counts as a buff, so Artifact and debuff removal no longer affect it. Added logging when Supreme fails to double Glory as expected.
+
+## v6.0.4
+
+驯兽师在帝皇蟹战斗中的野兽站位已调整，避免遮挡人物格挡条。修复奔袭等指令牌拖入指令栏后仍直接打出的问题。
+
+Adjusted beast placement in the Kaiser Crab fight to keep the Trainer’s Block visible. Fixed commands such as Rush being played directly when dropped on a beast’s slot.
+
+## v6.0.3
+
+驯兽师
+- 修复部分指令牌对野兽打出后进入弃牌堆的问题。交付失败时，卡牌退回手牌并返还实际支付的能量。新增指令自检和诊断日志。
+- 没有可攻击的目标时，野兽保留本能和攻击指令。
+- 备用食物自带伶俐 3。
+- 修复全体进攻的力量状态说明报错。
+
+吟游诗人
+- 修复韵律未加成伶俐附魔所提供格挡的问题。
+
+Trainer
+- Fixed commands sometimes going to the discard pile when assigned to a beast. Failed assignments return the card to hand and refund the energy spent. Added startup checks and diagnostic logs.
+- Beasts keep their Instinct and attack commands when there is no valid target.
+- Emergency Rations now comes with Adroit 3.
+- Fixed the temporary Strength tooltip for All-Out Attack.
+
+Bard
+- Fixed Cadence failing to increase Block from Adroit.
+
+## v6.0.2
+
+驯兽师的指令栏新增吸附。拖动可直接打出的指令牌靠近栏位时，箭头会向栏位靠拢。松手时稍微滑出边缘也能交付指令，拖远即可正常出牌。
+
+Trainer command slots now attract the targeting arrow when you drag a directly playable command near them. Releasing just past the edge still assigns the command. Drag farther away to play the card normally.
+
+## v6.0.1
+
+修复联机时随机生成卡牌可能导致不同步的问题，涉及「观察局势」「侦察完毕」、盗贼跨角色取牌及部分药水等。请所有玩家更新至同一版本。
+
+Fixed a multiplayer desync that could occur when generating random cards, including Trainer commands, Thief cross-character cards and some potions. All players should update to the same version.
+
+## v6.0.0
+
+新增驯兽师，包含 87 张卡牌、10 种野兽、编队、指令和触发机制。更新「自缚」和「紧急避险」的卡图。可在角色设置中开关。请勿同时启用独立版 TrainerMod。
+
+Added the Trainer with 87 cards, 10 beasts, formations, commands and triggers. Updated the artwork for Self-Bind and Emergency Evasion. The character can be disabled in settings. Disable the standalone TrainerMod when using this build.
+
+## v5.7.6（2026-12-25）
+更新圣骑士、学者、盗贼、瘟疫医生和吟游诗人的状态（Power）大小图标，替换 286 张贴图，新增 32 张贴图。部分原先共用图标的状态现在有了独立图标，便于在战斗中区分。
+
+Updated large and small Power icons for all five characters, replacing 286 textures and adding 32. Several Powers that previously shared artwork now have distinct icons to make them easier to tell apart in combat.
+
+## v5.7.5（2026-12-24）
+修复五位角色升级初始遗物在百科中的描边，补齐遗物详情页的黑色描边。
+
+Restored outlines for all five characters’ upgraded starting relics in the compendium and black outlines in the relic detail view.
+
+## v5.7.4（2026-12-23）
+【美术】更新五位角色的遗物和饼干贴图。
+【卡面】修正战书两段格挡的独立预览，以及雄心、呵护的格挡显示，同步八种语言。
+【修复】内啡肽将熟练牌洗回抽牌堆时，正确应用 Perfect Fit 的置顶效果。
+
+Updated relic and cookie artwork for all five characters. Fixed Block previews for War Declaration, Ambition and Tender Care in eight languages. Endorphins now respects Perfect Fit when returning Mastery cards to the draw pile.
+
 ## v5.7.3（2026-12-20）
 【吟游诗人】卡面统一按升调、降调、落幕排列，分别使用橙色、淡蓝色和紫色。共用效果仍合并显示。
 【吟游诗人】落幕就绪时，紫色光边沿能量水晶的轮廓向内收拢，贴合时两端闪光。每秒循环一次，收拢用时 0.6 秒。

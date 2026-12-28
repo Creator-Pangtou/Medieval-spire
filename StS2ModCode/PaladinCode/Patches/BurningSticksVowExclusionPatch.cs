@@ -1,10 +1,9 @@
-using System;
+using System.Threading.Tasks;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 using StS2Mod.PaladinCode.Keywords;
-using StS2Mod.StS2ModCode;
 
 namespace StS2Mod.PaladinCode.Patches;
 
@@ -24,17 +23,12 @@ namespace StS2Mod.PaladinCode.Patches;
 internal static class BurningSticksVowExclusionPatch
 {
     [HarmonyPrefix]
-    private static bool Prefix(CardModel card)
+    private static bool Prefix(CardModel card, ref Task __result)
     {
-        try
-        {
-            return card is not IVowCard;
-        }
-        catch (Exception e)
-        {
-            //补丁绝不能拖垮消耗流程；异常时退回原版。
-            MainFile.Logger.Warn($"[{MainFile.ModId}] 燃烧木棍誓言牌排除补丁失败: {e.Message}");
-            return true;
-        }
+        if (card is not IVowCard) return true;
+
+        // Hook.AfterCardExhausted 会逐个 await 监听器，跳过遗物效果也必须返回有效任务。
+        __result = Task.CompletedTask;
+        return false;
     }
 }

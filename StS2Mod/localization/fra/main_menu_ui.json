@@ -1,3 +1,13 @@
 {
-  "COMPENDIUM_HERB_CODEX.title": "Codex des herbes"
+  "COMPENDIUM_HERB_CODEX.title": "Codex des herbes",
+  "COMPENDIUM_BEAST_CODEX.title": "Bêtes",
+  "COMPENDIUM_BEAST_CODEX.idle_loop": "Repos",
+  "COMPENDIUM_BEAST_CODEX.attack": "Attaque",
+  "COMPENDIUM_BEAST_CODEX.cast": "Sort",
+  "COMPENDIUM_BEAST_CODEX.hurt": "Blessure",
+  "COMPENDIUM_BEAST_CODEX.death": "Mort",
+  "COMPENDIUM_BEAST_CODEX.revive": "Retour à la vie",
+  "COMPENDIUM_BEAST_CODEX.traits": "Traits",
+  "COMPENDIUM_BEAST_CODEX.back": "Retour",
+  "COMPENDIUM_BEAST_CODEX.stage": "Forme"
 }

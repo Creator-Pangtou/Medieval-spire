@@ -1,0 +1,8 @@
+{
+  "RELIC_REWARD.title": "Награда: реликвия",
+  "RELIC_REWARD.description": "Реликвия, которую можно получить за победу в бою.",
+  "UNKNOWN_ROOM.title": "Комната «?»",
+  "UNKNOWN_ROOM.description": "Неизвестная комната на карте. Здесь может быть событие, бой, магазин или сокровище.",
+  "HOLY_SMITE_MULTIPLIER.title": "Божественная кара",
+  "HOLY_SMITE_MULTIPLIER.description": "[gold]Сила и другие бонусы урона применяются к базовому урону до вычисления итогового.[/gold]"
+}

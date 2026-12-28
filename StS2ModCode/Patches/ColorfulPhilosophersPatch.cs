@@ -63,6 +63,7 @@ internal static class ColorfulPhilosophersPatch
         ("吟游诗人", CharacterToggles.BardEntry, () => ModelDb.CardPool<BardCardPool>()),
         ("盗贼", CharacterToggles.ThiefEntry, () => ModelDb.CardPool<ThiefCardPool>()),
         ("圣骑士", CharacterToggles.PaladinEntry, () => ModelDb.CardPool<PaladinCardPool>()),
+        ("驯兽师", CharacterToggles.TrainerEntry, () => ModelDb.CardPool<TrainerMod.Content.TrainerCardPool>()),
         ("学者", CharacterToggles.ScholarEntry, () => ModelDb.CardPool<ScholarCardPool>()),
     };
 

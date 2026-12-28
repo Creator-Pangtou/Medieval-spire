@@ -1,0 +1,40 @@
+page.png
+size: 1024,1024
+filter: Linear,Linear
+pma: false
+body
+bounds: 4,4,236,196
+high
+bounds: 246,4,197,179
+tail
+bounds: 449,4,216,173
+band
+bounds: 671,4,87,137
+throat
+bounds: 764,4,110,108
+bolt
+bounds: 4,206,176,90
+foreFar
+bounds: 186,206,144,87
+elbowR
+bounds: 336,206,81,81
+rump
+bounds: 423,206,137,75
+footF
+bounds: 566,206,101,75
+rearFar
+bounds: 673,206,106,74
+chest
+bounds: 785,206,112,74
+upperR
+bounds: 4,302,120,70
+jaw
+bounds: 130,302,81,67
+footR
+bounds: 217,302,108,64
+elbowF
+bounds: 331,302,66,64
+spark
+bounds: 403,302,64,64
+upperF
+bounds: 473,302,75,61

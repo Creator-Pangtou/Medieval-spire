@@ -41,5 +41,9 @@
   "STS2MOD-WISDOM.title": "智慧",
   "STS2MOD-WISDOM.description": "提升[gold]法术[/gold]牌的强度。[gold]法术[/gold]牌中[blue]蓝色[/blue]的部分会被[gold]智慧[/gold]增强。",
   "STS2MOD-HOARD.title": "守藏",
-  "STS2MOD-HOARD.description": "每当这张牌被[gold]保留[/gold]时，触发额外效果。结算先于回合结束弃牌。"
+  "STS2MOD-HOARD.description": "每当这张牌被[gold]保留[/gold]时，触发额外效果。结算先于回合结束弃牌。",
+  "TRAINERMOD-TRIGGER.title": "触发",
+  "TRAINERMOD-TRIGGER.description": "当满足条件时，从消耗堆以外的任意牌堆打出该牌。",
+  "TRAINERMOD-COMMAND.title": "指令",
+  "TRAINERMOD-COMMAND.description": "指令牌可以手动打出，也可以拖入指令栏施加给[gold]野兽[/gold]。\n拖入已有指令的指令栏会将其替换至手牌，并使该[gold]野兽[/gold]获得1点[gold]本能[/gold]。\n施加指令消耗能量，不计为出牌。"
 }

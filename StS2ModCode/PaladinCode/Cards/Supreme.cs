@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using StS2Mod.PaladinCode.Powers;
 using StS2Mod.PaladinCode.Utils;
+using StS2Mod.StS2ModCode;
 
 namespace StS2Mod.PaladinCode.Cards;
 
@@ -36,6 +37,9 @@ public sealed class Supreme : PaladinCard
         if (current != 0)
         {
             await GloryHelper.AddAsync(choiceContext, owner, current, owner, this);
+            int actual = owner.GetPower<GloryPower>()?.Amount ?? 0;
+            if (actual != current * 2)
+                MainFile.Logger.Warn($"[Supreme] Glory {current} -> {actual}, limits -{GloryHelper.Floor(owner)}..{GloryHelper.Cap(owner)}");
         }
     }
 

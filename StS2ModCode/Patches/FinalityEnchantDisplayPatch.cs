@@ -11,18 +11,11 @@ using MegaCrit.Sts2.Core.Models.Enchantments;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.addons.mega_text;
 using StS2Mod.ScholarCode.Cards;
+using TrainerMod.Content.Cards;
 
 namespace StS2Mod.ScholarCode.Patches;
 
-/// <summary>
-/// 终焉自带「王室认证」（<see cref="RoyallyApproved"/>），但**百科里显示的是典范模型**——
-/// 典范卡不能挂真实附魔（`CardModel.Enchantment` 恒为 null），所以 `NCard` 的
-/// 附魔小标签页在百科里永远是隐藏的（`UpdateEnchantmentVisuals` 的空分支）。
-///
-/// 这里在它后面补显示：模型是终焉且**没有真实附魔**时，把附魔标签页显示成
-/// 王室认证的图标（实机里终焉由 `AfterCreated` 挂真附魔，走本体逻辑，本补丁不介入）。
-/// 只在「已解锁且已见过」的可见卡面显示，避免提前剧透未解锁卡的内容。
-/// </summary>
+/// <summary>图鉴预览默认附魔。已有实际附魔时由游戏负责显示。</summary>
 [HarmonyPatch(typeof(NCard), "UpdateEnchantmentVisuals")]
 internal static class FinalityEnchantDisplayPatch
 {
@@ -37,22 +30,26 @@ internal static class FinalityEnchantDisplayPatch
         AccessTools.Method(typeof(NCard), "SetEnchantmentStatus");
 
     [HarmonyPostfix]
-    private static void ShowRoyalStamp(NCard __instance)
+    private static void ShowDefaultEnchantment(NCard __instance)
     {
-        if (__instance.Model is not Finality card) return;
-        if (card.Enchantment is not null) return;
+        var card = __instance.Model;
+        if (card is not (Finality or ReserveFood) || card.Enchantment is not null) return;
         if (__instance.Visibility != ModelVisibility.Visible) return;
+        if (card is ReserveFood && card.IsMutable && card.Owner is not null) return;
 
-        EnchantmentModel royal = ModelDb.Enchantment<RoyallyApproved>();
+        EnchantmentModel enchantment = card is ReserveFood
+            ? ModelDb.Enchantment<Adroit>()
+            : ModelDb.Enchantment<RoyallyApproved>();
 
         __instance.EnchantmentTab.Visible = true;
-        IconRef(__instance).Texture = royal.Icon;
+        IconRef(__instance).Texture = enchantment.Icon;
 
         MegaLabel label = LabelRef(__instance);
-        label.Visible = royal.ShowAmount;
-        if (royal.ShowAmount)
+        label.Visible = enchantment.ShowAmount;
+        if (enchantment.ShowAmount)
         {
-            label.SetTextAutoSize(royal.DisplayAmount.ToString());
+            int amount = card is ReserveFood ? ReserveFood.AdroitAmount : enchantment.DisplayAmount;
+            label.SetTextAutoSize(amount.ToString());
         }
 
         SetStatusMethod?.Invoke(__instance, [EnchantmentStatus.Normal]);
@@ -75,6 +72,17 @@ internal static class FinalityRoyalKeywords
     [HarmonyPostfix]
     private static void ShowKeywords(CardModel __instance, ref string __result)
     {
+        if (__instance is ReserveFood food && food.Enchantment is null &&
+            (!food.IsMutable || food.Owner is null))
+        {
+            var preview = ModelDb.Enchantment<Adroit>().ToMutable();
+            preview.Card = food.IsMutable ? food : food.ToMutable();
+            preview.Amount = ReserveFood.AdroitAmount;
+            preview.RecalculateValues();
+            if (preview.DynamicExtraCardText is { } text)
+                __result += "\n[purple]" + text.GetFormattedText() + "[/purple]";
+            return;
+        }
         if (__instance is not Finality card || card.Enchantment is not null ||
             (card.IsMutable && card.Owner is not null)) return;
         var keywords = card.Keywords;

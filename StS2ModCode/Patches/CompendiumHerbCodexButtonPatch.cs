@@ -31,51 +31,69 @@ internal static class CompendiumHerbCodexButtonPatch
     {
         try
         {
-            Control? statistics = __instance.GetNodeOrNull<Control>("%StatisticsButton");
-            if (statistics?.GetParent() is not HBoxContainer row) return;
-            if (row.GetNodeOrNull<Control>(ButtonName) != null) return;
-
-            if (statistics.Duplicate((int)(Node.DuplicateFlags.UseInstantiation | Node.DuplicateFlags.Scripts))
-                is not NCompendiumBottomButton bottomButton)
-            {
-                MainFile.Logger.Warn($"[{MainFile.ModId}] 百科药材图鉴：克隆底部按钮失败（类型不匹配），本次跳过。");
-                return;
-            }
-            Control button = bottomButton;
-            button.Name = ButtonName;
-
-            //ShaderMaterial 是共享资源：复制一份，避免与「角色数据」的悬停高亮联动。
-            if (button.GetNodeOrNull<Control>("BgPanel") is { Material: not null } bgPanel)
-            {
-                bgPanel.Material = (Material)bgPanel.Material.Duplicate();
-            }
-
-            if (button.GetNodeOrNull<TextureRect>("Icon") is { } icon
-                && SpiceModel.TryLoadIcon(ModelDb.GetId<HealingHerbSpice>()) is { } iconTex)
-            {
-                icon.Texture = iconTex;
-                icon.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-                icon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
-            }
-
-            row.AddChild(button);
-            row.MoveChild(button, statistics.GetIndex());
-
-            bottomButton.SetLocalization("COMPENDIUM_HERB_CODEX");
-            bottomButton.Connect(NClickableControl.SignalName.Released,
-                Callable.From<NButton>(_ => OpenCodex(__instance)));
-
-            //键盘/手柄焦点：插在 Statistics 左边，并修正相邻按钮的左右邻居。
-            button.FocusNeighborLeft = button.GetPath();
-            button.FocusNeighborRight = statistics.GetPath();
-            button.FocusNeighborTop = button.GetPath();
-            button.FocusNeighborBottom = button.GetPath();
-            statistics.FocusNeighborLeft = button.GetPath();
+            AddEntry(__instance, ButtonName, "COMPENDIUM_HERB_CODEX",
+                SpiceModel.TryLoadIcon(ModelDb.GetId<HealingHerbSpice>()), () => OpenCodex(__instance));
+            if (StS2Mod.ThiefCode.Config.ThiefConfig.EnableTrainer)
+                AddEntry(__instance, "BeastCodexButton", "COMPENDIUM_BEAST_CODEX",
+                    GD.Load<Texture2D>(TrainerMod.Content.Relics.BoneWhistle.BeastIcon), () =>
+                    {
+                        if (!__instance.HasNode("BeastCodexScreen"))
+                            __instance.AddChild(new TrainerMod.UI.BeastCodexScreen());
+                    });
         }
         catch (Exception e)
         {
-            MainFile.Logger.Warn($"[{MainFile.ModId}] 百科药材图鉴按钮挂载失败（已跳过）: {e.Message}");
+            MainFile.Logger.Warn($"[{MainFile.ModId}] Codex entry: {e.Message}");
         }
+    }
+
+    private static void AddEntry(NCompendiumSubmenu submenu, string name, string key, Texture2D? texture, Action open)
+    {
+        Control? statistics = submenu.GetNodeOrNull<Control>("%StatisticsButton");
+        if (statistics?.GetParent() is not HBoxContainer row) return;
+        if (row.GetNodeOrNull<Control>(name) != null) return;
+
+        if (statistics.Duplicate((int)(Node.DuplicateFlags.UseInstantiation | Node.DuplicateFlags.Scripts))
+            is not NCompendiumBottomButton bottomButton)
+        {
+            MainFile.Logger.Warn($"[{MainFile.ModId}] 百科药材图鉴：克隆底部按钮失败（类型不匹配），本次跳过。");
+            return;
+        }
+        Control button = bottomButton;
+        button.Name = name;
+
+        //ShaderMaterial 是共享资源：复制一份，避免与「角色数据」的悬停高亮联动。
+        if (button.GetNodeOrNull<Control>("BgPanel") is { Material: not null } bgPanel)
+        {
+            bgPanel.Material = (Material)bgPanel.Material.Duplicate();
+        }
+
+        if (button.GetNodeOrNull<TextureRect>("Icon") is { } icon
+            && texture is { } iconTex)
+        {
+            icon.Texture = iconTex;
+            icon.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+            icon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+        }
+
+        row.AddChild(button);
+        row.MoveChild(button, statistics.GetIndex());
+
+        bottomButton.SetLocalization(key);
+        bottomButton.Connect(NClickableControl.SignalName.Released,
+            Callable.From<NButton>(_ => open()));
+
+        //键盘/手柄焦点：插在 Statistics 左边，并修正相邻按钮的左右邻居。
+        if (row.GetNodeOrNull<Control>(ButtonName) is { } herb && herb != button)
+        {
+            herb.FocusNeighborRight = button.GetPath();
+            button.FocusNeighborLeft = herb.GetPath();
+        }
+        else button.FocusNeighborLeft = button.GetPath();
+        button.FocusNeighborRight = statistics.GetPath();
+        button.FocusNeighborTop = button.GetPath();
+        button.FocusNeighborBottom = button.GetPath();
+        statistics.FocusNeighborLeft = button.GetPath();
     }
 
     private static void OpenCodex(NCompendiumSubmenu submenu)

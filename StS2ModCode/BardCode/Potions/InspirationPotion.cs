@@ -60,6 +60,8 @@ public sealed class InspirationPotion : CustomPotionModel
 
     /// <summary>图标：把图放到 images/potions/inspiration_potion.png 即自动生效（缺时回退原版占位图）。</summary>
     public override string? CustomPackedImagePath => "inspiration_potion.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "inspiration_potion_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     /// <summary>描述里的两个数字：{Cards} = 加的乐曲牌数；{DrawCount} = 抽牌数（自定义名，同木马的 {HpLoss}）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>

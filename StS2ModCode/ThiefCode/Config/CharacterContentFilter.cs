@@ -59,6 +59,10 @@ internal static class CharacterContentFilter
         [typeof(PaladinRelicPool)] = CharacterToggles.PaladinEntry,
         [typeof(PaladinPotionPool)] = CharacterToggles.PaladinEntry,
 
+        [typeof(TrainerMod.Content.TrainerCardPool)] = CharacterToggles.TrainerEntry,
+        [typeof(TrainerMod.Content.TrainerRelicPool)] = CharacterToggles.TrainerEntry,
+        [typeof(TrainerMod.Content.TrainerPotionPool)] = CharacterToggles.TrainerEntry,
+
         [typeof(ScholarCardPool)] = CharacterToggles.ScholarEntry,
         [typeof(ScholarRelicPool)] = CharacterToggles.ScholarEntry,
         [typeof(ScholarPotionPool)] = CharacterToggles.ScholarEntry,
@@ -79,6 +83,8 @@ internal static class CharacterContentFilter
 
                 if (IsUnder(ns, "StS2Mod.PaladinCode"))
                     return !ThiefConfig.EnablePaladin;
+
+                if (IsUnder(ns, "TrainerMod")) return !ThiefConfig.EnableTrainer;
 
                 if (IsUnder(ns, "StS2Mod.ScholarCode"))
                     return !ThiefConfig.EnableScholar;
@@ -143,7 +149,9 @@ internal static class CharacterContentFilterPatch
                 + $"（瘟疫医生={(ThiefConfig.EnablePlagueDoctor ? "开" : "关")}，"
                 + $"吟游诗人={(ThiefConfig.EnableBard ? "开" : "关")}，"
                 + $"盗贼={(ThiefConfig.EnableThief ? "开" : "关")}，"
-                + $"圣骑士={(ThiefConfig.EnablePaladin ? "开" : "关")}）");
+                + $"圣骑士={(ThiefConfig.EnablePaladin ? "开" : "关")}，"
+                + $"学者={(ThiefConfig.EnableScholar ? "开" : "关")}，"
+                + $"驯兽师={(ThiefConfig.EnableTrainer ? "开" : "关")}）");
         }
         catch (Exception e)
         {

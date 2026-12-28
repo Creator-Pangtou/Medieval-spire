@@ -74,5 +74,21 @@
   "STS2MOD-SCHOLAR.cardsModifierTitle": "__Cartas de Erudita",
   "STS2MOD-SCHOLAR.cardsModifierDescription": "__Cartas de Erudita aparecerão em recompensas e lojas.",
   "STS2MOD-SCHOLAR.banter.alive.endTurnPing": "Há mais de uma resposta.",
-  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "A página... rasga."
+  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "A página... rasga.",
+  "TRAINERMOD-TRAINER.title": "A Domadora",
+  "TRAINERMOD-TRAINER.shortTitle": "Domadora",
+  "TRAINERMOD-TRAINER.goldMonologue": "Dá para comprar carne para a matilha toda.",
+  "TRAINERMOD-TRAINER.aromaPrinciple": "A capa dela cheira a resina de pinheiro e pelo molhado.",
+  "TRAINERMOD-TRAINER.banter.alive.endTurnPing": "Depressa! Até o lobo está perdendo a paciência!",
+  "TRAINERMOD-TRAINER.banter.dead.endTurnPing": "Só se ouve o ganido do lobo.",
+  "TRAINERMOD-TRAINER.titleObject": "a Domadora",
+  "TRAINERMOD-TRAINER.description": "Uma caçadora que luta ao lado das suas Feras.\nDá Ordens para que ajam em seu lugar.",
+  "TRAINERMOD-TRAINER.pronounObject": "ela",
+  "TRAINERMOD-TRAINER.possessiveAdjective": "sua",
+  "TRAINERMOD-TRAINER.pronounPossessive": "dela",
+  "TRAINERMOD-TRAINER.pronounSubject": "ela",
+  "TRAINERMOD-TRAINER.cardsModifierTitle": "Adestramento",
+  "TRAINERMOD-TRAINER.cardsModifierDescription": "Cartas que dão Ordens às Feras.",
+  "TRAINERMOD-TRAINER.eventDeathPrevention": "Ainda não… Preciso entregar o apito a ela.",
+  "TRAINERMOD-TRAINER.unlockText": "Desbloqueada por padrão."
 }

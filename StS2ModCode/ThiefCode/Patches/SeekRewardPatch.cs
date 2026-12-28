@@ -86,9 +86,7 @@ internal static class SeekRewardPatch
                 //④ 第四参是"池内过滤"（`GetPossibleCards` 里 `where CardPoolFilter == null || CardPoolFilter(c)`）——
                 //   正好用来挂盗贼"拿得到也打得出来"的判据（要花辉星/要奥斯提/奇巧/点名几张都挡掉）。
                 //   不挂的话这张额外奖励会开出盗贼根本打不出的牌。
-                //⚠️ 过滤器是 `Func<CardModel, bool>` —— 判据要**按玩家**取（模组配置里整角色屏蔽，
-                //   多人下两个盗贼各按各的勾选），所以用闭包把 owner 捕获进去，不能直接传方法组。
-                card => CardUsability.IsUsableByThief(card, player)).WithFlags(
+                new SeekCardFilter(player).Accept).WithFlags(
                     CardCreationFlags.NoModifyHooks | CardCreationFlags.NoCardPoolModifications);
 
             foreach (CardCreationResult result in CardFactory.CreateForReward(player, pending, seekOptions))
@@ -101,5 +99,22 @@ internal static class SeekRewardPatch
             //奖励界面绝不能因为这里出错而卡住。
             MainFile.Logger.Warn($"[{MainFile.ModId}] 寻觅追加奖励失败（本次奖励不加牌）: {e.Message}");
         }
+    }
+}
+
+internal sealed class SeekCardFilter(Player owner)
+{
+    public bool Accept(CardModel card) => CardUsability.IsUsableByThief(card, owner);
+}
+
+// 寻觅由原版工厂合并多个角色池后按稀有度抽取，仅排序带寻觅过滤器的候选。
+[HarmonyPatch(typeof(CardCreationOptions), nameof(CardCreationOptions.GetPossibleCards))]
+internal static class SeekCandidateOrderPatch
+{
+    [HarmonyPostfix]
+    private static void Postfix(CardCreationOptions __instance, ref IEnumerable<CardModel> __result)
+    {
+        if (__instance.CardPoolFilter?.Target is SeekCardFilter)
+            __result = MedievalCardPool.InStableOrder(__result);
     }
 }

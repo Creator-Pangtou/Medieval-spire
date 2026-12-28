@@ -1,4 +1,3 @@
-using BaseLib.Abstracts;
 using BaseLib.Patches.UI;
 using Godot;
 using StS2Mod.StS2ModCode.Extensions;
@@ -14,7 +13,7 @@ namespace StS2Mod.ScholarCode.Character;
 /// 学者用**紫罗兰**：与 arts/scholar.png 的紫袍同族（H≈0.75），S/V 只负责"偏紫多少 / 亮多少"。
 /// 调参口径照圣骑士/盗贼踩出来的经验：**明暗只动 V，色偏只动 S**，一次只改一个。
 /// </summary>
-public class ScholarCardPool : CustomCardPoolModel
+public class ScholarCardPool : MedievalCardPool
 {
     /// <summary>内部标识（非显示名）。</summary>
     public override string Title => Scholar.CharacterId;

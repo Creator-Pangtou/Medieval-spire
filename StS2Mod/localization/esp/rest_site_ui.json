@@ -14,5 +14,7 @@
   "SPICE_VIEWER.collection": "Todas las hierbas",
   "SPICE_VIEWER.close": "Cerrar",
   "OPTION_PRAY.name": "Rezar",
-  "OPTION_PRAY.description": "Transforma [green]Fe[/green] en [green]Autotrascendencia[/green]."
+  "OPTION_PRAY.description": "Transforma [green]Fe[/green] en [green]Autotrascendencia[/green].",
+  "OPTION_TRAINER_LEGION.name": "Formación",
+  "OPTION_TRAINER_LEGION.description": "Elige de 1 a 3 bestias y ordénalas en vanguardia, centro y retaguardia. Puedes hacerlo gratis tantas veces como quieras sin gastar tu descanso."
 }

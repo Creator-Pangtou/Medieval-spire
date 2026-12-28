@@ -56,11 +56,19 @@
         <Reference Include="0Harmony">
             <HintPath>$(Sts2DataDir)/0Harmony.dll</HintPath>
             <Private>false</Private>
+            <Private Condition="'$(GodotPath)' != '' and Exists('$(GodotPath)')">true</Private>
         </Reference>
         <Reference Include="sts2">
             <HintPath>$(Sts2DataDir)/sts2.dll</HintPath>
             <Private>false</Private>
+            <Private Condition="'$(GodotPath)' != '' and Exists('$(GodotPath)')">true</Private>
         </Reference>
+    </ItemGroup>
+
+    <!-- Godot loads sts2 while resolving script classes. Snapshot builds also need
+         the game installation's Sentry bootstrap in the editor dependency graph. -->
+    <ItemGroup Condition="'$(GodotPath)' != '' and Exists('$(GodotPath)') and !Exists('$(Sts2DataDir)/Sentry.Godot.dll')">
+        <Reference Include="$(Sts2Path)/data_sts2_*/Sentry.Godot.dll;$(Sts2Path)/data_sts2_*/Sentry.dll" Private="true" />
     </ItemGroup>
 
     <!-- 用 Krafs.Publicizer 把 sts2 的私有/受保护成员公开给模组 -->

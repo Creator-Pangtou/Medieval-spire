@@ -1,0 +1,16 @@
+{
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.BONE_TEA.description": "Заплатите [red]{BoneTeaCost}[/red] [gold]золота[/gold], затем украдите 200 [gold]золота[/gold]. {BoneTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.EMBER_TEA.description": "Заплатите [red]{EmberTeaCost}[/red] [gold]золота[/gold], затем украдите 200 [gold]золота[/gold]. {EmberTeaDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.options.TEA_OF_DISCOURTESY.description": "Украдите 200 [gold]золота[/gold]. {TeaOfDiscourtesyDescription}",
+  "STS2MOD-TEA_MASTER.pages.INITIAL.description": "Вы заходите в полутёмную хижину. Внутри на удивление спокойно, а обилие сортов чая граничит с одержимостью.\n\nХозяин указывает на [green]чай[/green]. У каждого сорта красуется аккуратный ценник с [gold]запредельной суммой[/gold].\n\nКак Вор, вы не можете пройти мимо такого жулика и решаете стащить у него 200 золота.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.title": "Бирюзовый",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PLAGUE_DOCTOR_CARD_POOL.description": "Получите [blue]{Cards}[/blue] {Cards:plural(ru):карту|карты|карт} Чумного доктора.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.title": "Бежевый",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-BARD_CARD_POOL.description": "Получите [blue]{Cards}[/blue] {Cards:plural(ru):карту|карты|карт} Барда.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.title": "Чёрный",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-THIEF_CARD_POOL.description": "Получите [blue]{Cards}[/blue] {Cards:plural(ru):карту|карты|карт} Вора.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.title": "Золотой",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-PALADIN_CARD_POOL.description": "Получите [blue]{Cards}[/blue] {Cards:plural(ru):карту|карты|карт} Паладина.",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.title": "Фиолетовый",
+  "COLORFUL_PHILOSOPHERS.pages.INITIAL.options.CARD_POOL∴STS2MOD-SCHOLAR_CARD_POOL.description": "Получите [blue]{Cards}[/blue] {Cards:plural(ru):карту|карты|карт} Учёной."
+}

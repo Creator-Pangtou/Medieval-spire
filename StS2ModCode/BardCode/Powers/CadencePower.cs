@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Enchantments;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace StS2Mod.BardCode.Powers;
@@ -14,8 +15,7 @@ namespace StS2Mod.BardCode.Powers;
 /// 韵律（Cadence）：效果对标原版活力（VigorPower），但作用于**格挡**而非攻击伤害。
 /// 「你的下一张能获得格挡的牌，其获得的格挡增加 Amount 点」，该牌结算完毕后**整叠消耗**。
 ///
-/// 判定用 CardModel.GainsBlock（游戏自己的"这张牌能获得格挡"标志，本体 79 张牌覆写它），
-/// **不是**按卡牌类型判断——所以带格挡的攻击牌（如音波）同样吃得到韵律。
+/// 格挡判定与原版拉伸一致，牌面或附魔提供格挡都算。
 ///
 /// 与原版活力的逐一对应（VigorPower.cs 的 BeforeAttack / ModifyDamageAdditive / AfterAttack）：
 ///   活力：BeforeAttack 武装 + 记录起始层数 → ModifyDamageAdditive 加成 → AfterAttack 整叠扣除
@@ -47,12 +47,21 @@ public sealed class CadencePower : BardPower
     /// </summary>
     private bool _appliedToArmedCard;
 
+    // 0.111 的 EnchantmentModel 尚无 GainsBlock，旧版直接识别伶俐。
+    private static readonly System.Func<EnchantmentModel, bool>? EnchantmentGainsBlock =
+        typeof(EnchantmentModel).GetProperty("GainsBlock")?.GetMethod?
+            .CreateDelegate<System.Func<EnchantmentModel, bool>>();
+
+    private static bool GainsBlock(CardModel card) =>
+        card.GainsBlock || (card.Enchantment is { } enchantment &&
+            (EnchantmentGainsBlock?.Invoke(enchantment) ?? enchantment is Adroit));
+
     /// <summary>能获得格挡的牌打出前武装自己，并记录起始层数。</summary>
     public override Task BeforeCardPlayed(CardPlay cardPlay)
     {
         if (cardPlay?.Card is not { } card) return Task.CompletedTask;
         if (card.Owner?.Creature != Owner) return Task.CompletedTask;
-        if (!card.GainsBlock) return Task.CompletedTask;
+        if (!GainsBlock(card)) return Task.CompletedTask;
         if (_armedCard is not null) return Task.CompletedTask;
 
         _armedCard = card;
@@ -74,16 +83,16 @@ public sealed class CadencePower : BardPower
     /// 与活力同款处理——活力也会让手牌里**每一张**攻击牌都显示 +X（它们都是"下一张"的候选）。
     ///
     /// **② 实际打出**——只认被 `BeforeCardPlayed` 武装的那一张，避免同一次结算里
-    /// 别的来源（附魔、遗物…）产生的格挡也吃到加成。
+    /// 无关的格挡来源也吃到加成。伶俐沿用本次出牌的 CardPlay。
     /// </summary>
     public override decimal ModifyBlockAdditive(Creature target, decimal block, ValueProp props, CardModel? cardSource, CardPlay? cardPlay)
     {
-        if (target != Owner) return 0m;
+        if (target != Owner || !props.IsPoweredCardOrMonsterMoveBlock()) return 0m;
 
         //① 预览：按"这张牌能不能获得格挡"判定（与武装阶段的判据一致）。
         if (cardPlay is null)
         {
-            return cardSource is { GainsBlock: true } card && card.Owner?.Creature == Owner
+            return cardSource is { } card && card.Owner?.Creature == Owner && GainsBlock(card)
                 ? Amount
                 : 0m;
         }
@@ -93,7 +102,7 @@ public sealed class CadencePower : BardPower
 
         //记下"这张牌真的吃到加成了"——AfterCardPlayed 按它决定要不要消耗。
         _appliedToArmedCard = true;
-        return Amount;
+        return _amountWhenCardStarted;
     }
 
     /// <summary>

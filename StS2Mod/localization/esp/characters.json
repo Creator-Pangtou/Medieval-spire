@@ -74,5 +74,21 @@
   "STS2MOD-SCHOLAR.cardsModifierTitle": "__Cartas de la erudita",
   "STS2MOD-SCHOLAR.cardsModifierDescription": "__Las cartas de Erudita aparecerán en recompensas y tiendas.",
   "STS2MOD-SCHOLAR.banter.alive.endTurnPing": "Hay más de una respuesta.",
-  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "La página... se rompe."
+  "STS2MOD-SCHOLAR.banter.dead.endTurnPing": "La página... se rompe.",
+  "TRAINERMOD-TRAINER.title": "La Domadora",
+  "TRAINERMOD-TRAINER.shortTitle": "Domadora",
+  "TRAINERMOD-TRAINER.goldMonologue": "Con esto hay carne para toda la manada.",
+  "TRAINERMOD-TRAINER.aromaPrinciple": "Su capa huele a resina de pino y pelaje mojado.",
+  "TRAINERMOD-TRAINER.banter.alive.endTurnPing": "¡Date prisa! ¡Hasta el lobo se impacienta!",
+  "TRAINERMOD-TRAINER.banter.dead.endTurnPing": "Solo se oye el gemido del lobo.",
+  "TRAINERMOD-TRAINER.titleObject": "la Domadora",
+  "TRAINERMOD-TRAINER.description": "Una cazadora que lucha junto a sus bestias.\nLes da órdenes para que actúen en su lugar.",
+  "TRAINERMOD-TRAINER.pronounObject": "la",
+  "TRAINERMOD-TRAINER.possessiveAdjective": "su",
+  "TRAINERMOD-TRAINER.pronounPossessive": "suya",
+  "TRAINERMOD-TRAINER.pronounSubject": "ella",
+  "TRAINERMOD-TRAINER.cardsModifierTitle": "Doma de bestias",
+  "TRAINERMOD-TRAINER.cardsModifierDescription": "Cartas que dan órdenes a las bestias.",
+  "TRAINERMOD-TRAINER.eventDeathPrevention": "Todavía no… Aún tengo que darle el silbato.",
+  "TRAINERMOD-TRAINER.unlockText": "Desbloqueada desde el principio."
 }

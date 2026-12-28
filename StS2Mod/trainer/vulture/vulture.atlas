@@ -1,0 +1,58 @@
+page.png
+size: 3072,3072
+filter: Linear,Linear
+pma: false
+wing
+bounds: 4,4,747,1054
+body
+bounds: 757,4,732,755
+ruff
+bounds: 1495,4,548,645
+head
+bounds: 2049,4,392,289
+thigh2
+bounds: 2447,4,192,287
+thigh
+bounds: 2645,4,236,276
+collar
+bounds: 2887,4,180,229
+foot
+bounds: 4,1064,338,155
+foot2
+bounds: 348,1064,366,155
+leg2
+bounds: 720,1064,134,149
+neck0
+bounds: 860,1064,138,138
+neck1
+bounds: 1004,1064,138,138
+neck2
+bounds: 1148,1064,138,138
+neck3
+bounds: 1292,1064,138,138
+neck4
+bounds: 1436,1064,138,138
+neck5
+bounds: 1580,1064,138,138
+neck6
+bounds: 1724,1064,138,138
+ring
+bounds: 1868,1064,122,138
+leg
+bounds: 1996,1064,122,115
+ridge0
+bounds: 2124,1064,110,110
+ridge1
+bounds: 2240,1064,110,110
+ridge2
+bounds: 2356,1064,110,110
+ridge3
+bounds: 2472,1064,110,110
+ridge4
+bounds: 2588,1064,110,110
+ridge5
+bounds: 2704,1064,110,110
+ridge6
+bounds: 2820,1064,110,110
+lid
+bounds: 2936,1064,56,42

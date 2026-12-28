@@ -41,5 +41,9 @@
   "STS2MOD-WISDOM.title": "지혜",
   "STS2MOD-WISDOM.description": "[gold]주문[/gold] 카드의 위력을 강화합니다. [gold]주문[/gold] 카드의 [blue]파란색[/blue] 부분이 [gold]지혜[/gold]로 강화됩니다.",
   "STS2MOD-HOARD.title": "비장",
-  "STS2MOD-HOARD.description": "이 카드가 [gold]보존[/gold]될 때마다 추가 효과가 발동합니다. 턴 종료 시 버리기 전에 처리됩니다."
+  "STS2MOD-HOARD.description": "이 카드가 [gold]보존[/gold]될 때마다 추가 효과가 발동합니다. 턴 종료 시 버리기 전에 처리됩니다.",
+  "TRAINERMOD-TRIGGER.title": "발동",
+  "TRAINERMOD-TRIGGER.description": "조건을 충족하면 소멸 더미를 제외한 어느 카드 더미에서든 이 카드를 사용합니다.",
+  "TRAINERMOD-COMMAND.title": "명령",
+  "TRAINERMOD-COMMAND.description": "명령 카드는 직접 사용하거나 [gold]야수[/gold]의 명령 칸으로 끌어다 놓아 지시할 수 있습니다.\n기존 명령을 교체하면 이전 카드가 손으로 돌아오고 해당 [gold]야수[/gold]가 [gold]본능[/gold]을 1 얻습니다.\n명령을 내릴 때 에너지를 소모하지만 카드를 사용한 것으로 간주하지 않습니다."
 }

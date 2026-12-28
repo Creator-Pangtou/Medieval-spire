@@ -39,5 +39,11 @@
   "STS2MOD-CONCENTRATED_KNOWLEDGE.description": "#[gold]Upgrade[/gold] all your cards.",
   "STS2MOD-STABILIZING_POTION.title": "Stabilizing Potion",
   "STS2MOD-STABILIZING_POTION.description": "#Give 1 card in your [gold]hand[/gold] [gold]Retain[/gold].",
-  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "Choose a card in your hand."
+  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "Choose a card in your hand.",
+  "TRAINERMOD-COMMAND_POTION.title": "Command Potion",
+  "TRAINERMOD-COMMAND_POTION.description": "Add a random [gold]Command[/gold] card to your hand.\nYou can play or assign it once for free this turn.",
+  "TRAINERMOD-INSTINCT_POTION.title": "Instinct Potion",
+  "TRAINERMOD-INSTINCT_POTION.description": "Each of your [gold]beasts[/gold] gains {Instinct} [gold]Instinct[/gold].",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.title": "Large Fruit Juice",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.description": "Your front-row [gold]beast[/gold] permanently gains {MaxHp} Max HP.\nIf dead, it gains the bonus starting next combat."
 }

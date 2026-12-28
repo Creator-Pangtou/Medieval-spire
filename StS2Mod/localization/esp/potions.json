@@ -39,5 +39,11 @@
   "STS2MOD-CONCENTRATED_KNOWLEDGE.description": "#[gold]Mejoras[/gold] todas tus cartas.",
   "STS2MOD-STABILIZING_POTION.title": "Poción estabilizadora",
   "STS2MOD-STABILIZING_POTION.description": "#Otorgas [gold]Retención[/gold] a 1 carta de tu [gold]mano[/gold].",
-  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "Elige una carta de tu mano."
+  "STS2MOD-STABILIZING_POTION.selectionScreenPrompt": "Elige una carta de tu mano.",
+  "TRAINERMOD-COMMAND_POTION.title": "Poción de órdenes",
+  "TRAINERMOD-COMMAND_POTION.description": "Añades una [gold]Orden[/gold] al azar a tu mano.\nEste turno puedes jugarla o asignarla gratis una vez.",
+  "TRAINERMOD-INSTINCT_POTION.title": "Poción de instinto",
+  "TRAINERMOD-INSTINCT_POTION.description": "Todas tus bestias obtienen {Instinct} de [gold]Instinto[/gold].",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.title": "Zumo de frutas grande",
+  "TRAINERMOD-LARGE_FRUIT_JUICE.description": "Tu bestia de vanguardia obtiene {MaxHp} PV máximos permanentes.\nSi ya ha muerto, se aplica a partir del siguiente combate."
 }

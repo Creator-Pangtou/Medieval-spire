@@ -1,0 +1,81 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/Core/Nodes/RestSite/NRestSiteCharacter.cs" id="1_native"]
+[ext_resource type="PackedScene" path="res://scenes/ui/selection_reticle.tscn" id="2_reticle"]
+
+[sub_resource type="GDScript" id="InitPortrait"]
+script/source = "extends SpineSprite
+
+func _enter_tree():
+    var base = 'res://StS2Mod/trainer/images/locations/rest_site'
+    var atlas = ClassDB.instantiate('SpineAtlasResource')
+    var file = ClassDB.instantiate('SpineSkeletonFileResource')
+    if atlas.load_from_atlas_file(base + '.atlas') != OK or file.load_from_file(base + '.spine-json') != OK:
+        push_error('TrainerMod: missing rest_site assets')
+        return
+    var data = ClassDB.instantiate('SpineSkeletonDataResource')
+    data.set_atlas_res(atlas)
+    data.set_skeleton_file_res(file)
+    set_skeleton_data_res(data)
+"
+
+[sub_resource type="Gradient" id="Contact"]
+offsets = PackedFloat32Array(0, 0.58, 1)
+colors = PackedColorArray(0.055, 0.028, 0.022, 0.73, 0.06, 0.035, 0.029, 0.54, 0.065, 0.04, 0.032, 0)
+
+[sub_resource type="GradientTexture2D" id="Ground"]
+gradient = SubResource("Contact")
+width = 510
+height = 160
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="TrainerRestSite" type="Node2D"]
+scale = Vector2(0.76, 0.76)
+script = ExtResource("1_native")
+
+[node name="SpineSprite" type="SpineSprite" parent="."]
+scale = Vector2(0.505, 0.505)
+
+
+script = SubResource("InitPortrait")
+
+[node name="ContactShadow" type="Sprite2D" parent="."]
+show_behind_parent = true
+position = Vector2(20, 252)
+texture = SubResource("Ground")
+
+[node name="ControlRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="SelectionReticle" parent="ControlRoot" instance=ExtResource("2_reticle")]
+unique_name_in_owner = true
+offset_left = -214.0
+offset_top = -326.0
+offset_right = 281.0
+offset_bottom = 315.0
+
+[node name="Hitbox" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+offset_left = -208.0
+offset_top = -316.0
+offset_right = 271.0
+offset_bottom = 310.0
+
+[node name="ThoughtBubbleRight" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+offset_left = 205.0
+offset_top = -315.0
+offset_right = 205.0
+offset_bottom = -315.0
+mouse_filter = 2
+
+[node name="ThoughtBubbleLeft" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+offset_left = -115.0
+offset_top = -315.0
+offset_right = -115.0
+offset_bottom = -315.0
+mouse_filter = 2

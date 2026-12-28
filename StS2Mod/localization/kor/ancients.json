@@ -20,5 +20,9 @@
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-0r.char": "위대한 건축가시여, 당신에게 배우러 왔습니다.",
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-0r.next": "계속",
   "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-1r.ancient": "고작 초심자에 불과합니다. 아직 자격이 없습니다, 아가씨.",
-  "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-attack": "Both"
+  "THE_ARCHITECT.talk.STS2MOD-SCHOLAR.0-attack": "Both",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-0r.char": "늑대가 여기서 네 냄새를 맡았어. 오는 내내 그 냄새가 났지.",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-0r.next": "계속",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-1r.ancient": "그렇다면 언제 꼬리를 말고 달아나야 할지도 알겠구나.",
+  "THE_ARCHITECT.talk.TRAINERMOD-TRAINER.0-attack": "Both"
 }

@@ -1,0 +1,15 @@
+{
+  "TRAINERMOD-RAT_MODEL.name": "Крыса",
+  "TRAINERMOD-TURTLE_MODEL.name": "Черепаха",
+  "TRAINERMOD-RABBIT_MODEL.name": "Кролик",
+  "TRAINERMOD-STITCHED_MODEL.name": "Сшитый зверь",
+  "TRAINERMOD-FOX_MODEL.name": "Лиса",
+  "TRAINERMOD-LION_MODEL.name": "Лев",
+  "TRAINERMOD-ELEPHANT_MODEL.name": "Слон",
+  "TRAINERMOD-WOLF_MODEL.name": "Волк",
+  "TRAINERMOD-HAWK_MODEL.name": "Ястреб",
+  "TRAINERMOD-BEAR_MODEL.name": "Медведь",
+  "TRAINERMOD-VULTURE_MODEL.name": "Гриф",
+  "TRAINERMOD-BOAR_MODEL.name": "Кабан",
+  "TRAINERMOD-EXPERIMENT_MODEL.name": "Подопытный зверь"
+}

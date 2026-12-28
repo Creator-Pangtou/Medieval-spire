@@ -72,6 +72,8 @@ public sealed class BlackFog : CustomPotionModel
 
     /// <summary>图标：把图放到 images/potions/black_fog.png 即自动生效（缺时回退原版占位图）。</summary>
     public override string? CustomPackedImagePath => "black_fog.png".PotionImagePath();
+    public override string? CustomPackedOutlinePath => "black_fog_outline.png".PotionImagePath();
+    public override string? CustomLargeImagePath => CustomPackedImagePath;
 
     /// <summary>战斗中、且不是 Boss 房才让用（见类注释）。</summary>
     public override bool PassesCustomUsabilityCheck
