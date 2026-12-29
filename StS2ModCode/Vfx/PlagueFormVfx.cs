@@ -28,6 +28,7 @@ internal static class PlagueFormVfx
 
     public static NDemonFormVfx? TryCreate(Creature owner)
     {
+        if (!global::MedievalSpire.CardEffects.Bootstrap.Enabled) return null;
         try
         {
             NDemonFormVfx? vfx = NDemonFormVfx.Create(owner);

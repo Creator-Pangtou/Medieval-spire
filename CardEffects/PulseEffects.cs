@@ -10,6 +10,7 @@ internal static partial class CombatFlourish
 {
     internal static void DrainPulse(Creature owner)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (Position(owner,out var p)) Play(Motif.Drain,p,p,0,1,0,0);
@@ -19,6 +20,7 @@ internal static partial class CombatFlourish
 
     internal static void LockPulse(Creature owner, Creature enemy)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (Position(owner,out var p) && Position(enemy,out var q))
@@ -58,6 +60,7 @@ internal static partial class CombatFlourish
 
     internal static void AuraFlash(Creature owner, CardModel chosen)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (!Position(owner,out var p) || chosen.Portrait is not { } texture) return;

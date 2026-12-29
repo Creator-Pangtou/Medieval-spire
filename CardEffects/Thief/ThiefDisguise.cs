@@ -20,6 +20,7 @@ internal static class Entry
     static readonly ConditionalWeakTable<NCreature, Wardrobe> Active = new();
     internal static void Replay(CardModel card)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             var node = NCombatRoom.Instance?.GetCreatureNode(card.Owner.Creature);
@@ -29,6 +30,7 @@ internal static class Entry
     }
     internal static void Applied(PowerModel power)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (!Wardrobe.Supported) return;

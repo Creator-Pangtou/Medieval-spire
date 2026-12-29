@@ -1,7 +1,7 @@
 {
-  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Древний зверь. 18 ОЗ.\nПосле его действия все ваши [gold]звери[/gold] получают 1 ед. [gold]инстинкта[/gold].",
-  "TRAINERMOD-PTERANODON_ANCIENT.description": "Древний зверь. 15 ОЗ.\nПосле его действия возьмите 2 карты.",
-  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Древний зверь. 30 ОЗ.\nПолучает 1 ед. [gold]инстинкта[/gold] за каждое потерянное ОЗ.",
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Древний [gold]зверь[/gold].\n18 ОЗ.\nПосле его действия все ваши [gold]звери[/gold] получают 1 ед. [gold]инстинкта[/gold].",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "Древний [gold]зверь[/gold].\n15 ОЗ.\nПосле его действия возьмите 2 карты.",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Древний [gold]зверь[/gold].\n30 ОЗ.\nПолучает 1 ед. [gold]инстинкта[/gold] за каждое потерянное ОЗ.",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "Удар",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#Наносит !D! урона.",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "Защита",

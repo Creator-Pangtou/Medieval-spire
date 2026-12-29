@@ -120,6 +120,7 @@ internal static partial class CombatFlourish
 
     internal static void TrailToTool(Vector2? from, MegaCrit.Sts2.Core.Models.CardModel? tool)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (from is not Vector2 p || tool?.Pile?.Type != MegaCrit.Sts2.Core.Entities.Cards.PileType.Hand) return;
@@ -144,6 +145,7 @@ internal static partial class CombatFlourish
 
     internal static void Bind(Creature doll, bool reinforce)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (doll.CombatState is not { } combat || !Position(doll, out var p)) return;
@@ -156,6 +158,7 @@ internal static partial class CombatFlourish
 
     internal static void Transfer(Creature doll, Creature victim, bool curse)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (Position(doll, out var p) && Position(victim, out var q))

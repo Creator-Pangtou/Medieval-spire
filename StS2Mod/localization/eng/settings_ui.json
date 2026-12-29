@@ -1,5 +1,7 @@
 {
   "STS2MOD.mod_title": "Medieval Spire",
+  "STS2MOD-ENABLE_CARD_EFFECTS.title": "Card effects",
+  "STS2MOD-ENABLE_CARD_EFFECTS.hover.desc": "Show visual effects for Medieval Spire cards. Turn off to improve performance. Each player can set this independently.",
   "STS2MOD-CHARACTERS.title": "Character switches",
   "STS2MOD-CHARACTERS.hover.desc": "Unchecked: after a restart, this character, its card pool, cards, relics and potions are no longer registered. Every player's switches must match the host's in multiplayer.",
   "STS2MOD-CHARACTERS_HINT.title": "Unchecked characters are fully removed after a restart: the character, card pool, cards, relics and potions are no longer registered, so they do not appear in character select, random rolls, the compendium or rewards. A few internal powers referenced by other characters' random effects remain registered (they only appear through those random effects, never as selectable character content). Existing saves that use a disabled character may fail to load; re-enable it and restart if needed.",

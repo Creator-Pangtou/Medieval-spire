@@ -35,7 +35,8 @@ internal static class Entry
         public readonly System.Collections.Generic.List<Branch> Branches = new();
         public System.Threading.Tasks.Task Resolution;
         public bool Closed;
-        public Action Refresh;
+        public readonly System.Collections.Generic.Dictionary<Creature, Branch> ByTarget = new();
+        public Action<Creature, bool> AddTarget;
     }
     static readonly ConditionalWeakTable<Creature, Wave> Active = new();
     static readonly System.Collections.Generic.List<Wave> Waves = new();
@@ -45,6 +46,20 @@ internal static class Entry
     {
         var mode = MegaCrit.Sts2.Core.Saves.SaveManager.Instance.PrefsSave.FastMode;
         return mode is MegaCrit.Sts2.Core.Settings.FastModeType.Fast or MegaCrit.Sts2.Core.Settings.FastModeType.Instant ? 2f : 1f;
+    }
+    // Limit only drawing, in real seconds even in fast mode. Tween and impact clocks keep advancing.
+    sealed class PaintBudget(Creature actor)
+    {
+        public readonly bool Lite = actor?.CombatState?.Players.Count > 1;
+        int lastFrame = -1;
+        public bool Due(float seconds)
+        {
+            if (!Lite) return true;
+            int frame = (int)(seconds * 30 + .0001f);
+            if (frame == lastFrame) return false;
+            lastFrame = frame;
+            return true;
+        }
     }
     internal static void Initialize(Harmony h)
     {
@@ -59,7 +74,7 @@ internal static class Entry
     }
     // 只监听这一段疫病伤害的目标。独立作用域保证嵌套伤害不会重复播放。
     static readonly System.Threading.AsyncLocal<TickScope> Pending = new();
-    internal static IDisposable BeginTick(Creature target) => new TickScope(target);
+    internal static IDisposable BeginTick(Creature target) => Bootstrap.Enabled ? new TickScope(target) : null;
     sealed class TickScope : IDisposable
     {
         readonly TickScope previous = Pending.Value;
@@ -94,15 +109,17 @@ internal static class Entry
             room.CombatVfxContainer.AddChild(ink);
             ink.GlobalPosition = node.VfxSpawnPosition;
             float t = 0, s = (.78f + MathF.Min(.42f, MathF.Sqrt(loss) * .08f)) * (target.IsAlive ? 1 : .86f);
-            ink.Draw += () => Rupture(ink, t, s, loss * .61f);
+            var paint = new PaintBudget(target);
+            float duration = .36f / PlaybackRate();
+            ink.Draw += () => Rupture(ink, t, s, loss * .61f, paint.Lite);
             var tween = ink.CreateTween();
-            tween.TweenMethod(Callable.From<float>(v => { t = v; ink.QueueRedraw(); }), 0f, 1f, .36 / PlaybackRate());
+            tween.TweenMethod(Callable.From<float>(v => { t = v; if (paint.Due(v * duration)) ink.QueueRedraw(); }), 0f, 1f, duration);
             tween.TweenCallback(Callable.From(() => ink.QueueFree()));
             GD.Print($"[CyanPlague] rupture hp={loss}");
         }
         catch (Exception e) { ink?.QueueFree(); GD.PushWarning("[CyanPlague] " + e.Message); }
     }
-    static void Rupture(Node2D n, float t, float s, float phase)
+    static void Rupture(Node2D n, float t, float s, float phase, bool lite)
     {
         if (t >= 1) return;
         float a = 1 - t, flash = Sat(1 - t * 4.5f), open = 1 - a * a * a;
@@ -115,7 +132,7 @@ internal static class Entry
             n.DrawCircle(p, r, Ink(a * .76f));
         }
         // Uneven fissures peel away from the center, leaving droplets under gravity.
-        for (int i = 0; i < 13; i++)
+        for (int i = 0; i < (lite ? 7 : 13); i++)
         {
             float z = phase + i * 2.4f, len = (72 + 29 * Sin(i * 15.2f + phase)) * s;
             var d = Vector2.FromAngle(z);
@@ -129,7 +146,7 @@ internal static class Entry
                 float width = (.7f + 6 * f) * s;
                 n.DrawLine(prev, p, Ink(.94f * a), width + 3, true);
                 n.DrawLine(prev, p, Acid(a * a), width, true);
-                if (f > .5f) n.DrawLine(prev, p, new Color(.7f, 1f, .94f, flash), width * .44f, true);
+                if (flash > 0 && f > .5f) n.DrawLine(prev, p, new Color(.7f, 1f, .94f, flash), width * .44f, true);
                 prev = p;
             }
             var drop = d * (len * (.35f + open)) - Vector2.Up * (62 * t * t);
@@ -154,9 +171,13 @@ internal static class Entry
         {
             foreach (var w in Waves)
             {
-                if (!w.Closed) w.Refresh();
-                foreach (var b in w.Branches)
-                    if (b.Target == ____creature && b.Hit < 0 && Amount(b.Target) > b.Initial) Impact(w, b, "bar");
+                if (!w.ByTarget.TryGetValue(____creature, out var b))
+                {
+                    if (w.Closed) continue;
+                    w.AddTarget(____creature, true);
+                    if (!w.ByTarget.TryGetValue(____creature, out b)) continue;
+                }
+                if (b.Hit < 0 && Amount(b.Target) > b.Initial) Impact(w, b, "bar");
             }
         }
         catch (Exception e) { GD.PushWarning("[CyanPlague] " + e.Message); }
@@ -175,6 +196,7 @@ internal static class Entry
     static readonly ConditionalWeakTable<Creature, Shield> Shields = new();
     internal static void Ward(PlagueAuraPower power)
     {
+        if (!Bootstrap.Enabled) return;
         Node2D ink = null;
         try
         {
@@ -196,13 +218,15 @@ internal static class Entry
                 if (Shields.TryGetValue(owner, out var current) && current == ward) Shields.Remove(owner);
             };
             float clock = 0, previous = 0, radius = 150, opacity = 0;
+            var paint = new PaintBudget(owner);
+            float rate = PlaybackRate();
             ink.Draw += () => DrawWard(ward, clock, radius, opacity);
             var tw = ink.CreateTween().SetLoops();
             tw.TweenMethod(Callable.From<float>(t =>
             {
                 try
                 {
-                    float dt = (t >= previous ? t - previous : 10 - previous + t) * PlaybackRate();
+                    float dt = (t >= previous ? t - previous : 10 - previous + t) * rate;
                     previous = t;
                     clock += dt;
                     bool held = owner.IsAlive && owner.Powers.Contains(power);
@@ -213,7 +237,7 @@ internal static class Entry
                     radius = Math.Clamp(MathF.Max(actor.Hitbox.Size.X * .54f, (bottom - top).Length() * .58f), 108, 340) * .8f;
                     ink.GlobalPosition = (top + bottom) * .5f;
                     ward.Pulse = Sat(ward.Pulse - dt * 3.7f);
-                    ink.QueueRedraw();
+                    if (paint.Due(clock / rate)) ink.QueueRedraw();
                 }
                 catch (Exception e) { ink.QueueFree(); GD.PushWarning("[CyanPlague] ward update " + e.Message); }
             }), 0f, 10f, 10);
@@ -264,6 +288,7 @@ internal static class Entry
     }
     internal static void Counter(PowerModel power, Creature target, Creature dealer, ValueProp props)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (target == null || target != power.Owner || dealer == null || dealer.Side != CombatSide.Enemy || !props.IsPoweredAttack()) return;
@@ -283,6 +308,7 @@ internal static class Entry
     }
     internal static void Rain(CardModel card)
     {
+        if (!Bootstrap.Enabled) return;
         Node2D ink = null;
         try
         {
@@ -297,7 +323,9 @@ internal static class Entry
                 PaintRain(ink, size, time);
             };
             var tw = ink.CreateTween();
-            tw.TweenMethod(Callable.From<float>(t => { time = t; ink.QueueRedraw(); }), 0f, 1.85f, 1.85 / PlaybackRate());
+            var paint = new PaintBudget(card.Owner?.Creature);
+            float rate = PlaybackRate();
+            tw.TweenMethod(Callable.From<float>(t => { time = t; if (paint.Due(t / rate)) ink.QueueRedraw(); }), 0f, 1.85f, 1.85 / rate);
             tw.TweenCallback(Callable.From(() => ink.QueueFree()));
             GD.Print("[CyanPlague] healing rain");
         }
@@ -333,6 +361,7 @@ internal static class Entry
 
     internal static void Cast(CardModel card)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             var caster = card.Owner?.Creature;
@@ -367,6 +396,7 @@ internal static class Entry
             float rate = PlaybackRate(), distance = MathF.Max(left, right);
             float speed = MathF.Max(1700f, distance / .46f);
 
+            var paint = new PaintBudget(caster);
             float clock = 0;
             ink = new Node2D { Name = "CyanPlagueCast" };
             room.CombatVfxContainer.AddChild(ink);
@@ -374,13 +404,13 @@ internal static class Entry
             GD.Print($"[CyanPlague] {name} x{rate} source={origin} targets={targets.Length}");
             ink.Draw += () =>
             {
-                Infection(ink, Vector2.Zero, clock + .045f, scale);
-                if (left > 0) Fog(ink, -1, left, clock, scale, clock, speed);
-                if (right > 0) Fog(ink, 1, right, clock, scale, clock, speed);
+                Infection(ink, Vector2.Zero, clock + .045f, scale, paint.Lite);
+                if (left > 0) Fog(ink, -1, left, clock, scale, clock, speed, paint.Lite);
+                if (right > 0) Fog(ink, 1, right, clock, scale, clock, speed, paint.Lite);
                 foreach (var b in targets)
                 {
                     if (b.Hit >= 0 && b.Target.IsAlive)
-                        Infection(ink, b.End, clock - b.Hit + .048f, scale);
+                        Infection(ink, b.End, clock - b.Hit + .048f, scale, paint.Lite);
                 }
             };
             var tw = ink.CreateTween();
@@ -394,7 +424,7 @@ internal static class Entry
                     // Keep contact on the advancing edge, even when Artifact prevents stacks.
                     if (t >= arrival && (Amount(b.Target) > b.Initial || t >= arrival + .055f)) b.Hit = t;
                 }
-                ink.QueueRedraw();
+                if (paint.Due(t / rate)) ink.QueueRedraw();
             }), 0f, 1.14f, 1.14 / rate);
             tw.TweenCallback(Callable.From(() => ink.QueueFree()));
         }
@@ -406,6 +436,7 @@ internal static class Entry
     }
     internal static void Start(Creature source)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             var room = NCombatRoom.Instance;
@@ -417,20 +448,18 @@ internal static class Entry
             if (!GodotObject.IsInstanceValid(node)) return;
             var origin = node.VfxSpawnPosition;
             var ink = new Node2D { Name = "CyanPlagueBurst" };
+            var paint = new PaintBudget(source);
             var w = new Wave { Ink = ink };
             var ends = w.Branches;
-            void Refresh(bool late)
+            void AddTarget(Creature c, bool late)
             {
-                foreach (var c in combat.Creatures)
-                {
-                    if (c == source || c.Side != CombatSide.Enemy || !c.IsAlive || ends.Any(b => b.Target == c)) continue;
-                    var b = new Branch { Target = c, Initial = late ? 0 : Amount(c), Late = late, Born = w.Time };
-                    ends.Add(b);
-                    if (late) GD.Print("[CyanPlague] late target added");
-                }
+                if (c == source || c.Side != CombatSide.Enemy || !c.IsAlive || c.CombatState != combat || w.ByTarget.ContainsKey(c)) return;
+                var b = new Branch { Target = c, Initial = late ? 0 : Amount(c), Late = late, Born = w.Time };
+                w.ByTarget.Add(c, b);
+                ends.Add(b);
             }
-            Refresh(false);
-            w.Refresh = () => Refresh(true);
+            foreach (var c in combat.Creatures) AddTarget(c, false);
+            w.AddTarget = AddTarget;
             room.CombatVfxContainer.AddChild(ink);
             ink.GlobalPosition = origin;
             ink.TreeExiting += () =>
@@ -445,7 +474,7 @@ internal static class Entry
             ink.Draw += () =>
             {
                 if (ends.Count == 0 || !ends.Any(b => b.Located)) return;
-                Infection(ink, Vector2.Zero, w.Time * rate + .045f, scale);
+                Infection(ink, Vector2.Zero, w.Time * rate + .045f, scale, paint.Lite);
                 foreach (var b in ends)
                 {
                     if (!b.Target.IsAlive || !b.Located) continue;
@@ -458,10 +487,10 @@ internal static class Entry
                     {
                         float travel = MathF.Max(.04f, MathF.Min(.19f, x / 1600f));
                         float moving = MathF.Max(0, (w.Time - MathF.Max(b.Born, b.Hit - travel / rate)) * rate);
-                        if (x > 0) Fog(ink, b.End.X < 0 ? -1 : 1, x, .035f + moving, scale, moving, x / travel);
+                        if (x > 0) Fog(ink, b.End.X < 0 ? -1 : 1, x, .035f + moving, scale, moving, x / travel, paint.Lite);
                     }
-                    else if (!b.Late && x > 0) Fog(ink, b.End.X < 0 ? -1 : 1, x, phase, scale, w.Time * rate);
-                    if (b.Hit >= 0 && age >= 0) Infection(ink, b.End, age + .048f, scale);
+                    else if (!b.Late && x > 0) Fog(ink, b.End.X < 0 ? -1 : 1, x, phase, scale, w.Time * rate, 1370f, paint.Lite);
+                    if (b.Hit >= 0 && age >= 0) Infection(ink, b.End, age + .048f, scale, paint.Lite);
                 }
             };
             var tween = ink.CreateTween();
@@ -471,7 +500,7 @@ internal static class Entry
                 if (source.IsAlive) { ink.QueueFree(); return; }
                 if (!w.Closed)
                 {
-                    w.Refresh();
+                    foreach (var c in combat.Creatures) AddTarget(c, true);
                     if (w.Resolution?.IsCompleted == true || t > 8f) w.Closed = true;
                 }
                 foreach (var b in ends)
@@ -503,7 +532,7 @@ internal static class Entry
                 {
                     ink.QueueFree(); return;
                 }
-                ink.QueueRedraw();
+                if (paint.Due(t)) ink.QueueRedraw();
             }), 0f, 11f, 11);
             tween.TweenCallback(Callable.From(() => ink.QueueFree()));
         }
@@ -514,10 +543,12 @@ internal static class Entry
     static Color Ink(float a) => new(.002f, .053f, .074f, a);
     static Color Acid(float a) => new(.015f, .95f, .81f, a);
     static Color Mist(float a) => new(.004f, .54f, .56f, a);
-    static void Fog(Node2D n, int dir, float length, float t, float s, float clock, float velocity = 1370f)
+    static void Fog(Node2D n, int dir, float length, float t, float s, float clock, float velocity, bool lite)
     {
         // A single front crosses all enemies on this side. Each section lingers locally.
-        int steps = (int)MathF.Ceiling(length / 15);
+        bool trailDone = (t - .035f) * velocity > length + 32 + 320 + 48 + 13;
+        if (trailDone && t >= .605f + length / velocity) return;
+        int steps = (int)MathF.Ceiling(length / (lite ? 26 : 15));
         for (int pass = 0; pass < 2; pass++)
             for (int j = 0; j <= steps; j++)
             {
@@ -543,11 +574,12 @@ internal static class Entry
                     n.DrawCircle(m, 1 + .85f * w, Acid(a * .88f));
                 }
             }
-        for (int lane = 0; lane < 7; lane++)
+        if (trailDone) return;
+        for (int lane = 0; lane < 7; lane += lite ? 3 : 1)
         {
             float h = lane - 3, lead = (t - .035f) * velocity - 16 * MathF.Abs(h) + 13 * Sin(clock * 15 + lane);
             Vector2 last = default;
-            for (int i = 0; i <= 32; i++)
+            for (int i = 0; i <= 32; i += lite ? 2 : 1)
             {
                 float x = lead - i * 10;
                 if (x < 0) break;
@@ -566,11 +598,11 @@ internal static class Entry
             }
         }
     }
-    static void Infection(Node2D n, Vector2 center, float age, float s)
+    static void Infection(Node2D n, Vector2 center, float age, float s, bool lite)
     {
         if (age < 0 || age >= .56f) return;
         float u = age / .56f, a = Sat(u * 10) * Sat((1 - u) * 1.65f);
-        for (int j = 0; j < 20; j++)
+        for (int j = 0; j < (lite ? 12 : 20); j++)
         {
             float z = j * 2.4f;
             var p = center + new Vector2(43 * Sin(z + u) * (.45f + u), 40 * Sin(z * 3) - u * 59 + 17) * s;
@@ -579,7 +611,7 @@ internal static class Entry
             n.DrawCircle(p, r, Ink(.65f * a));
             n.DrawCircle(p, r * .64f, Mist(.13f * a));
         }
-        for (int j = 0; j < 11; j++)
+        for (int j = 0; j < (lite ? 6 : 11); j++)
         {
             float z = j * 7.1f;
             var p = center + new Vector2(33 * Sin(z), 22);

@@ -30,6 +30,7 @@ internal static class Entry
     }
     internal static void Toll()
     {
+        if (!Bootstrap.Enabled) return;
         try { new GreatBell().Play(Fast); }
         catch (Exception e) { GD.PushWarning("[BardCoda] bell " + e.Message); }
     }
@@ -48,6 +49,7 @@ internal static class Entry
     }
     internal static void Finale(CardModel card)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (card is FinalNote or Accent)

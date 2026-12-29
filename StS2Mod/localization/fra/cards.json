@@ -1,7 +1,7 @@
 {
-  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Bête antique. 18 PV.\nAprès son action, toutes vos [gold]bêtes[/gold] gagnent 1 point d’[gold]Instinct[/gold].",
-  "TRAINERMOD-PTERANODON_ANCIENT.description": "Bête antique. 15 PV.\nAprès son action, piochez 2 cartes.",
-  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Bête antique. 30 PV.\nGagne 1 point d’[gold]Instinct[/gold] par PV perdu.",
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "[gold]Bête[/gold] antique.\n18 PV.\nAprès son action, toutes vos [gold]bêtes[/gold] gagnent 1 point d’[gold]Instinct[/gold].",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "[gold]Bête[/gold] antique.\n15 PV.\nAprès son action, piochez 2 cartes.",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "[gold]Bête[/gold] antique.\n30 PV.\nGagne 1 point d’[gold]Instinct[/gold] par PV perdu.",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "Frappe",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#Infligez !D! dégâts.",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "Défense",

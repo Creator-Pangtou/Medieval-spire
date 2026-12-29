@@ -41,6 +41,7 @@ public partial class DivineWingsVfx : Node2D
 
     public static DivineWingsVfx? TryCreate(DivineFormPower power)
     {
+        if (!global::MedievalSpire.CardEffects.Bootstrap.Enabled) return null;
         try
         {
             Creature? owner = power.Owner;

@@ -1,7 +1,7 @@
 {
-  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Fera Ancestral. 18 PV.\nApós agir, todas as suas [gold]Feras[/gold] ganham 1 de [gold]Instinto[/gold].",
-  "TRAINERMOD-PTERANODON_ANCIENT.description": "Fera Ancestral. 15 PV.\nApós agir, compre 2 cartas.",
-  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Fera Ancestral. 30 PV.\nGanha 1 de [gold]Instinto[/gold] por PV perdido.",
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "[gold]Fera[/gold] Ancestral.\n18 PV.\nApós agir, todas as suas [gold]Feras[/gold] ganham 1 de [gold]Instinto[/gold].",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "[gold]Fera[/gold] Ancestral.\n15 PV.\nApós agir, compre 2 cartas.",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "[gold]Fera[/gold] Ancestral.\n30 PV.\nGanha 1 de [gold]Instinto[/gold] por PV perdido.",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "Golpe",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#Cause !D! de dano.",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "Defesa",

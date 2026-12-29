@@ -44,6 +44,7 @@ internal sealed class CoinShotVfx(Creature source, Creature target, int count) :
 
     private void Start()
     {
+        if (!global::MedievalSpire.CardEffects.Bootstrap.Enabled) return;
         if (NCombatRoom.Instance?.CombatVfxContainer is not { } parent || !parent.IsInsideTree()
             || source.GetCreatureNode() is not { } caster || target.GetCreatureNode() is not { } enemy) return;
         for (int i=0; i<16; i++) Load("spin"+i);

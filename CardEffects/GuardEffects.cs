@@ -22,6 +22,7 @@ internal static partial class CombatFlourish
 
     internal static void Clot(Creature owner,decimal gained)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (!Position(owner,out var p)) return;
@@ -39,6 +40,7 @@ internal static partial class CombatFlourish
 
     internal static void Drowse(Creature enemy)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             var node=NCombatRoom.Instance?.GetCreatureNode(enemy);
@@ -74,6 +76,7 @@ internal static partial class CombatFlourish
 
     internal static Action? ShadowFromDiscard(CardModel card)
     {
+        if (!Bootstrap.Enabled) return null;
         try
         {
             var room=NCombatRoom.Instance;

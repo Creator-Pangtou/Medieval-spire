@@ -76,7 +76,7 @@ internal sealed class FinalityVfx : IDisposable
         {
             var mode = SaveManager.Instance.PrefsSave.FastMode;
             if (mode == FastModeType.Instant) return null;
-            if (NCombatRoom.Instance is { } room && room.CombatVfxContainer.IsInsideTree())
+            if (global::MedievalSpire.CardEffects.Bootstrap.Enabled && NCombatRoom.Instance is { } room && room.CombatVfxContainer.IsInsideTree())
             {
                 effect = new FinalityVfx();
                 effect.Start(room, targets, all, mode == FastModeType.Fast ? FinalityArt.Fast : FinalityArt.Normal);

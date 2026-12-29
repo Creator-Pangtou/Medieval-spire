@@ -36,6 +36,9 @@ namespace StS2Mod.ThiefCode.Config;
 /// </summary>
 internal partial class ThiefConfig : SimpleModConfig
 {
+    // Local presentation only. Never include this in character registration or combat decisions.
+    public static bool EnableCardEffects { get; set; } = true;
+
     /// <summary>被屏蔽的角色 entry（逗号分隔）。空 = 全允许。</summary>
     [ConfigHideInUI]
     public static string DisabledCharacters { get; set; } = "";
@@ -263,7 +266,12 @@ internal partial class ThiefConfig : SimpleModConfig
             //先播默认屏蔽表（第三方角色默认不勾选；新装的角色 mod 也一样），再按结果建行 —— 首次进设置页看到的就是默认态。
             EnsureDefaultBlocklist();
 
-            //本模组四个角色的开关（2026-11-25 待办；见 CharacterToggles 的注释）。
+            var effects = typeof(ThiefConfig).GetProperty(nameof(EnableCardEffects))!;
+            var effectsRow = new NConfigOptionRow(ModPrefix, effects.Name,
+                CreateRawLabelControl(GetLabelText(effects.Name), 20), CreateRawTickboxControl(effects));
+            effectsRow.AddCustomHoverTip(null, ModPrefix + "ENABLE_CARD_EFFECTS.hover.desc");
+            optionContainer.AddChild(effectsRow);
+
             SetupCharacterToggleUI(optionContainer);
 
             optionContainer.AddChild(CreateSectionHeader("StealSources"));            // STS2MOD-STEAL_SOURCES.title

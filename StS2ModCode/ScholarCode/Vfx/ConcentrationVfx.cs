@@ -31,6 +31,7 @@ internal sealed partial class ConcentrationVfx : Node2D
 
     internal static void Attach(Sprite2D sprite, Func<int?> frame, Func<Vector2?> orb, bool fast)
     {
+        if (!global::MedievalSpire.CardEffects.Bootstrap.Enabled) return;
         var fx = new ConcentrationVfx
         {
             _sprite = sprite, _frame = frame, _orb = orb, _speed = fast ? 1.65f : 1f,

@@ -1,7 +1,7 @@
 {
-  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Bestia ancestral. 18 PV.\nTras actuar, todas tus [gold]bestias[/gold] ganan 1 de [gold]Instinto[/gold].",
-  "TRAINERMOD-PTERANODON_ANCIENT.description": "Bestia ancestral. 15 PV.\nTras actuar, roba 2 cartas.",
-  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Bestia ancestral. 30 PV.\nGana 1 de [gold]Instinto[/gold] por cada PV perdido.",
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "[gold]Bestia[/gold] ancestral.\n18 PV.\nTras actuar, todas tus [gold]bestias[/gold] ganan 1 de [gold]Instinto[/gold].",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "[gold]Bestia[/gold] ancestral.\n15 PV.\nTras actuar, roba 2 cartas.",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "[gold]Bestia[/gold] ancestral.\n30 PV.\nGana 1 de [gold]Instinto[/gold] por cada PV perdido.",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "Golpe",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#Infliges !D! de daño.",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "Defensa",

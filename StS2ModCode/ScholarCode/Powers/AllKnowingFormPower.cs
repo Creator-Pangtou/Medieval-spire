@@ -49,7 +49,7 @@ public sealed class AllKnowingFormPower : ScholarPower
         try
         {
             var owner = Owner;
-            if (!Godot.GodotObject.IsInstanceValid(_orbit) &&
+            if (global::MedievalSpire.CardEffects.Bootstrap.Enabled && !Godot.GodotObject.IsInstanceValid(_orbit) &&
                 owner.GetCreatureNode()?.Visuals is { } visuals)
             {
                 var center = visuals.ToLocal(visuals.VfxSpawnPosition.GlobalPosition);

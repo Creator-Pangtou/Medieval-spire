@@ -21,7 +21,7 @@ internal static class NeedleVolleyVfx
         Node2D? layer = null;
         try
         {
-            if (NCombatRoom.Instance?.CombatVfxContainer is { } container && caster.GetCreatureNode() is { } source)
+            if (global::MedievalSpire.CardEffects.Bootstrap.Enabled && NCombatRoom.Instance?.CombatVfxContainer is { } container && caster.GetCreatureNode() is { } source)
             {
                 var mode = SaveManager.Instance.PrefsSave.FastMode;
                 float flight = mode == FastModeType.Normal ? Flight : FastFlight;

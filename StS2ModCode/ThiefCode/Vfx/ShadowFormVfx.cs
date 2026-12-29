@@ -56,6 +56,7 @@ public partial class ShadowFormVfx : Node2D
 
     public static ShadowFormVfx? TryCreate(ShadowFormPower power)
     {
+        if (!global::MedievalSpire.CardEffects.Bootstrap.Enabled) return null;
         try
         {
             Creature? owner = power.Owner;

@@ -1,5 +1,7 @@
 {
   "STS2MOD.mod_title": "Medieval Spire",
+  "STS2MOD-ENABLE_CARD_EFFECTS.title": "Effets visuels des cartes",
+  "STS2MOD-ENABLE_CARD_EFFECTS.hover.desc": "Affiche les effets visuels des cartes de Medieval Spire. Désactivez-les pour améliorer les performances. Chaque joueur peut choisir son propre réglage.",
   "STS2MOD-CHARACTERS.title": "Activation des personnages",
   "STS2MOD-CHARACTERS.hover.desc": "Décoché : après un redémarrage, ce personnage, sa réserve de cartes, ses cartes, ses reliques et ses potions ne sont plus enregistrés. En multijoueur, les interrupteurs de chaque joueur doivent correspondre à ceux de l'hôte.",
   "STS2MOD-CHARACTERS_HINT.title": "Les personnages décochés sont entièrement retirés après un redémarrage : le personnage, sa réserve de cartes, ses cartes, ses reliques et ses potions ne sont plus enregistrés, ils n'apparaissent donc plus dans la sélection de personnage, les tirages aléatoires, le Compendium ou les récompenses. Quelques pouvoirs internes référencés par les effets aléatoires d'autres personnages restent enregistrés (ils n'apparaissent que par ces effets aléatoires, jamais comme contenu de personnage sélectionnable). Les sauvegardes existantes qui utilisent un personnage désactivé peuvent ne pas se charger ; réactivez-le et redémarrez si nécessaire.",

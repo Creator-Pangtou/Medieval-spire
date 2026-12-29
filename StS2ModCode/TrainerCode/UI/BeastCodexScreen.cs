@@ -203,8 +203,8 @@ internal sealed partial class BeastCodexScreen : Control
         var choices = BoneWhistle.Choices.OrderBy(c =>
             (BoneWhistle.TierMask(1) & c.Bit) != 0 ? 1 :
             (BoneWhistle.TierMask(4) & c.Bit) != 0 ? 2 :
-            (BoneWhistle.TierMask(7) & c.Bit) != 0 ? 3 : 0).Select(Recruit).ToList();
-        void AddEntry(Entry choice)
+            (BoneWhistle.TierMask(7) & c.Bit) != 0 ? 3 : 0).Select(Recruit).Concat(AncientForm.All.Select(Ancient)).ToList();
+        foreach (var choice in choices)
         {
             var button = MakeButton(choice.Title.GetRawText(), () => Select(choice), 22);
             button.ToggleMode = true;
@@ -214,13 +214,6 @@ internal sealed partial class BeastCodexScreen : Control
             roster.Add(choice, button);
             AttachTips(button, () => choice);
         }
-        foreach (var choice in choices) AddEntry(choice);
-        var header = new Label { Text = Text("ancient"), Modulate = new Color("ffda72"),
-            HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new(0, 44) };
-        if (font != null) header.AddThemeFontOverride("font", font);
-        header.AddThemeFontSizeOverride("font_size", 22);
-        list.AddChild(header);
-        foreach (var form in AncientForm.All) AddEntry(Ancient(form));
         Select(choices[0]);
         animations[0].GrabFocus();
     }

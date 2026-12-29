@@ -23,6 +23,7 @@ internal static partial class CombatFlourish
 
     internal static void PulseHeart(Creature actor,bool plague)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if(!Position(actor,out var p))return;
@@ -63,6 +64,7 @@ internal static partial class CombatFlourish
 
     internal static void SpendCoin(CardModel card,int index)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             var room=NCombatRoom.Instance;
@@ -164,6 +166,7 @@ internal static partial class CombatFlourish
 
     internal static void MirrorCopy(Creature actor)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             var room=NCombatRoom.Instance;

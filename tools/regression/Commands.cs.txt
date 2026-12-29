@@ -557,6 +557,122 @@ class Probe
         return false;
     }
 
+    static readonly List<decimal> undulationBlocks = new();
+    static TaskCompletionSource<decimal> blockGate;
+    static bool HoldBlock(decimal __1, ValueProp __2, bool __4, ref Task<decimal> __result)
+    {
+        if (!__4 || !__2.HasFlag(ValueProp.Unpowered)) throw new Exception("Wrong Undulation block flags");
+        undulationBlocks.Add(__1);
+        __result = blockGate?.Task ?? Task.FromResult(__1);
+        return false;
+    }
+
+    static bool TestGain(decimal __0, Player __1, ref Task __result)
+    {
+        __1.PlayerCombatState.GainEnergy(__0);
+        __result = Task.CompletedTask;
+        return false;
+    }
+
+    static void VerifyCardEffects()
+    {
+        var assembly = typeof(StrikeTrainer).Assembly;
+        var setting = assembly.GetType("StS2Mod.ThiefCode.Config.ThiefConfig", true).GetProperty("EnableCardEffects");
+        var filter = AccessTools.Method(assembly.GetType("MedievalSpire.CardEffects.Bootstrap", true), "FilterHit");
+        var tick = AccessTools.Method(assembly.GetType("MedievalSpire.CardEffects.CyanPlague.Entry", true), "BeginTick");
+        var attack = New<MegaCrit.Sts2.Core.Commands.Builders.AttackCommand>();
+        var card = New<StrikeTrainer>();
+        Field(attack, "<ModelSource>k__BackingField", card);
+        attack.WithHitFx("slash", "hit", "temp");
+        Check((bool)setting.GetValue(null), "Card effects default to on");
+        try
+        {
+            setting.SetValue(null, false);
+            filter.Invoke(null, new object[] { attack });
+            Check(attack.HitVfx == null && attack.HitSfx == "hit" && attack.TmpHitSfx == "temp", "Card effects off preserves hit sounds");
+            Check(tick.Invoke(null, new object[] { null }) == null, "Disabled plague visuals skip HP subscription");
+            Field(attack, "<ModelSource>k__BackingField", New<MegaCrit.Sts2.Core.Models.Cards.StrikeIronclad>());
+            attack.WithHitFx("slash");
+            filter.Invoke(null, new object[] { attack });
+            Check(attack.HitVfx == "slash", "Vanilla attacks keep their effects");
+            setting.SetValue(null, true);
+            Field(attack, "<ModelSource>k__BackingField", card);
+            filter.Invoke(null, new object[] { attack });
+            Check(attack.HitVfx == "slash", "Re-enabling restores subsequent card effects");
+        }
+        finally { setting.SetValue(null, true); }
+    }
+
+    static void VerifyUndulation()
+    {
+        var hooks = new Harmony("test.undulation");
+        var owner = New<Player>();
+        var body = new Creature(owner, 60, 60);
+        Field(owner, "<Creature>k__BackingField", body);
+        var state = New<PlayerCombatState>();
+        Field(state, "_player", owner);
+        Field(owner, "<PlayerCombatState>k__BackingField", state);
+        var power = New<StS2Mod.BardCode.Powers.UndulationPower>();
+        Field(power, "<IsMutable>k__BackingField", true);
+        Field(power, "_owner", body);
+        Field(power, "_amount", 1);
+        ((List<PowerModel>)body.Powers).Add(power);
+        var card = New<StrikeTrainer>();
+        Field(card, "<IsMutable>k__BackingField", true);
+        Field(card, "_owner", owner);
+        var block = AccessTools.Method(typeof(CreatureCmd), "GainBlock",
+            new[] {typeof(Creature), typeof(decimal), typeof(ValueProp), typeof(CardPlay), typeof(bool)});
+        var gain = AccessTools.Method(typeof(PlayerCmd), "GainEnergy");
+        var ending = AccessTools.PropertyGetter(typeof(CombatManager), "IsEnding");
+        try
+        {
+            hooks.Patch(block, prefix: new HarmonyMethod(typeof(Probe), nameof(HoldBlock)));
+            hooks.Patch(gain, prefix: new HarmonyMethod(typeof(Probe), nameof(TestGain)));
+            hooks.Patch(ending, prefix: new HarmonyMethod(typeof(Probe), nameof(NotEnding)));
+            hooks.CreateClassProcessor(power.GetType().Assembly.GetType("StS2Mod.BardCode.Patches.UndulationEnergyPatch", true)).Patch();
+            state.Energy = 3;
+            power.AfterApplied(null, null).GetAwaiter().GetResult();
+            blockGate = new TaskCompletionSource<decimal>();
+            var spending = PlayerCmd.LoseEnergy(2, owner);
+            Check(!spending.IsCompleted && undulationBlocks.SequenceEqual(new decimal[] {1}), "Energy loss waits for one Undulation block per change");
+            Field(power, "_amount", 2);
+            var nested = PlayerCmd.GainEnergy(3, owner);
+            Check(nested.IsCompletedSuccessfully && undulationBlocks.Count == 1, "Nested gain queues without self-wait");
+            Field(power, "_amount", 3);
+            blockGate.SetResult(1);
+            spending.GetAwaiter().GetResult();
+            blockGate = null;
+            Check(undulationBlocks.SequenceEqual(new decimal[] {1,2}), "Nested block preserves stacks at energy change");
+            PlayerCmd.GainEnergy(1, owner).GetAwaiter().GetResult();
+            Check(undulationBlocks.Count == 3, "Gain command drains before returning");
+            state.LoseEnergy(1);
+            power.AfterEnergySpent(card, 1).GetAwaiter().GetResult();
+            state.Energy = 3;
+            power.AfterEnergyReset(owner).GetAwaiter().GetResult();
+            state.Energy = 3;
+            power.AfterEnergyReset(owner).GetAwaiter().GetResult();
+            Check(undulationBlocks.SequenceEqual(new decimal[] {1,2,3,3,3}), "Spend and reset count actual changes only");
+            state.GainEnergy(1);
+            power.AfterRemoved(body).GetAwaiter().GetResult();
+            state.GainEnergy(1);
+            power.AfterEnergyReset(owner).GetAwaiter().GetResult();
+            Check(undulationBlocks.Count == 5, "Undulation clears queued changes and unsubscribes");
+            power.AfterApplied(null, null).GetAwaiter().GetResult();
+            state.GainEnergy(1);
+            power.AfterEnergyReset(player).GetAwaiter().GetResult();
+            Check(undulationBlocks.Count == 5, "Teammate reset cannot flush another player's block");
+            power.AfterCombatEnd(null).GetAwaiter().GetResult();
+            state.GainEnergy(1);
+            power.AfterEnergyReset(owner).GetAwaiter().GetResult();
+            Check(undulationBlocks.Count == 5, "Combat end clears and detaches Undulation without removal");
+        }
+        finally
+        {
+            foreach (var method in hooks.GetPatchedMethods().ToList())
+                hooks.Unpatch(method, HarmonyPatchType.All, hooks.Id);
+        }
+    }
+
     static void VerifyBeastCompatibility()
     {
         var hooks = new Harmony("test.beast.compat");
@@ -853,6 +969,8 @@ class Probe
         VerifyNewBeasts();
         VerifyBeastCompatibility();
         VerifyBeastCodex();
+        VerifyUndulation();
+        VerifyCardEffects();
         h.Unpatch(AccessTools.Method(Assembly.Load("sts2").GetType("MegaCrit.Sts2.Core.Nodes.Combat.NMouseCardPlay"), "_Input"), HarmonyPatchType.Prefix, "StS2Mod");
         Run(true, "CommandDropInput.Prefix=0/1");
         Check(true, "self-check detects deliberately removed hook");

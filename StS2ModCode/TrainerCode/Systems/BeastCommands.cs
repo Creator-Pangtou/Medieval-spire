@@ -109,7 +109,11 @@ public static class BeastCommands
     private static async Task Refund(Player owner, Creature beast, TrainerCommandCard card, int spent, int stars)
     {
         if (owner.PlayerCombatState is not { } state) return;
-        if (spent > 0) state.GainEnergy(spent);
+        if (spent > 0)
+        {
+            state.GainEnergy(spent);
+            await global::StS2Mod.BardCode.Powers.UndulationPower.Settle(owner);
+        }
         if (stars > 0) state.GainStars(stars);
         Patches.CommandDiagnostics.Trace(card, $"rollback energy={spent} stars={stars}", beast, warning: true);
         if (card.Pile == state.Hand || card.HasBeenRemovedFromState || owner.Creature.IsDead ||

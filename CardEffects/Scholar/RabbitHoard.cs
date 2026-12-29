@@ -49,6 +49,7 @@ internal static class Entry
     }
     internal static void Generated(CardModel src, CardModel card)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (NCombatRoom.Instance?.Ui.Hand.GetCardHolder(src) is NHandCardHolder h && Live(h))
@@ -65,6 +66,7 @@ internal static class Entry
     }
     static void InHand(NCard card, NHandCardHolder __result)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (card?.Model == null || !Copies.TryGetValue(card.Model, out var src) || !Live(__result)) return;
@@ -88,6 +90,7 @@ internal static class Entry
     }
     static void Flying(NCardFlyVfx __instance, NCard ____card, Vector2 ____endPos, float ____duration, float ____speed, float ____accel)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             var model = ____card?.Model;

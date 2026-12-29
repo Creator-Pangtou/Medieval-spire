@@ -67,6 +67,7 @@ internal static class AuraRingVfx
     /// <summary>在角色中心放一次金色的扩散圆环。任何异常都吞掉——表现层不能影响战斗流程。</summary>
     public static void Show(Player? player)
     {
+        if (!global::MedievalSpire.CardEffects.Bootstrap.Enabled) return;
         try
         {
             if (player?.Creature is not { } creature) return;

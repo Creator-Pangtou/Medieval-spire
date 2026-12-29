@@ -1,7 +1,7 @@
 {
-  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "古代の獣。HP18。\n行動後、あなたのすべての[gold]獣[/gold]が[gold]本能[/gold]を1得る。",
-  "TRAINERMOD-PTERANODON_ANCIENT.description": "古代の獣。HP15。\n行動後、カードを2枚引く。",
-  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "古代の獣。HP30。\nHPを1失うごとに[gold]本能[/gold]を1得る。",
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "古代の[gold]獣[/gold]。\nHP18。\n行動後、あなたのすべての[gold]獣[/gold]が[gold]本能[/gold]を1得る。",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "古代の[gold]獣[/gold]。\nHP15。\n行動後、カードを2枚引く。",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "古代の[gold]獣[/gold]。\nHP30。\nHPを1失うごとに[gold]本能[/gold]を1得る。",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "ストライク",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#!D!ダメージを与える。",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "防御",

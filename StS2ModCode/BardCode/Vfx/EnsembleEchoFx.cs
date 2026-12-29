@@ -63,6 +63,7 @@ public partial class EnsembleEchoFx : Node2D
     /// <summary>由 BardEnsemblePower.AfterApplied 调用；非本地玩家/战斗外/节点未就绪时返回 null。</summary>
     public static EnsembleEchoFx? TryCreate(Creature creature)
     {
+        if (!global::MedievalSpire.CardEffects.Bootstrap.Enabled) return null;
         try
         {
             if (creature.Player is null || !LocalContext.IsMe(creature.Player))

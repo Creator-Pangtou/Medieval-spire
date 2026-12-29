@@ -18,6 +18,7 @@ internal static partial class CombatFlourish
     // Bounty is a deferred reward. Match PlayerCmd.GainGold without crediting gold here.
     internal static void Bounty(Creature victim, Creature killer, decimal amount)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (amount <= 0) return;
@@ -34,6 +35,7 @@ internal static partial class CombatFlourish
 
     internal static void Payout(Vector2? from, Creature owner, decimal gold)
     {
+        if (!Bootstrap.Enabled) return;
         try
         {
             if (gold>0 && from is Vector2 p && Position(owner,out var to))

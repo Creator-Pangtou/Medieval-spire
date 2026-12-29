@@ -34,7 +34,7 @@ internal static class CurtainCallVfx
         Node2D? layer = null;
         try
         {
-            if (NCombatRoom.Instance?.CombatVfxContainer is { } parent)
+            if (global::MedievalSpire.CardEffects.Bootstrap.Enabled && NCombatRoom.Instance?.CombatVfxContainer is { } parent)
             {
                 var mode = SaveManager.Instance.PrefsSave.FastMode;
                 float lead = mode == FastModeType.Instant ? 0 : mode == FastModeType.Fast ? fast : normal;

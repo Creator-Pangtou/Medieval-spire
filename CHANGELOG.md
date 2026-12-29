@@ -1,5 +1,31 @@
 # 更新日志 / Changelog
 
+## v6.1.2
+
+• 改进吟游诗人「跌宕起伏」的格挡结算。连续改变能量时，按每次变化时的层数依次结算格挡。
+• 新增「卡牌特效」开关，默认开启。关闭可减轻画面卡顿，联机时每位玩家可以独立设置。
+
+• Improved block resolution for the Bard’s Undulation. Each Energy change now grants Block in order, using the stack count at the time of that change.
+• Added a Card Effects toggle, enabled by default. Turn it off to reduce stuttering. Each player can choose independently in multiplayer.
+
+## v6.1.1
+
+驯兽师
+• 重做「原始野性」。现在消耗 2 点能量，升级后在战斗开始时触发。将己方最靠前的存活野兽随机替换为异特龙、翼龙或梁龙，保留原有特性、指令、本能和生命上限加成。
+• 三只恐龙已加入野兽图鉴，与其他野兽一起展示。调整了翼龙和梁龙的预览位置。
+• 「隔岸观火」改为 2 费，升级后为 1 费，移除升级后的固有。
+• 修复「死亡陷阱」首次施加的虚弱过早衰减、施加指令后漏判空手，以及「追逐不休」抽到「侧翼」时结算中断的问题。
+
+更新六个角色的药水图标或描边。
+
+The Tamer
+• Reworked Primal Wildness. It costs 2 Energy and triggers at the start of combat when upgraded. It transforms your frontmost living Beast into a random Allosaurus, Pteranodon or Diplodocus, keeping its traits, Command, Instinct and Max HP bonuses.
+• All three dinosaurs now appear alongside the other Beasts in the Beast Codex. Adjusted the framing for Pteranodon and Diplodocus.
+• Safe Distance now costs 2 Energy (1 upgraded). Upgrading it no longer grants Innate.
+• Fixed Weak wearing off too early on Death Trap’s first application, missed empty-hand triggers after assigning a Command, and Relentless Pursuit being interrupted when it drew Flank.
+
+Updated potion icons or outlines for all six characters.
+
 ## v6.1.0
 
 新增野兽图鉴，可查看野兽特性、播放动画，切换实验兽的三种形态。

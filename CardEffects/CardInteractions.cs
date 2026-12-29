@@ -23,7 +23,7 @@ internal static partial class CombatFlourish
     {
         var (fast,normal)=FlourishArt.Timing(kind,false);
         Action? land=null;
-        try { land=start(Quick ? fast : normal); }
+        try { if (Bootstrap.Enabled) land=start(Quick ? fast : normal); }
         catch(Exception e) { GD.PushWarning("[CardEffects] " + e.Message); }
         await Cmd.CustomScaledWait(fast,normal);
         land?.Invoke();
@@ -105,7 +105,7 @@ internal static partial class CombatFlourish
     {
         try
         {
-            if (__0?.Model is not { } card || !Scores.Remove(card)) return;
+            if (__0?.Model is not { } card || !Scores.Remove(card) || !Bootstrap.Enabled) return;
             var room=NCombatRoom.Instance;
             if(room==null || !Position(card.Owner.Creature,out var caster)) return;
             var ui=room.Ui;

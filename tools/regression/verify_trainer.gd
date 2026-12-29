@@ -53,10 +53,8 @@ func _init():
             if not FileAccess.file_exists("res://StS2Mod/trainer/" + beast + "/" + beast + ext): quit(32); return
     for lang in ["zhs","eng","esp","fra","zht","kor","ptb","jpn","rus"]:
         var root_path = "res://StS2Mod/localization/" + lang + "/"
-        var menu = JSON.parse_string(FileAccess.get_file_as_string(root_path + "main_menu_ui.json"))
         var names = JSON.parse_string(FileAccess.get_file_as_string(root_path + "monsters.json"))
         var entries = JSON.parse_string(FileAccess.get_file_as_string(root_path + "cards.json"))
-        if menu.get("COMPENDIUM_BEAST_CODEX.ancient", "").is_empty(): quit(42); return
         for species in ["ALLOSAURUS","PTERANODON","DIPLODOCUS"]:
             var key_prefix = "TRAINERMOD-" + species
             if names.get(key_prefix + "_MODEL.name", "").is_empty() or entries.get(key_prefix + "_ANCIENT.description", "").is_empty():

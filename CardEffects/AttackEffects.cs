@@ -18,6 +18,7 @@ internal static class AttackEffects
     {
         attack.WithAttackerFx(() =>
         {
+            if (!Bootstrap.Enabled) return null;
             try
             {
                 if (target != null) start(attack, [target]);
@@ -43,14 +44,14 @@ internal static class AttackEffects
         var targets = new List<Creature>();
         attack.WithHitVfxNode(target =>
         {
-            targets.Add(target);
+            if (Bootstrap.Enabled) targets.Add(target);
             return null;
         });
         return attack.BeforeDamage(async () =>
         {
             try
             {
-                if (targets.Count > 0) launch(attack, targets);
+                if (Bootstrap.Enabled && targets.Count > 0) launch(attack, targets);
             }
             catch (Exception e) { GD.PushWarning("[CardEffects] projectile " + e.Message); }
             finally { targets.Clear(); }
@@ -65,6 +66,7 @@ internal static class AttackEffects
 
     private static void Impact(AttackCommand attack, Action<AttackCommand> impact)
     {
+        if (!Bootstrap.Enabled) return;
         try { impact(attack); }
         catch (Exception e) { GD.PushWarning("[CardEffects] impact " + e.Message); }
     }

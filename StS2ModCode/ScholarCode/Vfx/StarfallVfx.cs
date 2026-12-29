@@ -33,7 +33,7 @@ internal static class StarfallVfx
         Node2D? wave = null;
         try
         {
-            if (NCombatRoom.Instance?.CombatVfxContainer is { } container)
+            if (global::MedievalSpire.CardEffects.Bootstrap.Enabled && NCombatRoom.Instance?.CombatVfxContainer is { } container)
             {
                 float wait = SaveManager.Instance.PrefsSave.FastMode switch
                 {

@@ -1,7 +1,7 @@
 {
-  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "遠古野獸。擁有18點生命值。\n行動後，你的所有[gold]野獸[/gold]獲得1點[gold]本能[/gold]。",
-  "TRAINERMOD-PTERANODON_ANCIENT.description": "遠古野獸。擁有15點生命值。\n行動後，抽2張牌。",
-  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "遠古野獸。擁有30點生命值。\n每失去1點生命值，獲得1點[gold]本能[/gold]。",
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "遠古[gold]野獸[/gold]。\n擁有18點生命值。\n行動後，你的所有[gold]野獸[/gold]獲得1點[gold]本能[/gold]。",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "遠古[gold]野獸[/gold]。\n擁有15點生命值。\n行動後，抽2張牌。",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "遠古[gold]野獸[/gold]。\n擁有30點生命值。\n每失去1點生命值，獲得1點[gold]本能[/gold]。",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "打擊",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#造成!D!點傷害。",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "防禦",

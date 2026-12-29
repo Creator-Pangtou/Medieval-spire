@@ -1,7 +1,7 @@
 {
-  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Ancient Beast. 18 HP.\nAfter this Beast acts, all your [gold]Beasts[/gold] gain 1 [gold]Instinct[/gold].",
-  "TRAINERMOD-PTERANODON_ANCIENT.description": "Ancient Beast. 15 HP.\nAfter this Beast acts, draw 2 cards.",
-  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Ancient Beast. 30 HP.\nGain 1 [gold]Instinct[/gold] for each HP lost.",
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Ancient [gold]Beast[/gold].\n18 HP.\nAfter this Beast acts, all your [gold]Beasts[/gold] gain 1 [gold]Instinct[/gold].",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "Ancient [gold]Beast[/gold].\n15 HP.\nAfter this Beast acts, draw 2 cards.",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Ancient [gold]Beast[/gold].\n30 HP.\nGain 1 [gold]Instinct[/gold] for each HP lost.",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "Strike",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#Deal !D! damage.",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "Defend",

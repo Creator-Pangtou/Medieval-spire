@@ -18,6 +18,7 @@ internal static class DivineVerdictVfx
 
     public static bool TryPlay(Creature target)
     {
+        if (!global::MedievalSpire.CardEffects.Bootstrap.Enabled) return false;
         Node2D? root = null;
         try
         {
