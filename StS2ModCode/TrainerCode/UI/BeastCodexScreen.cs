@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using TrainerMod.Content;
 using TrainerMod.Content.Cards;
 using TrainerMod.Content.Relics;
+using TrainerMod.Content.Monsters;
 using TrainerMod.Localization;
 
 namespace TrainerMod.UI;
@@ -22,19 +23,49 @@ internal sealed partial class BeastCodexScreen : Control
     private readonly Godot.Timer reset = new() { OneShot = true };
     private readonly List<Button> forms = new();
     private readonly List<Button> animations = new();
-    private readonly Dictionary<BeastChoice, Button> roster = new();
+    private readonly Dictionary<Entry, Button> roster = new();
     private readonly RichTextLabel description = new() { BbcodeEnabled = true, ScrollActive = true };
     private readonly Label heading = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Label traitTitle = new() { Modulate = new Color("ffda72"), MouseFilter = MouseFilterEnum.Ignore };
     private readonly TextureRect traitIcon = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore };
-    private BeastChoice selected = null!;
+    private Entry selected = null!;
     private Node2D? sprite;
     private Font? font;
     private Control? hovering;
 
     private static string Text(string key) => new LocString("main_menu_ui", "COMPENDIUM_BEAST_CODEX." + key).GetRawText();
-    private static string Title(BeastChoice choice) => new LocString("cards", BeastRecruitment.Key(choice) + ".title").GetRawText();
+    private sealed record Entry(string Id, LocString Title, LocString Description, string[] Icons,
+        float Scale, Vector2 Position);
+
+    private static Entry Recruit(BeastChoice choice)
+    {
+        var (id, scale, flying) = BeastRecruitment.Art(choice);
+        return new Entry(id, new LocString("cards", BeastRecruitment.Key(choice) + ".title"),
+            new LocString("cards", BeastRecruitment.Key(choice) + ".description"), Powers(choice),
+            scale * (id == "bear" ? 1.45f : 1.8f), new Vector2(520, flying ? 274 : 337));
+    }
+
+    // Codex-only forms share the combat list, never the recruitment bits or the saved roster.
+    private static Entry Ancient(AncientForm form)
+    {
+        string key = TrainerStrings.Prefix + form.Id.ToUpperInvariant();
+        var (scale, position) = AncientPreview(form.Id, false);
+        return new Entry(form.Id, new LocString("monsters", key + "_MODEL.name"),
+            new LocString("cards", key + "_ANCIENT.description"),
+            [form.Id + "_power"], scale, position);
+    }
+
+    // Frame the foot rather than the whole leg. Allow room for the flyer's death dive.
+    internal static (float Scale, Vector2 Position) AncientPreview(string id, bool death) => id switch
+    {
+        "allosaurus" => (.31f, new Vector2(475, 337)),
+        "pteranodon" when death => (.14f, new Vector2(520, 174)),
+        "pteranodon" => (.20f, new Vector2(520, 251)),
+        "diplodocus" => (.42f, new Vector2(520, 340)),
+        _ => throw new ArgumentOutOfRangeException(nameof(id))
+    };
+
     private static string[] Powers(BeastChoice choice) => choice is ExperimentChoice
         ? ["experiment_command_power", "two_heads_power", "three_heads_power"]
         : [BeastRecruitment.Art(choice).Id + "_command_power"];
@@ -42,12 +73,12 @@ internal sealed partial class BeastCodexScreen : Control
     private static Texture2D Icon(string power) =>
         GD.Load<Texture2D>(Trainer.ResourceRoot + "/images/powers/big/" + power + ".png");
 
-    internal static IEnumerable<IHoverTip> Traits(BeastChoice choice)
+    internal static IEnumerable<IHoverTip> Traits(BeastChoice choice) => EntryTips(Recruit(choice));
+
+    private static IEnumerable<IHoverTip> EntryTips(Entry entry)
     {
-        string card = BeastRecruitment.Key(choice);
-        yield return new HoverTip(new LocString("cards", card + ".title"),
-            BeastRecruitment.Description(choice, 0), TraitIcon(choice));
-        foreach (string power in Powers(choice).Skip(1))
+        yield return new HoverTip(entry.Title, entry.Description, Icon(entry.Icons[0]));
+        foreach (string power in entry.Icons.Skip(1))
         {
             string key = TrainerStrings.Prefix + power.ToUpperInvariant();
             yield return new HoverTip(new LocString("powers", key + ".title"),
@@ -90,13 +121,13 @@ internal sealed partial class BeastCodexScreen : Control
         hovering = null;
     }
 
-    private void AttachTips(Button button, Func<BeastChoice> choice)
+    private void AttachTips(Button button, Func<Entry> choice)
     {
         void Show()
         {
             HideTips();
             hovering = button;
-            NHoverTipSet.CreateAndShow(button, Traits(choice()).ToList(), HoverTipAlignment.Left);
+            NHoverTipSet.CreateAndShow(button, EntryTips(choice()).ToList(), HoverTipAlignment.Left);
         }
         void Clear() { if (hovering == button) HideTips(); }
         button.MouseEntered += Show;
@@ -172,32 +203,39 @@ internal sealed partial class BeastCodexScreen : Control
         var choices = BoneWhistle.Choices.OrderBy(c =>
             (BoneWhistle.TierMask(1) & c.Bit) != 0 ? 1 :
             (BoneWhistle.TierMask(4) & c.Bit) != 0 ? 2 :
-            (BoneWhistle.TierMask(7) & c.Bit) != 0 ? 3 : 0).ToList();
-        foreach (var choice in choices)
+            (BoneWhistle.TierMask(7) & c.Bit) != 0 ? 3 : 0).Select(Recruit).ToList();
+        void AddEntry(Entry choice)
         {
-            var button = MakeButton(Title(choice), () => Select(choice), 22);
+            var button = MakeButton(choice.Title.GetRawText(), () => Select(choice), 22);
             button.ToggleMode = true;
-            button.Icon = TraitIcon(choice);
+            button.Icon = Icon(choice.Icons[0]);
             button.CustomMinimumSize = new(0, 54);
             list.AddChild(button);
             roster.Add(choice, button);
             AttachTips(button, () => choice);
         }
+        foreach (var choice in choices) AddEntry(choice);
+        var header = new Label { Text = Text("ancient"), Modulate = new Color("ffda72"),
+            HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new(0, 44) };
+        if (font != null) header.AddThemeFontOverride("font", font);
+        header.AddThemeFontSizeOverride("font_size", 22);
+        list.AddChild(header);
+        foreach (var form in AncientForm.All) AddEntry(Ancient(form));
         Select(choices[0]);
         animations[0].GrabFocus();
     }
 
-    private void Select(BeastChoice choice)
+    private void Select(Entry choice)
     {
         selected = choice;
-        heading.Text = Title(choice);
+        heading.Text = choice.Title.GetRawText();
         foreach (var (entry, button) in roster) button.SetPressedNoSignal(entry == choice);
-        traitTitle.Text = Title(choice);
+        traitTitle.Text = choice.Title.GetRawText();
         traitTitle.ResetSize();
-        traitIcon.Texture = TraitIcon(choice);
-        description.Text = BeastRecruitment.Description(choice, 0).Replace("[gold]", "[color=#ffdb88]").Replace("[/gold]", "[/color]");
+        traitIcon.Texture = Icon(choice.Icons[0]);
+        description.Text = choice.Description.GetRawText().Replace("[gold]", "[color=#ffdb88]").Replace("[/gold]", "[/color]");
         description.ScrollToLine(0);
-        string[] powers = Powers(choice);
+        string[] powers = choice.Icons;
         for (int i = 0; i < forms.Count; i++)
         {
             forms[i].Visible = powers.Length > 1 && i < powers.Length;
@@ -213,20 +251,26 @@ internal sealed partial class BeastCodexScreen : Control
         reset.Stop();
         if (sprite != null) { stage.RemoveChild(sprite); sprite.QueueFree(); }
         for (int i = 0; i < forms.Count; i++) forms[i].SetPressedNoSignal(i == form);
-        var (id, scale, flying) = BeastRecruitment.Art(selected);
+        var id = selected.Id;
         if (form > 0) id += "_" + (form + 1);
         animations[5].Visible = form > 0;
         sprite = (Node2D)ClassDB.Instantiate("SpineSprite").AsGodotObject();
         stage.AddChild(sprite);
         sprite.Call("set_skeleton_data_res", CombatVisuals.Skeleton(id));
-        sprite.Scale = Vector2.One * scale * (id == "bear" ? 1.45f : 1.8f);
-        sprite.Position = new Vector2(520, flying ? 274 : 337);
+        sprite.Scale = Vector2.One * selected.Scale;
+        sprite.Position = selected.Position;
         Play(0);
     }
 
     private void Play(int index)
     {
         reset.Stop();
+        if (selected.Id == "pteranodon" && sprite != null)
+        {
+            var (scale, position) = AncientPreview(selected.Id, Clips[index] == "death");
+            sprite.Scale = Vector2.One * scale;
+            sprite.Position = position;
+        }
         var state = sprite?.Call("get_animation_state").AsGodotObject();
         var track = state?.Call("set_animation", Clips[index], index == 0, 0).AsGodotObject();
         for (int i = 0; i < animations.Count; i++) animations[i].SetPressedNoSignal(i == index);

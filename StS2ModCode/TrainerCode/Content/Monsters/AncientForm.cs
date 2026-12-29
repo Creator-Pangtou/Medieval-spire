@@ -26,6 +26,8 @@ internal sealed record AncientForm(string Id, BeastAnchor Anchor, float Scale, f
         new("diplodocus", BeastAnchor.Ground, .46f, 298, 300, 30, () => ModelDb.Power<DiplodocusPower>())
     ];
 
+    internal static System.Collections.Generic.IReadOnlyList<AncientForm> All { get; } = System.Array.AsReadOnly(Forms);
+
     internal static Creature? Front(Player owner) => BeastCommands.GetBeasts(owner)
         .Where(c => c.Monster is BeastModel)
         .OrderBy(c => BeastCommands.GetCommandPower(c)?.Rank is > 0 and var rank ? rank : int.MaxValue)

@@ -521,7 +521,20 @@ class Probe
         var powers = AccessTools.Method(screen, "Powers");
         var adjust = AccessTools.Method(recruitment, "AdjustHealth");
         var choices = assembly.GetTypes().Where(t => typeof(BeastChoice).IsAssignableFrom(t) && !t.IsAbstract).ToList();
-        Check(choices.Count == 13, "Codex roster includes all 13 beast choices");
+        Check(choices.Count == 13, "Ancient forms stay out of the 13 recruitable choices");
+        var formType = assembly.GetType("TrainerMod.Content.Monsters.AncientForm", true);
+        var forms = (IEnumerable<object>)AccessTools.Property(formType, "All").GetValue(null);
+        var ids = forms.Select(f => (string)AccessTools.Property(formType, "Id").GetValue(f)).ToArray();
+        Check(ids.SequenceEqual(new[]{"allosaurus","pteranodon","diplodocus"}) && ids.Length + choices.Count == 16,
+            "Codex includes three Ancient Beasts after the regular roster");
+        foreach (var id in ids)
+        {
+            var preview = AccessTools.Method(screen, "AncientPreview");
+            var (scale, pos) = ((float,Godot.Vector2))preview.Invoke(null,new object[]{id,false});
+            var (endScale, endPos) = ((float,Godot.Vector2))preview.Invoke(null,new object[]{id,true});
+            Check(scale > 0 && pos.Y < 380 && (id != "pteranodon" || endPos.Y + endScale * 1350 < 380),
+                "Codex preview and death framing: " + id);
+        }
         foreach (var type in choices)
         {
             object[] args = { RuntimeHelpers.GetUninitializedObject(type) };
