@@ -1,4 +1,7 @@
 {
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Bête antique. 18 PV.\nAprès son action, toutes vos [gold]bêtes[/gold] gagnent 1 point d’[gold]Instinct[/gold].",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "Bête antique. 15 PV.\nAprès son action, piochez 2 cartes.",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Bête antique. 30 PV.\nGagne 1 point d’[gold]Instinct[/gold] par PV perdu.",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "Frappe",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#Infligez !D! dégâts.",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "Défense",
@@ -1124,7 +1127,7 @@
   "TRAINERMOD-COUNTERMEASURE.title": "Contre-mesure",
   "TRAINERMOD-COUNTERMEASURE.description": "Chaque ennemi perd autant de PV que les dégâts de son attaque annoncée.",
   "TRAINERMOD-PRIMAL_WILDNESS.title": "Férocité primitive",
-  "TRAINERMOD-PRIMAL_WILDNESS.description": "Chaque fois qu’une bête exécute un [gold]Ordre[/gold], un ennemi aléatoire perd {HpLoss:diff()} PV.\n[gold]Déclenchement[/gold] : Au début du combat.",
+  "TRAINERMOD-PRIMAL_WILDNESS.description": "Remplacez votre [gold]bête[/gold] la plus avancée par une [gold]bête antique[/gold] aléatoire. Elle conserve les traits de la [gold]bête[/gold] d’origine.{IfUpgraded:show:\n[gold]Déclenchement[/gold] : Au début du combat.}",
   "TRAINERMOD-WOLF_CHOICE.title": "Loup",
   "TRAINERMOD-WOLF_CHOICE.description": "Bête de départ. 12 PV.\nGagne 2 d’[gold]Instinct[/gold] à la fin de votre tour.",
   "TRAINERMOD-RAT_CHOICE.title": "Rat",

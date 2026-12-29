@@ -28,7 +28,8 @@ namespace TrainerMod.Content.Monsters
         public override CreatureAnimator? SetupCustomAnimationStates(MegaSprite controller)
         {
             var animator = base.SetupCustomAnimationStates(controller);
-            animator?.AddAnyState("Revive", new AnimState("revive") { NextState = new AnimState("idle_loop", true) });
+            animator?.AddAnyState("Revive", new AnimState("revive") { NextState = new AnimState("idle_loop", true) }, () => Ancient == null);
+            animator?.AddAnyState("Revive", new AnimState("idle_loop", true), () => Ancient != null);
             return animator;
         }
     }
@@ -95,7 +96,10 @@ namespace TrainerMod.Content.Powers
                     {
                         if (node.DeathAnimationTask is { IsCompleted: false } death) await death;
                         node.DeathAnimationTask = null;
-                        sprite.Call("set_skeleton_data_res", CombatVisuals.Skeleton($"experiment_{next.Stage}"));
+                        if (Owner.Monster is BeastModel { Ancient: { } form })
+                            form.Bind(node, restart: true);
+                        else
+                            sprite.Call("set_skeleton_data_res", CombatVisuals.Skeleton($"experiment_{next.Stage}"));
                     }
                 }
                 catch (Exception e) { Log.Warn($"[TrainerMod] Experiment stage {next.Stage}: {e.Message}", 2); }

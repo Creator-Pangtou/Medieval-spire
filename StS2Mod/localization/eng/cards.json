@@ -1,4 +1,7 @@
 {
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Ancient Beast. 18 HP.\nAfter this Beast acts, all your [gold]Beasts[/gold] gain 1 [gold]Instinct[/gold].",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "Ancient Beast. 15 HP.\nAfter this Beast acts, draw 2 cards.",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Ancient Beast. 30 HP.\nGain 1 [gold]Instinct[/gold] for each HP lost.",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "Strike",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#Deal !D! damage.",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "Defend",
@@ -1124,7 +1127,7 @@
   "TRAINERMOD-COUNTERMEASURE.title": "Countermeasure",
   "TRAINERMOD-COUNTERMEASURE.description": "ALL enemies lose HP equal to their intended attack damage.",
   "TRAINERMOD-PRIMAL_WILDNESS.title": "Primal Wildness",
-  "TRAINERMOD-PRIMAL_WILDNESS.description": "Whenever a [gold]Beast[/gold] executes a [gold]Command[/gold], a random enemy loses {HpLoss:diff()} HP.\n[gold]Trigger[/gold]: At the start of combat.",
+  "TRAINERMOD-PRIMAL_WILDNESS.description": "Replace your frontmost [gold]Beast[/gold] with a random [gold]Ancient Beast[/gold]. It keeps the original [gold]Beast[/gold]’s traits.{IfUpgraded:show:\n[gold]Trigger[/gold]: At the start of combat.}",
   "TRAINERMOD-WOLF_CHOICE.title": "Wolf",
   "TRAINERMOD-WOLF_CHOICE.description": "Starter [gold]beast[/gold].\n12 HP.\nGain 2 [gold]Instinct[/gold] at the end of your turn.",
   "TRAINERMOD-RAT_CHOICE.title": "Rat",

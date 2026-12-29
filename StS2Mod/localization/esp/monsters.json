@@ -11,5 +11,8 @@
   "TRAINERMOD-BEAR_MODEL.name": "Oso",
   "TRAINERMOD-VULTURE_MODEL.name": "Buitre",
   "TRAINERMOD-BOAR_MODEL.name": "Jabalí",
+  "TRAINERMOD-ALLOSAURUS_MODEL.name": "Alosaurio",
+  "TRAINERMOD-PTERANODON_MODEL.name": "Pteranodón",
+  "TRAINERMOD-DIPLODOCUS_MODEL.name": "Diplodocus",
   "TRAINERMOD-EXPERIMENT_MODEL.name": "Bestia experimental"
 }

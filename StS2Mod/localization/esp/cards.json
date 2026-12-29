@@ -1,4 +1,7 @@
 {
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Bestia ancestral. 18 PV.\nTras actuar, todas tus [gold]bestias[/gold] ganan 1 de [gold]Instinto[/gold].",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "Bestia ancestral. 15 PV.\nTras actuar, roba 2 cartas.",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Bestia ancestral. 30 PV.\nGana 1 de [gold]Instinto[/gold] por cada PV perdido.",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "Golpe",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#Infliges !D! de daño.",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "Defensa",
@@ -1124,7 +1127,7 @@
   "TRAINERMOD-COUNTERMEASURE.title": "Contramedida",
   "TRAINERMOD-COUNTERMEASURE.description": "Cada enemigo pierde tantos PV como daño de ataque tenga previsto infligir.",
   "TRAINERMOD-PRIMAL_WILDNESS.title": "Ferocidad primigenia",
-  "TRAINERMOD-PRIMAL_WILDNESS.description": "Cada vez que una bestia ejecuta una [gold]Orden[/gold], un enemigo al azar pierde {HpLoss:diff()} PV.\n[gold]Activación[/gold]: Al inicio del combate.",
+  "TRAINERMOD-PRIMAL_WILDNESS.description": "Reemplaza tu [gold]bestia[/gold] más adelantada por una [gold]bestia ancestral[/gold] aleatoria. Conserva los rasgos de la [gold]bestia[/gold] original.{IfUpgraded:show:\n[gold]Activación[/gold]: Al inicio del combate.}",
   "TRAINERMOD-WOLF_CHOICE.title": "Lobo",
   "TRAINERMOD-WOLF_CHOICE.description": "Bestia inicial. 12 PV.\nAl final de tu turno obtiene 2 de [gold]Instinto[/gold].",
   "TRAINERMOD-RAT_CHOICE.title": "Rata",

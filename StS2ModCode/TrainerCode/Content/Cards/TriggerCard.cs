@@ -23,7 +23,9 @@ public abstract class TriggerCard(int cost, CardType type, CardRarity rarity, Ta
     : TrainerCard(cost, type, rarity, target)
 {
     public sealed override IEnumerable<CardKeyword> CanonicalKeywords =>
-        [TrainerKeywords.Trigger, .. OtherKeywords];
+        StartsWithTrigger ? [TrainerKeywords.Trigger, .. OtherKeywords] : OtherKeywords;
+
+    protected virtual bool StartsWithTrigger => true;
 
     protected virtual IEnumerable<CardKeyword> OtherKeywords => [];
 

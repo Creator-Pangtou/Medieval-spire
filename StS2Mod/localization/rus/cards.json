@@ -1,4 +1,7 @@
 {
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Древний зверь. 18 ОЗ.\nПосле его действия все ваши [gold]звери[/gold] получают 1 ед. [gold]инстинкта[/gold].",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "Древний зверь. 15 ОЗ.\nПосле его действия возьмите 2 карты.",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Древний зверь. 30 ОЗ.\nПолучает 1 ед. [gold]инстинкта[/gold] за каждое потерянное ОЗ.",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "Удар",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#Наносит !D! урона.",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "Защита",
@@ -1124,7 +1127,7 @@
   "TRAINERMOD-COUNTERMEASURE.title": "Контрмера",
   "TRAINERMOD-COUNTERMEASURE.description": "Все враги теряют ОЗ в размере урона своих намеченных атак.",
   "TRAINERMOD-PRIMAL_WILDNESS.title": "Первобытная ярость",
-  "TRAINERMOD-PRIMAL_WILDNESS.description": "Когда [gold]зверь[/gold] выполняет [gold]приказ[/gold], случайный враг теряет {HpLoss:diff()} ОЗ.\n[gold]Срабатывание[/gold]: в начале боя.",
+  "TRAINERMOD-PRIMAL_WILDNESS.description": "Замените своего переднего [gold]зверя[/gold] случайным [gold]древним зверем[/gold]. Он сохранит черты исходного [gold]зверя[/gold].{IfUpgraded:show:\n[gold]Срабатывание[/gold]: в начале боя.}",
   "TRAINERMOD-WOLF_CHOICE.title": "Волк",
   "TRAINERMOD-WOLF_CHOICE.description": "Начальный [gold]зверь[/gold].\n12 ОЗ.\nВ конце хода даёт 2 [gold]инстинкта[/gold].",
   "TRAINERMOD-RAT_CHOICE.title": "Крыса",

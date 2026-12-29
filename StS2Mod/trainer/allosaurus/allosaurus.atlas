@@ -1,0 +1,32 @@
+page.png
+size: 3072,3072
+filter: Linear,Linear
+pma: false
+body
+bounds: 4,4,772,481
+tail
+bounds: 782,4,680,431
+neck
+bounds: 1468,4,266,376
+thigh
+bounds: 1740,4,294,338
+fore
+bounds: 2040,4,249,286
+head
+bounds: 2295,4,429,273
+farThigh
+bounds: 2730,4,302,220
+foreFar
+bounds: 4,491,222,220
+farShin
+bounds: 232,491,181,219
+shin
+bounds: 419,491,215,184
+foot
+bounds: 640,491,311,157
+farFoot
+bounds: 957,491,302,134
+jaw
+bounds: 1265,491,319,126
+mouth
+bounds: 1590,491,45,34

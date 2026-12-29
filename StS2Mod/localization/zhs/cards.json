@@ -1,4 +1,7 @@
 {
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "远古野兽。拥有18点生命值。\n行动后，你的所有[gold]野兽[/gold]获得1点[gold]本能[/gold]。",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "远古野兽。拥有15点生命值。\n行动后，抽2张牌。",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "远古野兽。拥有30点生命值。\n每失去1点生命值，获得1点[gold]本能[/gold]。",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "打击",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#造成!D!点伤害。",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "防御",
@@ -1116,7 +1119,7 @@
   "TRAINERMOD-COUNTERMEASURE.title": "反制",
   "TRAINERMOD-COUNTERMEASURE.description": "所有敌人失去等同于其攻击意图伤害的生命值。",
   "TRAINERMOD-PRIMAL_WILDNESS.title": "原始野性",
-  "TRAINERMOD-PRIMAL_WILDNESS.description": "每当[gold]野兽[/gold]执行[gold]指令[/gold]时，随机敌人失去{HpLoss:diff()}点生命值。\n[gold]触发[/gold]：战斗开始时。",
+  "TRAINERMOD-PRIMAL_WILDNESS.description": "将你最前排的[gold]野兽[/gold]替换为随机[gold]远古野兽[/gold]，并保留原[gold]野兽[/gold]的特性。{IfUpgraded:show:\n[gold]触发[/gold]：战斗开始时。}",
   "TRAINERMOD-WOLF_CHOICE.title": "狼",
   "TRAINERMOD-WOLF_CHOICE.description": "初始[gold]野兽[/gold]。\n拥有12点生命值。\n你的回合结束时，获得2点[gold]本能[/gold]。",
   "TRAINERMOD-RAT_CHOICE.title": "鼠",

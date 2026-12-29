@@ -1,0 +1,14 @@
+page.png
+size: 3072,3072
+filter: Linear,Linear
+pma: false
+wing
+bounds: 4,4,991,701
+head
+bounds: 1001,4,745,503
+farWing
+bounds: 1752,4,529,396
+body
+bounds: 2287,4,519,299
+feet
+bounds: 4,711,303,207

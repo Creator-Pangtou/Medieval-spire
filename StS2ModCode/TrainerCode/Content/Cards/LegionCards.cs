@@ -216,22 +216,27 @@ public sealed class BloodthirstTrainer() : TrainerCard(1, CardType.Skill, CardRa
         await PowerCmd.Apply<BloodthirstTrainerPower>(ctx, Owner.Creature, 1, Owner.Creature, this);
 }
 
-public sealed class WatchFire() : TrainerCard(1, CardType.Power, CardRarity.Rare, TargetType.Self)
+public sealed class WatchFire() : TrainerCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Amount", 1)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.Static(StaticHoverTip.Block)];
 
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play) =>
         await PowerCmd.Apply<WatchFirePower>(ctx, Owner.Creature, DynamicVars["Amount"].BaseValue, Owner.Creature, this);
 }
 
-public sealed class PrimalWildness() : TriggerCard(1, CardType.Power, CardRarity.Ancient, TargetType.Self)
+public sealed class PrimalWildness() : TriggerCard(2, CardType.Power, CardRarity.Ancient, TargetType.Self)
 {
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [TrainerHoverTips.Beasts, TrainerHoverTips.Command];
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("HpLoss", 5)];
-    protected override void OnUpgrade() => DynamicVars["HpLoss"].UpgradeValueBy(1);
-    public override Task BeforeCombatStartLate() => TriggerAsync(new BlockingPlayerChoiceContext());
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play) =>
-        await PowerCmd.Apply<PrimalWildnessPower>(ctx, Owner.Creature, DynamicVars["HpLoss"].BaseValue, Owner.Creature, this);
+    protected override bool StartsWithTrigger => false;
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [TrainerHoverTips.Beasts, TrainerHoverTips.Ancient("ALLOSAURUS"),
+         TrainerHoverTips.Ancient("PTERANODON"), TrainerHoverTips.Ancient("DIPLODOCUS")];
+    protected override void OnUpgrade() => AddKeyword(TrainerMod.Keywords.TrainerKeywords.Trigger);
+
+    public override Task BeforeCombatStartLate() => IsUpgraded && AncientForm.Front(Owner) != null
+        ? TriggerAsync(new BlockingPlayerChoiceContext()) : Task.CompletedTask;
+
+    protected override Task OnPlay(PlayerChoiceContext ctx, CardPlay play) =>
+        AncientForm.Transform(ctx, Owner);
 }

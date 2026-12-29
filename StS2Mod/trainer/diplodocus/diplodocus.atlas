@@ -1,0 +1,10 @@
+page.png
+size: 3072,3072
+filter: Linear,Linear
+pma: false
+column
+bounds: 4,4,728,1396
+ankle
+bounds: 738,4,572,423
+pad
+bounds: 1316,4,728,334

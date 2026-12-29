@@ -46,7 +46,11 @@ public abstract class BeastModel(int hp, BeastAnchor anchor) : CustomPetModel(tr
     public int CommandSlotCount => 1;
 
     /// <summary>站位类别。</summary>
-    public BeastAnchor Anchor => anchor;
+    public BeastAnchor Anchor => Ancient?.Anchor ?? anchor;
+    internal AncientForm? Ancient { get; set; }
+    internal AncientBeastPower? AncientTrait { get; set; }
+    public override MegaCrit.Sts2.Core.Localization.LocString Title => Ancient is { } form
+        ? L10NMonsterLookup("TRAINERMOD-" + form.Id.ToUpperInvariant() + "_MODEL.name") : base.Title;
 
     /// <summary>视觉缩放（借来的原版模型大小不一，用它调到合适体量）。</summary>
     public virtual float VisualScale => 1f;

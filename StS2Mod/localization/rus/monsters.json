@@ -11,5 +11,8 @@
   "TRAINERMOD-BEAR_MODEL.name": "Медведь",
   "TRAINERMOD-VULTURE_MODEL.name": "Гриф",
   "TRAINERMOD-BOAR_MODEL.name": "Кабан",
+  "TRAINERMOD-ALLOSAURUS_MODEL.name": "Аллозавр",
+  "TRAINERMOD-PTERANODON_MODEL.name": "Птеранодон",
+  "TRAINERMOD-DIPLODOCUS_MODEL.name": "Диплодок",
   "TRAINERMOD-EXPERIMENT_MODEL.name": "Подопытный зверь"
 }

@@ -7,6 +7,7 @@ namespace TrainerMod.Content;
 /// </summary>
 public class TrainerPotionPool : CustomPotionPoolModel
 {
+    public override Godot.Color LabOutlineColor => Trainer.ThemeBrown;
     public override string EnergyColorName => BaseLib.Patches.UI.CustomEnergyIconPatches.GetEnergyColorName(Id);
     public override string BigEnergyIconPath => Trainer.EnergyDir + "big_energy.png";
     public override string TextEnergyIconPath => Trainer.InlineEnergyPath;

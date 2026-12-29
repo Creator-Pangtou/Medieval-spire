@@ -65,7 +65,8 @@ public sealed class SetTrapsTrainerPower : LegionPower
 
     // 取样池属于驯兽师，创建出的战斗牌属于当前持有者。
     internal static IEnumerable<TriggerCard> Candidates(IEnumerable<CardModel> cards) =>
-        MegaCrit.Sts2.Core.Factories.CardFactory.FilterForCombat(cards).OfType<TriggerCard>();
+        MegaCrit.Sts2.Core.Factories.CardFactory.FilterForCombat(cards).OfType<TriggerCard>()
+            .Where(card => card.Keywords.Contains(TrainerKeywords.Trigger));
 
     internal static CardModel CreateForHolder(ICombatState combat, TriggerCard model, Player player) =>
         combat.CreateCard(model, player);

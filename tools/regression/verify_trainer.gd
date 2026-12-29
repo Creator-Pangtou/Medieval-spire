@@ -31,7 +31,7 @@ func _init():
         quit(15); return
     var power_icons = [
         "front_rank_power", "middle_rank_power", "back_rank_power",
-        "all_out_attack_strength_power", "bear_command_power", "bloodthirst_trainer_power", "effortless_trainer_power", "elephant_command_power", "take_cover_trainer_power", "fervor_power", "flash_trap_trainer_power", "forelimb_power", "forest_deal_trainer_power", "fox_command_power", "hands_on_trainer_power", "hawk_command_power", "ice_trap_strength_power", "lion_command_power", "muster_active_power", "muster_trainer_power", "nature_trainer_power", "next_turn_tangled_power", "passive_income_trainer_power", "primal_form_power", "primal_wildness_power", "pursuit_power", "rabbit_command_power", "rat_command_power", "reflex_trainer_power", "scavenge_trainer_power", "set_traps_trainer_power", "stitched_command_power", "stone_toss_power", "swift_orders_power", "trap_master_trainer_power", "turtle_command_power", "watch_fire_power", "wolf_command_power"
+        "all_out_attack_strength_power", "bear_command_power", "bloodthirst_trainer_power", "effortless_trainer_power", "elephant_command_power", "take_cover_trainer_power", "fervor_power", "flash_trap_trainer_power", "forelimb_power", "forest_deal_trainer_power", "fox_command_power", "hands_on_trainer_power", "hawk_command_power", "ice_trap_strength_power", "lion_command_power", "muster_active_power", "muster_trainer_power", "nature_trainer_power", "next_turn_tangled_power", "passive_income_trainer_power", "primal_form_power", "allosaurus_power", "pteranodon_power", "diplodocus_power", "pursuit_power", "rabbit_command_power", "rat_command_power", "reflex_trainer_power", "scavenge_trainer_power", "set_traps_trainer_power", "stitched_command_power", "stone_toss_power", "swift_orders_power", "trap_master_trainer_power", "turtle_command_power", "watch_fire_power", "wolf_command_power"
     ]
     for power_name in power_icons:
         for prefix in ["", "big/"]:
@@ -48,9 +48,15 @@ func _init():
             var side = 256 if part.begins_with("big/") else 128
             if not icon or icon.get_size() != Vector2(side, side): quit(12); return
             print(part, " ", icon.get_size())
-    for beast in ["trainer","wolf","fox","hawk","rabbit","rat","bear","lion","elephant","turtle","stitched"]:
+    for beast in ["trainer","wolf","fox","hawk","rabbit","rat","bear","lion","elephant","turtle","stitched","allosaurus","pteranodon","diplodocus"]:
         for ext in [".atlas",".spine-json"]:
             if not FileAccess.file_exists("res://StS2Mod/trainer/" + beast + "/" + beast + ext): quit(32); return
+    for id in ["allosaurus", "pteranodon", "diplodocus"]:
+        var dir = "res://StS2Mod/trainer/" + id + "/"
+        var skeleton = JSON.parse_string(FileAccess.get_file_as_string(dir + id + ".spine-json"))
+        if not load(dir + "page.png") or not skeleton: quit(40); return
+        for clip in ["idle_loop", "attack", "cast", "hurt", "death"]:
+            if not skeleton.animations.has(clip): quit(41); return
     for asset in ["wolf.atlas", "wolf.spine-json"]:
         if not FileAccess.file_exists("res://StS2Mod/trainer/wolf/" + asset): quit(10); return
     for image in ["wolf", "strike", "howl"]:

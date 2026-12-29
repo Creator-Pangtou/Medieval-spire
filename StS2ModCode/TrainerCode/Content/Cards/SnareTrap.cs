@@ -35,13 +35,13 @@ public abstract class IntentTrap(int cost, CardRarity rarity, TargetType target)
     internal Task React(PlayerChoiceContext context, Creature enemy) =>
         TriggerAsync(context, TargetType == TargetType.AnyEnemy ? enemy : null);
 
-    protected async Task ApplyVulnerable(PlayerChoiceContext ctx, Creature enemy, int amount)
+    protected async Task ApplyTrapDebuff<T>(PlayerChoiceContext ctx, Creature enemy, int amount) where T : PowerModel
     {
-        // 敌方回合首次挂上易伤时，保留到下个玩家回合。已有层数仍应正常消耗一层。
+        // 敌方回合首次施加该减益时，保留到下个玩家回合。已有层数仍应正常消耗一层。
         bool deferTick = enemy.CombatState?.CurrentSide == CombatSide.Enemy
-            && enemy.GetPower<VulnerablePower>() == null;
-        var power = await PowerCmd.Apply<VulnerablePower>(ctx, enemy, amount, Owner.Creature, this);
-        if (deferTick && power is { Amount: > 0 } && enemy.GetPower<VulnerablePower>() == power)
+            && enemy.GetPower<T>() == null;
+        var power = await PowerCmd.Apply<T>(ctx, enemy, amount, Owner.Creature, this);
+        if (deferTick && power is { Amount: > 0 } && enemy.GetPower<T>() == power)
             power.SkipNextDurationTick = true;
     }
 }
@@ -56,7 +56,7 @@ public sealed class SnareTrap() : IntentTrap(1, CardRarity.Basic, TargetType.Any
         if (CombatState == null) return;
         foreach (var enemy in CombatState.HittableEnemies.ToList())
             if (IsUpgraded || enemy == play.Target)
-                await ApplyVulnerable(ctx, enemy, 1);
+                await ApplyTrapDebuff<VulnerablePower>(ctx, enemy, 1);
     }
 }
 
@@ -72,8 +72,8 @@ public sealed class DeathTrap() : IntentTrap(1, CardRarity.Ancient, TargetType.A
         int amount = DynamicVars["Amount"].IntValue;
         foreach (var enemy in CombatState.HittableEnemies.ToList())
         {
-            await ApplyVulnerable(ctx, enemy, amount);
-            await PowerCmd.Apply<WeakPower>(ctx, enemy, amount, Owner.Creature, this);
+            await ApplyTrapDebuff<VulnerablePower>(ctx, enemy, amount);
+            await ApplyTrapDebuff<WeakPower>(ctx, enemy, amount);
             await LegionEffects.Lose(ctx, enemy, enemy.CurrentHp / 10, this);
         }
     }

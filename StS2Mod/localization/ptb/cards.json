@@ -1,4 +1,7 @@
 {
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "Fera Ancestral. 18 PV.\nApós agir, todas as suas [gold]Feras[/gold] ganham 1 de [gold]Instinto[/gold].",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "Fera Ancestral. 15 PV.\nApós agir, compre 2 cartas.",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "Fera Ancestral. 30 PV.\nGanha 1 de [gold]Instinto[/gold] por PV perdido.",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "Golpe",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#Cause !D! de dano.",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "Defesa",
@@ -1124,7 +1127,7 @@
   "TRAINERMOD-COUNTERMEASURE.title": "Contramedida",
   "TRAINERMOD-COUNTERMEASURE.description": "Cada inimigo perde PV iguais ao dano de ataque indicado na sua intenção.",
   "TRAINERMOD-PRIMAL_WILDNESS.title": "Ferocidade Primal",
-  "TRAINERMOD-PRIMAL_WILDNESS.description": "Sempre que uma Fera executar uma [gold]Ordem[/gold], um inimigo aleatório perde {HpLoss:diff()} PV.\n[gold]Ativação[/gold]: No início do combate.",
+  "TRAINERMOD-PRIMAL_WILDNESS.description": "Substitua sua [gold]Fera[/gold] mais à frente por uma [gold]Fera Ancestral[/gold] aleatória. Ela mantém as características da [gold]Fera[/gold] original.{IfUpgraded:show:\n[gold]Ativação[/gold]: No início do combate.}",
   "TRAINERMOD-WOLF_CHOICE.title": "Lobo",
   "TRAINERMOD-WOLF_CHOICE.description": "Fera Inicial. 12 PV.\nRecebe 2 de [gold]Instinto[/gold] no fim do seu turno.",
   "TRAINERMOD-RAT_CHOICE.title": "Rato",

@@ -33,6 +33,10 @@ public static class TrainerHoverTips
         new LocString("cards", TrainerStrings.Prefix + "BEASTS.title"),
         new LocString("cards", TrainerStrings.Prefix + "BEASTS.description"), null);
 
+    internal static IHoverTip Ancient(string id) => new HoverTip(
+        new LocString("monsters", TrainerStrings.Prefix + id + "_MODEL.name"),
+        new LocString("cards", TrainerStrings.Prefix + id + "_ANCIENT.description"), null);
+
     private static IHoverTip? _wolf;
     private static IHoverTip? _hawk;
     private static IHoverTip? _bear;

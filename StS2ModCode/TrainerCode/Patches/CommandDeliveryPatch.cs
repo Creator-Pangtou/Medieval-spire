@@ -160,7 +160,12 @@ internal static class CommandQueueDeliveryPatch
         {
             await CombatManager.Instance.WaitForUnpause();
             CommandDiagnostics.Trace(card, "execute delivery", beast);
-            await BeastCommands.Deliver(context, card.Owner, beast, card, resources.EnergySpent, resources.StarsSpent, manual: true);
+            var owner = card.Owner;
+            var combatId = CombatManager.Instance.CurrentCombatId;
+            await BeastCommands.Deliver(context, owner, beast, card, resources.EnergySpent, resources.StarsSpent, manual: true);
+            // 施加绕过 OnPlayWrapper，等替换回手和本能结算后再做原版空手检查。
+            if (owner.PlayerCombatState?.Hand.Cards.Count == 0 && owner.Creature.IsAlive)
+                await CombatManager.Instance.CheckForEmptyHand(combatId, context, owner);
         }
         catch (System.Exception ex)
         {

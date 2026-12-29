@@ -261,6 +261,7 @@ public static class BeastCommands
         // One cue per command, including multi-hit cards. Delivery alone never triggers it.
         (float attack, float spell) = beast.Monster switch
         {
+            BeastModel { Ancient: not null } => (.43333f, .55f),
             WolfModel or VultureModel or BoarModel or HawkModel or StitchedModel or RabbitModel or ExperimentModel => (.43f, .55f),
             FoxModel => (.41f, .52f),
             LionModel => (.48f, .56f),
@@ -320,9 +321,6 @@ public static class BeastCommands
                 if (!await live.ExecuteAsBeast(choiceContext, beast, execution)) return false;
                 await FinishExecution(choiceContext, beast, execution);
                 if (live.Enchantment != null || live is FrenziedClawTrainer) power.RefreshCard(slot);
-                // 重放也是一次执行，多段攻击则只结算一次。
-                if (owner.Creature.Powers.OfType<PrimalWildnessPower>().FirstOrDefault() is { } wildness)
-                    await wildness.AfterCommandExecuted(choiceContext);
             }
             catch (Exception e)
             {

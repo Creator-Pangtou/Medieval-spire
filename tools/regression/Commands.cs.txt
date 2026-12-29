@@ -217,6 +217,97 @@ class Probe
         Console.WriteLine("PASS " + label);
     }
 
+    static int emptyHandChecks;
+    static bool RecordEmptyCheck(Player __2, ref Task __result)
+    {
+        Check(__2 == player && player.PlayerCombatState.Hand.Cards.Count == 0 && delivered == 1,
+            "empty hand check only after committed delivery");
+        emptyHandChecks++;
+        __result = Task.CompletedTask;
+        return false;
+    }
+
+    static int relentlessCount;
+    static RelentlessTrainer relentless;
+    static bool PlayRelentless(PlayerChoiceContext __0, ref Task __result)
+    {
+        if (++relentlessCount > 5) throw new Exception("recursive empty hand");
+        Move(relentless, player.PlayerCombatState.PlayPile);
+        ((Task)AccessTools.Method(typeof(RelentlessTrainer), "OnPlay").Invoke(relentless, new object[] { __0, null })).GetAwaiter().GetResult();
+        Move(relentless, player.PlayerCombatState.DiscardPile);
+        relentless.AfterHandEmptied(__0, player).GetAwaiter().GetResult();
+        __result = Task.CompletedTask;
+        return false;
+    }
+
+    static bool DrawOne(PlayerChoiceContext __0, ref Task<IEnumerable<CardModel>> __result)
+    {
+        var state = player.PlayerCombatState;
+        var card = state.DrawPile.Cards.Concat(state.DiscardPile.Cards).FirstOrDefault();
+        if (card != null) Move(card, state.Hand);
+        if (card is FlankTrainer) Move(card, state.DiscardPile);
+        __result = Task.FromResult<IEnumerable<CardModel>>(card == null ? Array.Empty<CardModel>() : new[] { card });
+        return false;
+    }
+
+    static void VerifyRelentless()
+    {
+        var h = new Harmony("offline.relentless");
+        var state = player.PlayerCombatState;
+        var ctx = new BlockingPlayerChoiceContext();
+        relentless = New<RelentlessTrainer>();
+        var flank = New<FlankTrainer>();
+        var strike = New<StrikeTrainer>();
+        foreach (var card in new CardModel[] { relentless, flank, strike })
+        {
+            Field(card, "<IsMutable>k__BackingField", true);
+            Field(card, "_owner", player);
+        }
+        var changes = new[] {
+            (AccessTools.Method(typeof(TriggerCard),"TriggerAsync"), "PlayRelentless"),
+            (AccessTools.Method(typeof(TriggerGuard),"OnPlay"), "SkipWait"),
+            (AccessTools.Method(typeof(CardPileCmd),"Draw",new[]{typeof(PlayerChoiceContext),typeof(decimal),typeof(Player),typeof(bool)}), "DrawOne")
+        };
+        var piles = new[] { state.Hand, state.DrawPile, state.DiscardPile, state.PlayPile };
+        var original = piles.Select(p => p.Cards.ToArray()).ToArray();
+        void Clear() { foreach (var p in piles) ((List<CardModel>)p.Cards).Clear(); relentlessCount=0; }
+        void Seed(CardModel card, CardPile pile) => ((List<CardModel>)pile.Cards).Add(card);
+        void Run() => relentless.AfterHandEmptied(ctx,player).GetAwaiter().GetResult();
+        try
+        {
+            foreach (var (method, hook) in changes) h.Patch(method, prefix:new HarmonyMethod(typeof(Probe),hook));
+            foreach (var source in new[] {state.DrawPile,state.DiscardPile})
+            {
+                Clear();
+                Seed(flank,state.DrawPile);
+                Seed(relentless,source);
+                Seed(strike,state.DiscardPile);
+                Run();
+                Check(relentlessCount==2 && strike.Pile==state.Hand, "Relentless follows last Flank into reshuffle from "+source.Type);
+            }
+            Clear();
+            Seed(relentless,state.DiscardPile);
+            Seed(flank,state.DrawPile);
+            Run();
+            Check(relentlessCount==1,"Relentless cannot cycle a lone Flank forever");
+            Clear();
+            Seed(relentless,state.DiscardPile);
+            Run();
+            Check(relentlessCount==1,"Relentless stops after failed draw");
+            Clear();
+            Seed(relentless,state.DiscardPile);
+            Seed(strike,state.Hand);
+            Run();
+            Check(relentlessCount==0,"Relentless ignores nonempty hand");
+        }
+        finally
+        {
+            foreach (var (method, _) in changes) h.Unpatch(method,HarmonyPatchType.Prefix,h.Id);
+            Clear();
+            for (int i=0;i<piles.Length;i++) ((List<CardModel>)piles[i].Cards).AddRange(original[i]);
+        }
+    }
+
     static void VerifyPile()
     {
         var b = new Harmony("offline.piles");
@@ -284,6 +375,8 @@ class Probe
         var add = typeof(CardPileCmd).GetMethods().Single(m => m.Name == "Add" && m.GetParameters()[0].ParameterType == typeof(CardModel) && m.GetParameters()[1].ParameterType == typeof(PileType));
         b.Unpatch(add, HarmonyPatchType.Prefix, b.Id);
         void Replace(MethodBase m, string hook) => b.Patch(m, prefix: new HarmonyMethod(typeof(Probe), hook));
+        var handCheck=typeof(CombatManager).GetMethods().Single(m=>m.Name=="CheckForEmptyHand");
+        Replace(handCheck, "RecordEmptyCheck");
         Replace(add, "ToPile");
         Replace(AccessTools.Method(typeof(CardPileCmd), "AddDuringManualCardPlay"), "ToPlay");
         Replace(AccessTools.Method(typeof(CardModel), "OnPlayWrapper"), "Ordinary");
@@ -325,6 +418,8 @@ class Probe
         Run(rabbit);
         Check(power.Peek(0)?.LiveCard == claw && state.Hand.Cards.SequenceEqual(new CardModel[] { left, right, previous }),
             "replaced command returns rightmost without reordering other cards");
+        Check(emptyHandChecks==1,"last command checks empty hand once, refund and replacement do not");
+        b.Unpatch(handCheck,HarmonyPatchType.Prefix,b.Id);
         b.Unpatch(AccessTools.Method(typeof(CardModel), "OnPlayWrapper"), HarmonyPatchType.Prefix, b.Id);
         var old = state.AllPiles;
         Field(state, "_piles", Array.Empty<CardPile>());
@@ -493,6 +588,92 @@ class Probe
         hooks.Unpatch(decrement, HarmonyPatchType.Prefix, hooks.Id);
     }
 
+    static Player ancientPlayer;
+    static Func<Creature, int> ancientPoints;
+    static decimal ancientDraw;
+    static bool AncientGrant(Player __1, Func<Creature,int> __2, ref Task __result)
+    {
+        ancientPlayer = __1;
+        ancientPoints = __2;
+        __result = Task.CompletedTask;
+        return false;
+    }
+    static bool AncientDraw(decimal __1, Player __2, ref Task<IEnumerable<CardModel>> __result)
+    {
+        ancientPlayer = __2;
+        ancientDraw += __1;
+        __result = Task.FromResult(Enumerable.Empty<CardModel>());
+        return false;
+    }
+    static void VerifyAncientTraits()
+    {
+        var hooks = new Harmony("test.ancient.effects");
+        var grant = AccessTools.Method(typeof(TriggerCard).Assembly.GetType("TrainerMod.Systems.InstinctEngine"), "Grant");
+        var draw = AccessTools.Method(typeof(CardPileCmd), "Draw", new[]{typeof(PlayerChoiceContext),typeof(decimal),typeof(Player),typeof(bool)});
+        T Build<T>() where T : AncientBeastPower
+        {
+            var power = New<T>();
+            Field(power, "<IsMutable>k__BackingField", true);
+            Field(power, "_owner", rabbit);
+            return power;
+        }
+        void Act(AncientBeastPower power) =>
+            ((Task)AccessTools.Method(power.GetType(), "AfterAction").Invoke(power, new object[]{new BlockingPlayerChoiceContext()})).GetAwaiter().GetResult();
+        try
+        {
+            hooks.Patch(grant, prefix:new HarmonyMethod(typeof(Probe), "AncientGrant"));
+            hooks.Patch(draw, prefix:new HarmonyMethod(typeof(Probe), "AncientDraw"));
+            var other = new Creature(player, 10, 10);
+            Act(Build<AllosaurusPower>());
+            Check(ancientPlayer == player && ancientPoints(rabbit)==1 && ancientPoints(other)==1, "Allosaurus grants its own team one Instinct including itself");
+            ancientPlayer = null;
+            Act(Build<PteranodonPower>());
+            Check(ancientDraw==2 && ancientPlayer==player, "Pteranodon draws two for its owner");
+            var diplo = Build<DiplodocusPower>();
+            ancientPoints = null;
+            diplo.AfterCurrentHpChanged(other,-2).GetAwaiter().GetResult();
+            diplo.AfterCurrentHpChanged(rabbit,2).GetAwaiter().GetResult();
+            diplo.AfterCurrentHpChanged(rabbit,0).GetAwaiter().GetResult();
+            Check(ancientPoints==null, "Diplodocus ignores other HP changes, heals and zero loss");
+            diplo.AfterCurrentHpChanged(rabbit,-5).GetAwaiter().GetResult();
+            Check(ancientPlayer==player && ancientPoints(rabbit)==5 && ancientPoints(other)==0, "Diplodocus grants itself one Instinct per lost HP");
+        }
+        finally
+        {
+            hooks.Unpatch(grant,HarmonyPatchType.Prefix,hooks.Id);
+            hooks.Unpatch(draw,HarmonyPatchType.Prefix,hooks.Id);
+        }
+    }
+
+    static void VerifyPrimalWildness()
+    {
+        var primal = New<PrimalWildness>();
+        Field(primal, "<IsMutable>k__BackingField", true);
+        AccessTools.Field(typeof(CardModel), "_isUpgrading")?.SetValue(primal, true);
+        var triggerKeyword = TrainerMod.Keywords.TrainerKeywords.Trigger;
+        Check(!primal.CanonicalKeywords.Contains(triggerKeyword), "Primal Wildness starts without Trigger");
+        primal.BeforeCombatStartLate().GetAwaiter().GetResult();
+        AccessTools.Method(typeof(PrimalWildness), "OnUpgrade").Invoke(primal, null);
+        Check(primal.Keywords.Contains(triggerKeyword), "Primal Wildness upgrade adds Trigger");
+        var formType = typeof(BeastModel).Assembly.GetType("TrainerMod.Content.Monsters.AncientForm", true);
+        var forms = (Array)AccessTools.Field(formType, "Forms").GetValue(null);
+        var ancient = AccessTools.Property(typeof(BeastModel), "Ancient");
+        var petModel = (BeastModel)rabbit.Monster;
+        var trait = TrainerMod.Systems.BeastCommands.GetCommandPower(rabbit);
+        Check(forms.Length == 3, "Primal Wildness has three outcomes");
+        foreach (var form in forms)
+        {
+            var id = (string)AccessTools.Property(formType, "Id").GetValue(form);
+            var hp = (int)AccessTools.Property(formType, "Health").GetValue(form);
+            Check(hp == (id == "allosaurus" ? 18 : id == "pteranodon" ? 15 : 30), id + " base HP");
+            ancient.SetValue(petModel, form);
+            Check(petModel.Anchor == (id == "pteranodon" ? BeastAnchor.Overhead : BeastAnchor.Ground)
+                && trait != null && trait == TrainerMod.Systems.BeastCommands.GetCommandPower(rabbit),
+                id + " keeps the original command power and uses the right lane");
+        }
+        ancient.SetValue(petModel, null);
+    }
+
     static void VerifyNewBeasts()
     {
         T Power<T>() where T : BeastCommandPower
@@ -610,6 +791,17 @@ class Probe
     {
         VerifyVowExhaustion();
         VerifyCrabLayout();
+        var slot = AccessTools.Method(typeof(TriggerCard).Assembly.GetType("TrainerMod.UI.CommandSlotBar"), "DiplodocusPosition");
+        Godot.Vector2 RingSlot(float zoom, float bottom)
+        {
+            var canvas = new Godot.Transform2D(new Godot.Vector2(zoom,0), new Godot.Vector2(0,zoom), new Godot.Vector2(320,620));
+            return canvas * (Godot.Vector2)slot.Invoke(null,new object[]{.46f,84f,canvas,bottom});
+        }
+        var resting = RingSlot(1f, 130f);
+        Check(Math.Abs(resting.X + 42 - 322.76f)<.01f && Math.Abs(resting.Y + 147 - (620 - 570*.46f - 8))<.01f,
+            "Diplodocus meter sits above the ankle ring");
+        foreach (float zoom in new[]{.75f,1f,1.25f})
+            Check(RingSlot(zoom,320).Y >= 331.99f, "Diplodocus slot clears wrapped relic rows at " + zoom);
         var mod = typeof(RushTrainer).Assembly;
         var h = new Harmony("StS2Mod");
         var check = mod.GetType("TrainerMod.Patches.CommandDiagnostics", true).GetMethod("Inspect", BindingFlags.NonPublic | BindingFlags.Static);
@@ -641,7 +833,10 @@ class Probe
         Check(il.Count(i => i.Calls(AccessTools.Method(mod.GetType("TrainerMod.Patches.CommandSubmissionPatch"), "Validate"))) == 1, "validate once");
         Check(il.Count(i => i.Calls(AccessTools.Method(mod.GetType("TrainerMod.Patches.CommandSubmissionPatch"), "Submit"))) == 2, "both manual branches");
         VerifySubmission(mod);
+        VerifyRelentless();
         VerifyBlastTrap();
+        VerifyPrimalWildness();
+        VerifyAncientTraits();
         VerifyNewBeasts();
         VerifyBeastCompatibility();
         VerifyBeastCodex();

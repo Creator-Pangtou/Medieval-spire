@@ -11,5 +11,8 @@
   "TRAINERMOD-BEAR_MODEL.name": "Ours",
   "TRAINERMOD-VULTURE_MODEL.name": "Vautour",
   "TRAINERMOD-BOAR_MODEL.name": "Sanglier",
+  "TRAINERMOD-ALLOSAURUS_MODEL.name": "Allosaure",
+  "TRAINERMOD-PTERANODON_MODEL.name": "Ptéranodon",
+  "TRAINERMOD-DIPLODOCUS_MODEL.name": "Diplodocus",
   "TRAINERMOD-EXPERIMENT_MODEL.name": "Bête de laboratoire"
 }

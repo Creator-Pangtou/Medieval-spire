@@ -24,13 +24,16 @@ public static class BeastLayout
     internal sealed record Place(int Index, int Count, int Elephant);
     private static readonly ConditionalWeakTable<Creature, Place> Places = new();
 
+    private static bool IsLarge(Creature pet) => pet.Monster is BeastModel { Ancient: { } form }
+        ? form.Anchor == BeastAnchor.Ground : pet.Monster is ElephantModel;
+
     internal static void LockFormation(Player owner)
     {
         foreach (var lane in BeastCommands.GetBeasts(owner).Where(c => c.Monster is BeastModel)
                      .GroupBy(c => ((BeastModel)c.Monster!).Anchor))
         {
             var members = lane.OrderBy(c => BeastCommands.GetCommandPower(c)?.Rank).ToArray();
-            int elephant = Array.FindIndex(members, c => c.Monster is ElephantModel);
+            int elephant = Array.FindIndex(members, c => IsLarge(c));
             for (int i = 0; i < members.Length; i++)
                 Places.AddOrUpdate(members[i], new Place(i, members.Length, elephant));
         }
@@ -167,17 +170,23 @@ public static class BeastLayout
                     .Where(p => p.Monster is BeastModel other && other.Anchor == model.Anchor)
                     .OrderBy(p => BeastCommands.GetCommandPower(p)?.Rank is > 0 and var rank ? rank : 4)
                     .ToArray();
-                place = new Place(Array.IndexOf(lane, beast), lane.Length, Array.FindIndex(lane, p => p.Monster is ElephantModel));
+                place = new Place(Array.IndexOf(lane, beast), lane.Length, Array.FindIndex(lane, p => IsLarge(p)));
                 if (place.Index < 0) return;
             }
             Vector2 offset;
-            if (beast.CombatState?.Encounter is KaiserCrabBoss)
+            if (model.Anchor == BeastAnchor.Overhead && place.Count == 3)
             {
-                offset = CrabOffset(place, model.Anchor == BeastAnchor.Overhead, model is HawkModel);
+                // Keep all three slots distinct while reserving the central player slot.
+                offset = new Vector2(place.Index switch { 0 => 302f, 1 => 104f, _ => -208f },
+                    beast.CombatState?.Encounter is KaiserCrabBoss ? -408f : -FlyingHeight);
+            }
+            else if (beast.CombatState?.Encounter is KaiserCrabBoss)
+            {
+                offset = CrabOffset(place, model.Anchor == BeastAnchor.Overhead, model is HawkModel { Ancient: null });
             }
             else if (model.Anchor == BeastAnchor.Overhead)
             {
-                offset = FlyingOffset(model is HawkModel, place.Count > 1, overheadSlot, place.Index == 0);
+                offset = FlyingOffset(model is HawkModel { Ancient: null }, place.Count > 1, overheadSlot, place.Index == 0);
             }
             else
             {
@@ -205,8 +214,10 @@ public static class BeastLayout
             //那样槽会被拉变形、位置也跑偏。X 取负 = 水平镜像（敌人模型朝左，玩家侧的野兽要朝右）。
             if (beastNode.Visuals is { } visuals)
             {
-                float sx = model.VisualScale * (model.FlipHorizontally ? -1f : 1f);
-                visuals.Scale = new Vector2(sx, model.VisualScale);
+                if (model.Ancient is { } form)
+                    form.Bind(beastNode);
+                else
+                    visuals.Scale = new Vector2(model.FlipHorizontally ? -model.VisualScale : model.VisualScale, model.VisualScale);
             }
 
             // 血条：`NCreature._Ready` 里已经 AnimateIn 过一次，但宠物被重新摆位/缩放后

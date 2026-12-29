@@ -1,4 +1,7 @@
 {
+  "TRAINERMOD-ALLOSAURUS_ANCIENT.description": "고대 야수. 체력 18.\n행동 후, 내 모든 [gold]야수[/gold]가 [gold]본능[/gold]을 1 얻습니다.",
+  "TRAINERMOD-PTERANODON_ANCIENT.description": "고대 야수. 체력 15.\n행동 후, 카드를 2장 뽑습니다.",
+  "TRAINERMOD-DIPLODOCUS_ANCIENT.description": "고대 야수. 체력 30.\n체력을 1 잃을 때마다 [gold]본능[/gold]을 1 얻습니다.",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.title": "타격",
   "STS2MOD-STRIKE_PLAGUE_DOCTOR.description": "#!D! 피해를 줍니다.",
   "STS2MOD-DEFEND_PLAGUE_DOCTOR.title": "수비",
@@ -1124,7 +1127,7 @@
   "TRAINERMOD-COUNTERMEASURE.title": "대응책",
   "TRAINERMOD-COUNTERMEASURE.description": "모든 적이 각자 예고한 공격 피해만큼 체력을 잃습니다.",
   "TRAINERMOD-PRIMAL_WILDNESS.title": "태초의 야성",
-  "TRAINERMOD-PRIMAL_WILDNESS.description": "[gold]야수[/gold]가 [gold]명령[/gold]을 수행할 때마다 무작위 적 하나가 체력을 {HpLoss:diff()} 잃습니다.\n[gold]발동[/gold]: 전투 시작 시.",
+  "TRAINERMOD-PRIMAL_WILDNESS.description": "가장 앞에 있는 [gold]야수[/gold]를 무작위 [gold]고대 야수[/gold]로 교체합니다. 기존 [gold]야수[/gold]의 특성은 유지됩니다.{IfUpgraded:show:\n[gold]발동[/gold]: 전투 시작 시.}",
   "TRAINERMOD-WOLF_CHOICE.title": "늑대",
   "TRAINERMOD-WOLF_CHOICE.description": "시작 [gold]야수[/gold]. 체력 12.\n내 턴 종료 시 [gold]본능[/gold]을 2 얻습니다.",
   "TRAINERMOD-RAT_CHOICE.title": "쥐",

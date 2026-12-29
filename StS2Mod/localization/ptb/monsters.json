@@ -11,5 +11,8 @@
   "TRAINERMOD-BEAR_MODEL.name": "Urso",
   "TRAINERMOD-VULTURE_MODEL.name": "Abutre",
   "TRAINERMOD-BOAR_MODEL.name": "Javali",
+  "TRAINERMOD-ALLOSAURUS_MODEL.name": "Alossauro",
+  "TRAINERMOD-PTERANODON_MODEL.name": "Pteranodonte",
+  "TRAINERMOD-DIPLODOCUS_MODEL.name": "Diplodoco",
   "TRAINERMOD-EXPERIMENT_MODEL.name": "Fera Experimental"
 }

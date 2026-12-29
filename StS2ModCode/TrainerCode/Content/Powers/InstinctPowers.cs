@@ -39,7 +39,8 @@ public sealed class HandsOnTrainerPower : LegionPower
         [TrainerHoverTips.Command, HoverTipFactory.FromKeyword(TrainerMod.Keywords.TrainerKeywords.Trigger)];
 
     internal static bool Qualifies(CardModel card, bool auto, bool first) =>
-        !auto && first && card is TrainerMod.Content.Cards.TrainerCommandCard { CanTargetOwnBeast: true } or TrainerMod.Content.Cards.TriggerCard;
+        !auto && first && (card is TrainerMod.Content.Cards.TrainerCommandCard { CanTargetOwnBeast: true } ||
+            card is TrainerMod.Content.Cards.TriggerCard && card.Keywords.Contains(TrainerMod.Keywords.TrainerKeywords.Trigger));
 
     public override async Task AfterCardPlayed(PlayerChoiceContext ctx, CardPlay play)
     {

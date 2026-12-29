@@ -124,6 +124,13 @@ internal static class InstinctEngine
             await patch.AfterAction();
         if (CombatManager.Instance.IsOverOrEnding || owner.PlayerCombatState == null) return true;
         RecordAction(owner);
+        // ExecuteSlot has already finished every replay of this action.
+        foreach (var trait in beast.Powers.OfType<AncientBeastPower>().ToArray())
+        {
+            if (!beast.IsAlive || CombatManager.Instance.IsOverOrEnding || owner.PlayerCombatState == null) return true;
+            await trait.AfterAction(ctx);
+        }
+        if (CombatManager.Instance.IsOverOrEnding || owner.PlayerCombatState == null) return true;
         if (beast.IsAlive && beast.HasPower<StitchedCommandPower>()) await StitchedModel.ChangeCommand(owner, beast);
         if (beast.HasPower<TurtleCommandPower>() && owner.Creature.CombatState is { } combat)
             foreach (var ally in combat.Allies.Where(a => a.IsAlive).ToList())

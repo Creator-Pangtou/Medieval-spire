@@ -273,12 +273,42 @@ public sealed class BoulderTrapTrainer() : TriggerCard(2, CardType.Attack, CardR
 
 public sealed class RelentlessTrainer() : TriggerGuard(2, CardRarity.Rare, 2, 1)
 {
-    public override Task AfterHandEmptied(PlayerChoiceContext ctx, Player player) =>
-        player == Owner && player.PlayerCombatState?.Hand.Cards.Count == 0 ? TriggerAsync(ctx) : Task.CompletedTask;
+    private bool checkingHand;
+    private CardModel? drawnCard;
+
+    public override async Task AfterHandEmptied(PlayerChoiceContext ctx, Player player)
+    {
+        if (player != Owner || checkingHand || player.PlayerCombatState is not { } state ||
+            state.Hand.Cards.Count != 0) return;
+
+        // 侧翼可能在 Draw 返回前就自动打出。等本次触发彻底结算再响应新一轮空手。
+        checkingHand = true;
+        try
+        {
+            HashSet<CardModel>? seen = null;
+            do
+            {
+                drawnCard = null;
+                await TriggerAsync(ctx);
+                if (drawnCard == null || state.Hand.Cards.Count != 0 || player.PlayerCombatState != state) break;
+                // 同一轮只追踪不同的实牌，避免反复洗回同一张侧翼形成无限循环。
+                seen ??= new(ReferenceEqualityComparer.Instance);
+                if (!seen.Add(drawnCard)) break;
+            } while (state.DrawPile.Cards.Concat(state.DiscardPile.Cards)
+                .Any(c => c != this && !seen.Contains(c)));
+        }
+        finally
+        {
+            drawnCard = null;
+            checkingHand = false;
+        }
+    }
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await base.OnPlay(ctx, play);
-        await CardPileCmd.Draw(ctx, 1, Owner);
+        var drawn = await CardPileCmd.Draw(ctx, 1, Owner);
+        if (checkingHand) drawnCard = drawn.FirstOrDefault();
     }
 }
 

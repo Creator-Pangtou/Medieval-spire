@@ -215,6 +215,14 @@ internal static class CommandSlotBar
             Refresh(beast);
             return;
         }
+        // The relic inventory may wrap after a resize or gaining a relic in combat.
+        if (beast.Monster is BeastModel { Ancient.Id: "diplodocus" } &&
+            widget.GetParent() is NCreature node && node.IsInsideTree())
+        {
+            var position = WidgetPosition(node, beast, power.SlotCount);
+            if (!widget.Position.IsEqualApprox(position))
+                widget.Position = WidgetPositions[beast] = position;
+        }
         if (Content.TryGetValue(widget, out var content) && content == (power.SlotCount, power.Version)
             && SlotByWidget.TryGetValue(widget, out var displayed) && displayed.Count > 0
             && ReferenceEquals(displayed[0], power.Peek(0)))
@@ -636,10 +644,35 @@ internal static class CommandSlotBar
         }
 
         float rowWidth = RowWidth(slots);
+        if (beast.Monster is BeastModel { Ancient: { Id: "diplodocus" } form })
+        {
+            float hudBottom = 0;
+            if (node.IsInsideTree())
+            {
+                var viewport = node.GetViewportRect();
+                hudBottom = viewport.Position.Y + viewport.Size.Y * .15f;
+                var relics = MegaCrit.Sts2.Core.Nodes.NRun.Instance?.GlobalUi?.RelicInventory;
+                if (relics?.GetParent() is CanvasItem parent && parent.IsInsideTree())
+                    hudBottom = Math.Max(hudBottom,
+                        (parent.GetGlobalTransformWithCanvas() * relics.GetBottomOfInventory()).Y);
+            }
+            return DiplodocusPosition(form.Scale, rowWidth,
+                node.IsInsideTree() ? node.GetGlobalTransformWithCanvas() : Transform2D.Identity, hudBottom);
+        }
         float y = topY - MeterTop - MeterHeight - GapAboveHitbox;
         if (beast.Monster is BeastModel { Anchor: BeastAnchor.Overhead } && node.IsInsideTree())
             y = BelowRelics(y, node.GetGlobalTransformWithCanvas(), node.GetViewportRect());
         return new Vector2(centerX - rowWidth * 0.5f, y);
+    }
+
+    internal static Vector2 DiplodocusPosition(float scale, float width, Transform2D canvas, float hudBottom)
+    {
+        // Resting ring clasp (366, 1294) relative to the foot origin (360, 1864).
+        // Keep the meter clear of the clasp and the drag target stationary during stomps.
+        float y = -570f * scale - MeterTop - MeterHeight - GapAboveHitbox;
+        if (hudBottom > 0 && canvas.Y.Y > 0)
+            y = Math.Max(y, (hudBottom + 12f - canvas.Origin.Y) / canvas.Y.Y);
+        return new Vector2(6f * scale - width / 2, y);
     }
 
     internal static float BelowRelics(float y, Transform2D canvas, Rect2 viewport)
