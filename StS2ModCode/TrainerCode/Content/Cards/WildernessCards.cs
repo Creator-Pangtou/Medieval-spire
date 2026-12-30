@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using TrainerMod.Content.Powers;
@@ -65,10 +66,17 @@ public sealed class WildCallTrainer() : TrainerCard(0, CardType.Skill, CardRarit
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(5, ValueProp.Move), new DynamicVar("HpLoss", 2)];
     protected override void OnUpgrade() => DynamicVars["HpLoss"].UpgradeValueBy(-1);
+    public override Task BeforeCombatStart()
+    {
+        WildernessSpirits.Warm(true);
+        return base.BeforeCombatStart();
+    }
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await LegionEffects.Lose(ctx, Owner.Creature, DynamicVars["HpLoss"].IntValue, this);
         if (Owner.Creature.IsDead) return;
+        WildernessSpirits.Play(Owner.Creature);
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
         await CardPileCmd.Draw(ctx, 2, Owner);
     }

@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -42,13 +43,19 @@ internal static class FormationTargets
 
 public sealed class HeavyWhipTrainer() : TrainerCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
+    public override Task BeforeCombatStart()
+    {
+        ArsenalCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [TrainerHoverTips.Beasts];
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(14, ValueProp.Move), new DynamicVar("HpLoss", 3)];
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4);
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (play.Target == null) return;
-        await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(play.Target).Execute(ctx);
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(play.Target).WithArsenal(play.Target).Execute(ctx);
         if (FormationTargets.Living(Owner).FirstOrDefault() is { } beast)
             await LegionEffects.Lose(ctx, beast, DynamicVars["HpLoss"].IntValue, this);
     }
@@ -93,14 +100,21 @@ public sealed class TimedDynamiteTrainer() : TriggerCard(99, CardType.Attack, Ca
     private const int Interval = 20;
     protected override IEnumerable<DynamicVar> CanonicalVars => [new TriggerDamageVar(40), new DynamicVar("Remaining", Interval)];
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(10);
+    public override Task OnEnqueuePlayVfx(Creature? target)
+    {
+        DynamiteCue.Arm(this);
+        return base.OnEnqueuePlayVfx(target);
+    }
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (CombatState != null)
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingAllOpponents(CombatState).Execute(ctx);
+            await DynamiteCue.Configure(DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingAllOpponents(CombatState), this).Execute(ctx);
     }
 
     public override async Task BeforeCombatStart()
     {
+        DynamiteCue.Warm();
         if (Pile?.Type == PileType.Draw) await CardPileCmd.Add(this, PileType.Discard);
     }
 

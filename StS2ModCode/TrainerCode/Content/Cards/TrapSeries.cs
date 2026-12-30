@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -109,7 +110,10 @@ public sealed class QuicksandTrainer() : IntentTrap(2, CardRarity.Common, Target
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (play.Target is { IsAlive:true } target)
-            await PowerCmd.Apply<WeakPower>(ctx, target, DynamicVars["Weak"].IntValue, Owner.Creature, this);
+        {
+            TrapCue.Spring(this, target);
+                await PowerCmd.Apply<WeakPower>(ctx, target, DynamicVars["Weak"].IntValue, Owner.Creature, this);
+        }
     }
 }
 
@@ -171,6 +175,12 @@ public sealed class SetTrapsTrainer() : TrainerCard(1, CardType.Power, CardRarit
 
 public sealed class VolleyTrainer() : TrainerCard(0, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override Task BeforeCombatStart()
+    {
+        ArsenalCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(TrainerKeywords.Trigger)];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
@@ -182,7 +192,7 @@ public sealed class VolleyTrainer() : TrainerCard(0, CardType.Attack, CardRarity
     {
         if (play.Target is not { } target) return;
         var damage = (CalculatedDamageVar)DynamicVars["CalculatedDamage"];
-        await DamageCmd.Attack(damage.Calculate(target)).FromCard(this, play).Targeting(target).Execute(ctx);
+        await DamageCmd.Attack(damage.Calculate(target)).FromCard(this, play).Targeting(target).WithArsenal(target).Execute(ctx);
     }
 }
 
@@ -248,6 +258,7 @@ public sealed class BoulderTrapTrainer() : TriggerCard(2, CardType.Attack, CardR
     private bool initialEntry;
     public override async Task BeforeCombatStart()
     {
+        TrapCue.Warm(this);
         if (!initialEntry && Pile?.Type == PileType.Draw)
             await Weaken(new BlockingPlayerChoiceContext());
     }
@@ -267,7 +278,7 @@ public sealed class BoulderTrapTrainer() : TriggerCard(2, CardType.Attack, CardR
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (CombatState != null)
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingRandomOpponents(CombatState).Execute(ctx);
+            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingRandomOpponents(CombatState).WithHitVfxNode(TrapCue.OnHit(this)).Execute(ctx);
     }
 }
 
@@ -368,6 +379,12 @@ public sealed class TrapMasterTrainer() : TrainerCard(0, CardType.Power, CardRar
 
 public sealed class BloodSiphonTrainer() : TrainerCard(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
+    public override Task BeforeCombatStart()
+    {
+        CrimsonCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     public override bool GainsBlock => true;
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
@@ -390,8 +407,14 @@ public sealed class BloodSiphonTrainer() : TrainerCard(3, CardType.Attack, CardR
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (play.Target is not { } target) return;
-        await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(target).Execute(ctx);
+        var cue = new CrimsonCue.Siphon(this);
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(target)
+            .WithHitVfxNode(cue.Impact).Execute(ctx);
         if (Owner.Creature.IsAlive)
-            await CreatureCmd.GainBlock(Owner.Creature, MissingHp(target), DynamicVars.CalculatedBlock.Props, play);
+        {
+            int amount = MissingHp(target);
+            if (amount > 0) cue.ReturnFlow();
+            await CreatureCmd.GainBlock(Owner.Creature, amount, DynamicVars.CalculatedBlock.Props, play);
+        }
     }
 }

@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -51,6 +52,7 @@ internal sealed record AncientForm(string Id, BeastAnchor Anchor, float Scale, f
         int hp = form.ReplacementHealth(model, pet);
         if (model.AncientTrait is { } old && pet.Powers.Contains(old) && model.Ancient != form)
             await PowerCmd.Remove(old);
+        var shift = TestMode.IsOn ? null : AncientShift.Capture(pet);
         model.Ancient = form;
         await CreatureCmd.SetMaxAndCurrentHp(pet, hp);
         var trait = form.Trait();
@@ -64,6 +66,7 @@ internal sealed record AncientForm(string Id, BeastAnchor Anchor, float Scale, f
         if (!TestMode.IsOn)
             foreach (var ally in BeastCommands.GetBeasts(owner))
                 BeastLayout.ArrangeOne(ally);
+        shift?.Reveal(form.Id);
     }
 
     internal void Bind(NCreature node, bool restart = false)

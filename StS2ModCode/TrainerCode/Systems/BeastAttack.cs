@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -40,6 +41,8 @@ internal static class BeastAttack
     {
         if (beast.CombatState is not { } combat || !beast.IsAlive) return;
         var attack = Build(card, beast, hits);
+        if (card is ClawCommand or RoarTrainer) attack.Attach();
+        if (card is RendTrainer) attack.WithHitVfxNode(CrimsonCue.OnHit(card));
         if (target != null) attack.Targeting(target);
         else attack.TargetingAllOpponents(combat);
         var cover = card.Owner.Creature.GetPower<TakeCoverTrainerPower>();

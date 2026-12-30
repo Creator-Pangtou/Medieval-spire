@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Commands;
@@ -37,7 +38,11 @@ public abstract class SingleHitCommand(int cost, int damage, int upgrade)
         await BeforeHit(ctx, actor);
         if (!actor.IsAlive || !target.IsAlive) return;
         if (play != null)
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(target).Execute(ctx);
+        {
+            var attack = DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(target);
+            if (this is RendTrainer) attack.WithHitVfxNode(CrimsonCue.OnHit(this));
+            await attack.Execute(ctx);
+        }
         else
             await AttackAsBeast(ctx, actor, target);
         if (CanStrike(target)) await AfterHit(ctx, actor, target);
@@ -49,6 +54,12 @@ public abstract class SingleHitCommand(int cost, int damage, int upgrade)
 
 public sealed class RendTrainer() : SingleHitCommand(1, 5, 3)
 {
+    public override Task BeforeCombatStart()
+    {
+        CrimsonCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<VulnerablePower>()];
     protected override async Task AfterHit(PlayerChoiceContext ctx, Creature actor, Creature target) =>
         await PowerCmd.Apply<VulnerablePower>(ctx, target, 1, actor, this);

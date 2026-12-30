@@ -24,6 +24,21 @@ namespace TrainerMod.Content.Powers;
 
 public sealed class PrimalFormPower : BeastCommandPower
 {
+    private MedievalSpire.CardEffects.Trainer.PrimalShift? _shift;
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        _shift ??= MedievalSpire.CardEffects.Trainer.PrimalShift.Start(this);
+        return base.AfterApplied(applier, cardSource);
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        _shift?.Removed();
+        _shift = null;
+        return base.AfterRemoved(oldOwner);
+    }
+
     public override PowerStackType StackType => PowerStackType.Counter;
 
     public override Task BeforeSideTurnEnd(PlayerChoiceContext ctx, CombatSide side, IEnumerable<Creature> participants)

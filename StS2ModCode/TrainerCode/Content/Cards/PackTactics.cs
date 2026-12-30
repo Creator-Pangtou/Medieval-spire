@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +22,12 @@ namespace TrainerMod.Content.Cards;
 
 public sealed class StrangleTrainer() : TrainerCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
+    public override Task BeforeCombatStart()
+    {
+        CrimsonCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(10, ValueProp.Move), new DynamicVar("Multiplier", 2)];
     protected override void OnUpgrade() => DynamicVars["Multiplier"].UpgradeValueBy(1);
@@ -34,7 +41,7 @@ public sealed class StrangleTrainer() : TrainerCard(1, CardType.Attack, CardRari
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (play.Target != null)
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(play.Target).Execute(ctx);
+            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(play.Target).WithHitVfxNode(CrimsonCue.OnHit(this)).Execute(ctx);
     }
 }
 
@@ -91,6 +98,12 @@ public sealed class FollowUpTrainer() : TrainerCard(3, CardType.Attack, CardRari
 
 public sealed class RoarTrainer() : TrainerCommandCard(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies)
 {
+    public override Task BeforeCombatStart()
+    {
+        PrideCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [TrainerHoverTips.Beasts, TrainerHoverTips.Instinct];
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CommandDamageVar(10)];
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2);
@@ -99,7 +112,7 @@ public sealed class RoarTrainer() : TrainerCommandCard(3, CardType.Attack, CardR
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (CombatState == null) return;
-        await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingAllOpponents(CombatState).Execute(ctx);
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingAllOpponents(CombatState).Attach().Execute(ctx);
         await Rally(ctx, Owner.Creature);
     }
     public override async Task<bool> ExecuteAsBeast(PlayerChoiceContext ctx, Creature beast, CardPlay execution)

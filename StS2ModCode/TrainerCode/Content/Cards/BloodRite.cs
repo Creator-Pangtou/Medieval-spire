@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -14,6 +15,12 @@ namespace TrainerMod.Content.Cards;
 
 public sealed class BloodRite : TrainerCard
 {
+    public override Task BeforeCombatStart()
+    {
+        CrimsonCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     public BloodRite() : base(1, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy) { }
     // Dropping on the slot targets its beast; this skill never enters the command slot.
     public override bool CanTargetOwnBeast => true;
@@ -32,6 +39,7 @@ public sealed class BloodRite : TrainerCard
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         if (cardPlay.Target is not { } target || !CanSelect(target)) return;
+        CrimsonCue.Hit(this, target);
         int loss = HealthLoss(target.CurrentHp);
         if (loss > 0)
         {

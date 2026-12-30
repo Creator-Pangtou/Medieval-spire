@@ -24,7 +24,7 @@ internal static class CombatVisuals
         data.Call("set_skeleton_file_res", file);
         if (!data.Call("is_skeleton_data_loaded").AsBool())
             throw new InvalidOperationException("Spine skeleton did not initialize");
-        foreach (string clip in new[] { "idle_loop", "attack", "cast", "hurt", id == "trainer" ? Trainer.DeathClip : "death" })
+        foreach (string clip in new[] { "idle_loop", "attack", "cast", "hurt", id is "trainer" or "trainer_beast" ? Trainer.DeathClip : "death" })
             if (data.Call("find_animation", clip).AsGodotObject() == null)
                 throw new InvalidOperationException("Missing Spine animation " + clip);
         return data;
@@ -42,6 +42,8 @@ internal static class CombatVisuals
         try
         {
             var data = Skeleton(id);
+            if (id == "trainer" && MedievalSpire.CardEffects.Bootstrap.Enabled)
+                MedievalSpire.CardEffects.Trainer.PrimalArt.Ready();
             visuals = new NCreatureVisuals { Name = id + "Visuals" };
             void Add(Node child, string name)
             {

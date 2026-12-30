@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,7 +30,7 @@ public abstract class TrainerStrike(int cost,int damage, int upgrade) : TrainerC
     protected async Task Hit(PlayerChoiceContext ctx, CardPlay play, int hits=1)
     {
         if (play.Target is { } target)
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this,play).Targeting(target).WithHitCount(hits).Execute(ctx);
+            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this,play).Targeting(target).WithHitCount(hits).WithArsenal(target).Execute(ctx);
     }
 }
 
@@ -50,6 +51,12 @@ public sealed class AssaultTrainer() : TrainerStrike(1,4,1)
 
 public sealed class MercilessLash() : TrainerStrike(2,14,4)
 {
+    public override Task BeforeCombatStart()
+    {
+        ArsenalCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     protected override IEnumerable<DynamicVar> CanonicalVars => [.. base.CanonicalVars, new DynamicVar("Instinct", 1)];
     protected override void OnUpgrade()
     {

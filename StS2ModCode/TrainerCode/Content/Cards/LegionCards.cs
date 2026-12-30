@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using MegaCrit.Sts2.Core.HoverTips;
 using System;
 using System.Collections.Generic;
@@ -128,10 +129,17 @@ public sealed class Pursuit() : TrainerCard(1, CardType.Skill, CardRarity.Uncomm
     protected override void OnUpgrade() => DynamicVars["Turns"].UpgradeValueBy(1);
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [TrainerHoverTips.Beasts];
 
+    public override Task BeforeCombatStart()
+    {
+        WildernessSpirits.Warm(false);
+        return base.BeforeCombatStart();
+    }
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (play.Target is not { } target || CombatState == null) return;
         await PowerCmd.Apply<PursuitPower>(ctx, target, DynamicVars["Turns"].IntValue, Owner.Creature, this);
+        if (target.HasPower<PursuitPower>()) WildernessSpirits.Play(Owner.Creature, target);
     }
 }
 
@@ -228,6 +236,12 @@ public sealed class WatchFire() : TrainerCard(2, CardType.Power, CardRarity.Rare
 
 public sealed class PrimalWildness() : TriggerCard(2, CardType.Power, CardRarity.Ancient, TargetType.Self)
 {
+    public override Task BeforeCombatStart()
+    {
+        PrideCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     protected override bool StartsWithTrigger => false;
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [TrainerHoverTips.Beasts, TrainerHoverTips.Ancient("ALLOSAURUS"),

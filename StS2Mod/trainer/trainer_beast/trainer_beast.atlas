@@ -1,0 +1,52 @@
+page.png
+size: 3072,3072
+filter: Linear,Linear
+pma: false
+cloak
+bounds: 4,4,535,780
+resting
+bounds: 545,4,2172,724
+rake
+bounds: 2723,4,292,474
+head
+bounds: 4,790,459,447
+chest
+bounds: 469,790,469,381
+sash
+bounds: 944,790,147,375
+leg
+bounds: 1097,790,389,358
+backShin
+bounds: 1492,790,230,345
+ribbon
+bounds: 1728,790,103,310
+shin
+bounds: 1837,790,240,306
+backLeg
+bounds: 2083,790,321,303
+farClaw
+bounds: 2410,790,313,295
+mantle
+bounds: 4,1243,437,290
+cowl
+bounds: 447,1243,264,265
+farArm
+bounds: 717,1243,161,257
+arm
+bounds: 884,1243,221,255
+peltFar
+bounds: 1111,1243,191,215
+hips
+bounds: 1308,1243,462,212
+fore
+bounds: 1776,1243,324,183
+claw
+bounds: 2106,1243,214,176
+backPaw
+bounds: 2326,1243,252,153
+paw
+bounds: 2584,1243,184,144
+belt
+bounds: 4,1539,317,98
+lid
+bounds: 327,1539,46,37

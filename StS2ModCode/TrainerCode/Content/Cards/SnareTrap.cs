@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using MegaCrit.Sts2.Core.HoverTips;
 using System;
 using System.Collections.Generic;
@@ -31,6 +32,12 @@ namespace TrainerMod.Content.Cards;
 public abstract class IntentTrap(int cost, CardRarity rarity, TargetType target)
     : TriggerCard(cost, CardType.Skill, rarity, target)
 {
+    public override Task BeforeCombatStart()
+    {
+        TrapCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     internal virtual bool Matches(MonsterModel monster) => !monster.IntendsToAttack;
     internal Task React(PlayerChoiceContext context, Creature enemy) =>
         TriggerAsync(context, TargetType == TargetType.AnyEnemy ? enemy : null);
@@ -56,7 +63,10 @@ public sealed class SnareTrap() : IntentTrap(1, CardRarity.Basic, TargetType.Any
         if (CombatState == null) return;
         foreach (var enemy in CombatState.HittableEnemies.ToList())
             if (IsUpgraded || enemy == play.Target)
-                await ApplyTrapDebuff<VulnerablePower>(ctx, enemy, 1);
+                {
+                    TrapCue.Spring(this, enemy);
+                    await ApplyTrapDebuff<VulnerablePower>(ctx, enemy, 1);
+                }
     }
 }
 
@@ -72,6 +82,7 @@ public sealed class DeathTrap() : IntentTrap(1, CardRarity.Ancient, TargetType.A
         int amount = DynamicVars["Amount"].IntValue;
         foreach (var enemy in CombatState.HittableEnemies.ToList())
         {
+            TrapCue.Spring(this, enemy);
             await ApplyTrapDebuff<VulnerablePower>(ctx, enemy, amount);
             await ApplyTrapDebuff<WeakPower>(ctx, enemy, amount);
             await LegionEffects.Lose(ctx, enemy, enemy.CurrentHp / 10, this);
@@ -100,7 +111,10 @@ public sealed class IceTrap() : IntentTrap(2, CardRarity.Uncommon, TargetType.Al
     {
         if (CombatState == null) return;
         foreach (var enemy in CombatState.HittableEnemies.ToList())
-            await PowerCmd.Apply<IceTrapStrengthPower>(ctx, enemy, DynamicVars["StrengthLoss"].IntValue, Owner.Creature, this);
+            {
+                TrapCue.Spring(this, enemy);
+                await PowerCmd.Apply<IceTrapStrengthPower>(ctx, enemy, DynamicVars["StrengthLoss"].IntValue, Owner.Creature, this);
+            }
     }
 }
 
@@ -187,6 +201,12 @@ internal static class IntentTrapPatch
 
 public sealed class BlastTrap() : TriggerCard(2, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)
 {
+    public override Task BeforeCombatStart()
+    {
+        TrapCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     private int hits;
     // 每段攻击对每个原目标只调用一次伤害前钩子。群攻可能先登记多个目标，再逐一结算。
     private List<(PlayerChoiceContext Context, Creature Dealer, Creature Target, bool Positive)>? pending;
@@ -217,7 +237,10 @@ public sealed class BlastTrap() : TriggerCard(2, CardType.Attack, CardRarity.Com
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (CombatState != null)
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingAllOpponents(CombatState).Execute(ctx);
+            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play)
+                .WithNoAttackerAnim()
+                .TargetingAllOpponents(CombatState)
+                .WithHitVfxNode(TrapCue.OnHit(this)).Execute(ctx);
     }
 }
 
@@ -249,6 +272,12 @@ public sealed class ReserveFood() : TriggerCard(1, CardType.Skill, CardRarity.Un
 
 public sealed class ChainTrap() : TriggerCard(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
+    public override Task BeforeCombatStart()
+    {
+        TrapCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     public override bool GainsBlock => true;
     private int count;
     public override void ModifyShuffleOrder(Player player, List<CardModel> cards, bool isInitialShuffle)
@@ -268,7 +297,7 @@ public sealed class ChainTrap() : TriggerCard(1, CardType.Attack, CardRarity.Rar
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (play.Target != null)
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(play.Target).Execute(ctx);
+            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(play.Target).WithHitVfxNode(TrapCue.OnHit(this)).Execute(ctx);
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
     }
 }

@@ -1,3 +1,4 @@
+using MedievalSpire.CardEffects.Trainer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,6 +37,12 @@ public sealed class FrenziedClawTrainer() : ClawCommand(CardRarity.Rare, 1, 3)
 public abstract class ClawCommand(CardRarity rarity, int damage, int hits)
     : TrainerCommandCard(1, CardType.Attack, rarity, TargetType.AnyEnemy)
 {
+    public override Task BeforeCombatStart()
+    {
+        PrideCue.Warm(this);
+        return base.BeforeCombatStart();
+    }
+
     protected int NativeDamage => damage;
     internal int NativeHits => hits + (IsUpgraded ? 1 : 0);
     protected override string FallbackPortraitPath => ImageHelper.GetImagePath("atlases/card_atlas.sprites/necrobinder/unleash.tres");
@@ -51,7 +58,7 @@ public abstract class ClawCommand(CardRarity rarity, int damage, int hits)
             .Targeting(target)
             .WithHitCount(DynamicVars["Hits"].IntValue)
             .WithHitFx("vfx/vfx_attack_slash")
-            .Execute(choiceContext);
+            .Attach().Execute(choiceContext);
         InstinctEngine.RecordClaw(Owner);
 
     }
