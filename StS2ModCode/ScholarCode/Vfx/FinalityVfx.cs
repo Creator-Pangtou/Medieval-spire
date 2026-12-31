@@ -140,6 +140,38 @@ internal sealed class FinalityVfx : IDisposable
         tween.TweenMethod(update,0f,1f,duration);
         tween.TweenMethod(update,1f,FinalityArt.End,duration*(FinalityArt.End-1));
         tween.TweenCallback(Callable.From(layer.QueueFree));
+        PlayVortexSound(room, duration == FinalityArt.Fast);
+    }
+
+    private static AudioStreamWav? normalSound, fastSound;
+
+    // Both mixes land on the collapse shake at phase 1.035. Keep the tail independent of the drawing layer.
+    private static void PlayVortexSound(NCombatRoom room, bool fast)
+    {
+        AudioStreamPlayer? player = null;
+        try
+        {
+            ref AudioStreamWav? sound = ref (fast ? ref fastSound : ref normalSound);
+            if (!GodotObject.IsInstanceValid(sound))
+            {
+                string file = fast ? "finality-fast.wav" : "finality.wav";
+                using var stream = typeof(FinalityVfx).Assembly.GetManifestResourceStream(
+                    "MedievalSpire.CardEffects." + file) ?? throw new InvalidOperationException(file);
+                var bytes = new byte[stream.Length];
+                stream.ReadExactly(bytes);
+                sound = AudioStreamWav.LoadFromBuffer(bytes) ?? throw new InvalidOperationException(file);
+            }
+
+            player = new AudioStreamPlayer { Stream = sound, Bus = "SFX", VolumeDb = -5f };
+            room.CombatVfxContainer.AddChild(player);
+            player.Finished += player.QueueFree;
+            player.Play();
+        }
+        catch (Exception e)
+        {
+            if (GodotObject.IsInstanceValid(player)) player!.QueueFree();
+            GD.PushWarning("[Finality] Sound: " + e.Message);
+        }
     }
 
     // Sample the battlefield before the vortex is drawn. The core and foreground sparks stay sharp.

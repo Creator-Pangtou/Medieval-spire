@@ -65,7 +65,7 @@ public sealed class LeadPackTrainer() : TrainerCard(1, CardType.Skill, CardRarit
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [TrainerHoverTips.Beasts, TrainerHoverTips.Instinct];
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(5, ValueProp.Move)];
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3);
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

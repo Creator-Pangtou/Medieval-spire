@@ -207,19 +207,19 @@ public sealed class ForelimbTraining() : TrainerCard(1, CardType.Power, CardRari
 
 public sealed class SwiftOrders() : TrainerCard(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Instinct", 3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Instinct", 2)];
     protected override void OnUpgrade() => DynamicVars["Instinct"].UpgradeValueBy(1);
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [TrainerHoverTips.Command, TrainerHoverTips.Beasts, TrainerHoverTips.Instinct];
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play) =>
         await PowerCmd.Apply<SwiftOrdersPower>(ctx, Owner.Creature, DynamicVars["Instinct"].IntValue, Owner.Creature, this);
 }
 
-public sealed class BloodthirstTrainer() : TrainerCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+public sealed class BloodthirstTrainer() : TrainerCard(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<StrengthPower>()];
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play) =>
         await PowerCmd.Apply<BloodthirstTrainerPower>(ctx, Owner.Creature, 1, Owner.Creature, this);
 }

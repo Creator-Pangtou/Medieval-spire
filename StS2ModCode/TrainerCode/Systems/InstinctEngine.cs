@@ -207,6 +207,8 @@ internal static class InstinctEngine
             await spear.AfterTrigger(ctx);
         foreach (var income in player.Creature.Powers.OfType<PassiveIncomeTrainerPower>().ToArray())
             await income.CountTriggerAsync();
+        foreach (var harvest in player.Creature.Powers.OfType<SharedHarvestTrainerPower>().ToArray())
+            await harvest.CountTriggerAsync();
         int reflex = Amount<ReflexTrainerPower>(player);
         var beasts = BeastCommands.GetBeasts(player);
         var chosen = reflex > 0 && beasts.Count > 0 ? player.RunState.Rng.CombatTargets.NextItem(beasts) : null;

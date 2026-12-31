@@ -112,7 +112,10 @@ public sealed class RoarTrainer() : TrainerCommandCard(3, CardType.Attack, CardR
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (CombatState == null) return;
-        await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingAllOpponents(CombatState).Attach().Execute(ctx);
+        var attack = DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingAllOpponents(CombatState);
+        if (Owner.Character is Trainer trainer)
+            attack.WithAttackerAnim(Trainer.RoarTrigger, trainer.AttackAnimDelay);
+        await attack.Attach().Execute(ctx);
         await Rally(ctx, Owner.Creature);
     }
     public override async Task<bool> ExecuteAsBeast(PlayerChoiceContext ctx, Creature beast, CardPlay execution)

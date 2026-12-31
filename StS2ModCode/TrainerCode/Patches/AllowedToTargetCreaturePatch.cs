@@ -33,9 +33,9 @@ internal static class AllowedToTargetCreaturePatch
         // Mouse delivery uses the slot widget. Leave creature bodies to native enemy targeting.
         if (card is TrainerCommandCard { TargetType: TargetType.AnyEnemy } && CommandTargeting.IsMousePlay(card))
             return true;
-        if (card is MinefieldTrainer mines)
+        if (card is TeammateSkill skill)
         {
-            __result = mines.CanSelect(creature);
+            __result = skill.CanSelect(creature);
             return false;
         }
         if (card is ChooseBeast select)

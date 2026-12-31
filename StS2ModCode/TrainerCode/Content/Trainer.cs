@@ -41,6 +41,7 @@ public sealed class Trainer : PlaceholderCharacterModel
     public override string CustomCharacterSelectBg => ResourceRoot + "/scenes/char_select_bg_trainer.tscn";
     public override string CustomCharacterSelectTransitionPath => ResourceRoot + "/transitions/trainer.tres";
     internal const string AttackEvent = "event:/sfx/characters/trainermod-trainer/trainermod-trainer_attack";
+    internal const string RoarTrigger = "TrainerRoar";
     public override string CustomAttackSfx => AttackEvent;
     internal const string SelectEvent = "event:/sfx/characters/trainermod-trainer/trainermod-trainer_select";
     public override string CharacterSelectSfx => SelectEvent;
@@ -106,6 +107,9 @@ public sealed class Trainer : PlaceholderCharacterModel
     {
         if (!controller.HasAnimation(DeathClip)) return null;
         var animator = SetupAnimationState(controller, "idle_loop", DeathClip, false, "hurt", false, "attack", false, "cast", false);
+        // Use the same motion without firing the generic Attack trigger's whip sound.
+        animator.AddAnyState(RoarTrigger, new MegaCrit.Sts2.Core.Animation.AnimState("attack")
+            { NextState = new MegaCrit.Sts2.Core.Animation.AnimState("idle_loop", true) });
         animator.AddAnyState("PowerUp", new MegaCrit.Sts2.Core.Animation.AnimState("cast")
             { NextState = new MegaCrit.Sts2.Core.Animation.AnimState("idle_loop", true) });
         return animator;

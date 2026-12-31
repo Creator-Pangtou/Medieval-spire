@@ -15,7 +15,7 @@ using TrainerMod.Systems;
 namespace TrainerMod.Content.Cards;
 
 /// <summary>
-/// 全体进攻：1 费技能（稀有，指令）。驯兽师获得 1 点能量；所有友方单位本回合获得 2(3) 点力量。
+/// 全体进攻为 2 费稀有指令技能，升级后变为 1 费。驯兽师获得 1 点能量，所有友方单位本回合获得 2 点力量。
 ///
 /// 设计稿里「获得 e」= 获得 1 点能量 [E]（作者确认）。
 /// 「本回合力量」用 <see cref="AllOutAttackStrengthPower"/>（它修正了宠物不参与回合结束判定导致永不过期的问题）。
@@ -32,7 +32,7 @@ public sealed class AllOutAttack : TrainerCommandCard
         new EnergyVar(1),
     ];
 
-    public AllOutAttack() : base(1, CardType.Skill, CardRarity.Rare, TargetType.AllAllies) { }
+    public AllOutAttack() : base(2, CardType.Skill, CardRarity.Rare, TargetType.AllAllies) { }
 
     protected override string FallbackPortraitPath => ImageHelper.GetImagePath("atlases/card_atlas.sprites/necrobinder/legion_of_bone.tres");
 
@@ -68,8 +68,5 @@ public sealed class AllOutAttack : TrainerCommandCard
         }
     }
 
-    protected override void OnUpgrade()
-    {
-        DynamicVars.Strength.UpgradeValueBy(1m);
-    }
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

@@ -16,6 +16,14 @@ internal static class NeedleVolleyVfx
     private const float Flight = .078f, FastFlight = .045f;
     private static readonly float[] Heights = { -.28f, .54f, -.78f, .08f, .82f, -.51f, .33f, -.05f };
 
+    // One cue at launch, regardless of the number of waves.
+    internal static void PlaySound()
+    {
+        if (!global::MedievalSpire.CardEffects.Bootstrap.Enabled) return;
+        try { SfxCmd.Play("event:/sfx/characters/silent/silent_dagger_spray"); }
+        catch (Exception e) { MainFile.Logger.Warn($"[ThousandNeedles] {e.Message}"); }
+    }
+
     public static async Task FireAsync(Creature caster, IReadOnlyList<Creature> targets, int wave)
     {
         Node2D? layer = null;

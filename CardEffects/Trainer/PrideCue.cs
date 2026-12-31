@@ -118,6 +118,7 @@ internal static class PrideCue
             room.CombatVfxContainer.AddChild(sound);
             sound.Scale = new Vector2(294f/192,455f/320);
             sound.TreeExiting += () => { if (GodotObject.IsInstanceValid(head)) head.QueueFree(); };
+            bool fast = Fast;
             var tween = sound.CreateTween();
             tween.TweenMethod(Callable.From<float>(t =>
             {
@@ -132,8 +133,9 @@ internal static class PrideCue
                 if (!sound.Visible) return;
                 sound.Frame = Mathf.RoundToInt(u*35);
                 sound.GlobalPosition = foot + new Vector2(135+u*reach,-122-height+(height-18)*Ease(u*2));
-            }),0f,1f,Fast ? .74f : 1.17f);
+            }),0f,1f,fast ? .74f : 1.17f);
             tween.TweenCallback(Callable.From(sound.QueueFree));
+            TrainerMod.Patches.TrainerSelectAudio.PlayRoar(room.CombatVfxContainer, fast);
         }
         catch (Exception e) { head?.QueueFree(); sound?.QueueFree(); GD.PushWarning("[Roar] " + e.Message); }
     }

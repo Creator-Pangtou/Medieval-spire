@@ -2,8 +2,6 @@ using System;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
-using MegaCrit.Sts2.Core.Saves;
-using MegaCrit.Sts2.Core.Settings;
 using TrainerMod.Content.Cards;
 
 namespace MedievalSpire.CardEffects.Trainer;
@@ -48,7 +46,7 @@ internal static class TrapCue
             if (Warm(card) is not { } art || NCombatRoom.Instance is not { } room ||
                 room.GetCreatureNode(enemy) is not { } target || !target.IsInsideTree()) return;
             var anchor = target.GetBottomOfHitbox();
-            bool fast = SaveManager.Instance.PrefsSave.FastMode is FastModeType.Fast or FastModeType.Instant;
+            bool fast = PrideCue.Fast;
             float duration = card switch
             {
                 QuicksandTrainer => fast ? .66f : 1.04f,
@@ -68,6 +66,8 @@ internal static class TrapCue
             var tween = sprite.CreateTween();
             tween.TweenMethod(Callable.From<float>(v => sprite.Frame = Mathf.RoundToInt(v)),0f,35f,duration);
             tween.TweenCallback(Callable.From(sprite.QueueFree));
+            if (card is BoulderTrapTrainer)
+                TrainerMod.Patches.TrainerSelectAudio.PlayBoulder(room.CombatVfxContainer, fast);
         }
         catch (Exception ex) { sprite?.QueueFree(); GD.PushWarning("[TrapCue] " + ex.Message); }
     }

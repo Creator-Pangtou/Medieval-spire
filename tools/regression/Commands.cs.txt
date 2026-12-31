@@ -18,7 +18,13 @@ using TrainerMod.Content.Monsters;
 using TrainerMod.Content.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Saves.Managers;
+using MegaCrit.Sts2.Core.Settings;
 using MegaCrit.Sts2.Core.ValueProps;
+using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.Runs;
+using StrengthPower = MegaCrit.Sts2.Core.Models.Powers.StrengthPower;
 
 class Probe
 {
@@ -574,6 +580,70 @@ class Probe
         return false;
     }
 
+    static readonly List<string> effectSounds = new();
+    static readonly List<(float fast, float normal)> effectWaits = new();
+    static bool RecordEffectSound(string __0)
+    {
+        effectSounds.Add(__0);
+        return false;
+    }
+    static bool RecordEffectWait(float __0, float __1, ref Task __result)
+    {
+        effectWaits.Add((__0, __1));
+        return SkipWait(ref __result);
+    }
+
+    // Run the actual callbacks with no combat scene. A missing local sprite must not skip a wait.
+    static void VerifyEffectTiming(Assembly assembly, PropertyInfo setting)
+    {
+        var hooks = new Harmony("test.card-effect-timing");
+        var play = AccessTools.Method(typeof(SfxCmd), "Play", new[] { typeof(string), typeof(float) });
+        var wait = AccessTools.Method(typeof(Cmd), "CustomScaledWait");
+        var needle = AccessTools.Method(assembly.GetType("StS2Mod.StS2ModCode.Vfx.NeedleVolleyVfx", true), "PlaySound");
+        var bomb = AccessTools.Method(assembly.GetType("MedievalSpire.CardEffects.Trainer.DynamiteCue", true), "Configure");
+        var vortex = AccessTools.Method(assembly.GetType("StS2Mod.ScholarCode.Vfx.FinalityVfx", true), "Begin");
+        var mock = AccessTools.Field(typeof(SaveManager), "_mockInstance");
+        var previous = mock.GetValue(null);
+        var manager = New<SaveManager>();
+        var prefs = New<PrefsSaveManager>();
+        prefs.Prefs = New<PrefsSave>();
+        Field(manager, "_prefsSaveManager", prefs);
+        try
+        {
+            mock.SetValue(null, manager);
+            hooks.Patch(play, prefix: new HarmonyMethod(typeof(Probe), nameof(RecordEffectSound)));
+            hooks.Patch(wait, prefix: new HarmonyMethod(typeof(Probe), nameof(RecordEffectWait)));
+            foreach (bool enabled in new[] { false, true })
+            {
+                setting.SetValue(null, enabled);
+                effectSounds.Clear();
+                needle.Invoke(null, null);
+                Check(enabled ? effectSounds.SequenceEqual(new[] { "event:/sfx/characters/silent/silent_dagger_spray" })
+                              : effectSounds.Count == 0, "Needle sound follows effects=" + enabled);
+                var attack = DamageCmd.Attack(40m);
+                bomb.Invoke(null, new object[] { attack, New<TimedDynamiteTrainer>() });
+                var delays = (float[])AccessTools.Field(attack.GetType(), "_waitBeforeHit").GetValue(attack);
+                Check(Math.Abs(delays[0] - .45f) < .0001f && Math.Abs(delays[1] - .8f) < .0001f,
+                    "Dynamite keeps both hit delays with effects=" + enabled);
+                foreach (var mode in new[] { FastModeType.Normal, FastModeType.Fast, FastModeType.Instant })
+                {
+                    prefs.Prefs.FastMode = mode;
+                    effectWaits.Clear();
+                    ((Task)vortex.Invoke(null, new object[] { new[] { New<Creature>() }, false })).GetAwaiter().GetResult();
+                    Check(mode == FastModeType.Instant ? effectWaits.Count == 0
+                        : effectWaits.Count == 1 && effectWaits[0] == (1.05f, 1.85f),
+                        $"Finality wait {mode} with effects={enabled}");
+                }
+            }
+        }
+        finally
+        {
+            mock.SetValue(null, previous);
+            hooks.Unpatch(play, HarmonyPatchType.Prefix, hooks.Id);
+            hooks.Unpatch(wait, HarmonyPatchType.Prefix, hooks.Id);
+        }
+    }
+
     static void VerifyCardEffects()
     {
         var assembly = typeof(StrikeTrainer).Assembly;
@@ -589,7 +659,7 @@ class Probe
         {
             setting.SetValue(null, false);
             filter.Invoke(null, new object[] { attack });
-            Check(attack.HitVfx == null && attack.HitSfx == "hit" && attack.TmpHitSfx == "temp", "Card effects off preserves hit sounds");
+            Check(attack.HitVfx == null && attack.HitSfx == "hit" && attack.TmpHitSfx == "temp", "Card effects off preserves generic hit sounds");
             Check(tick.Invoke(null, new object[] { null }) == null, "Disabled plague visuals skip HP subscription");
             Field(attack, "<ModelSource>k__BackingField", New<MegaCrit.Sts2.Core.Models.Cards.StrikeIronclad>());
             attack.WithHitFx("slash");
@@ -599,6 +669,7 @@ class Probe
             Field(attack, "<ModelSource>k__BackingField", card);
             filter.Invoke(null, new object[] { attack });
             Check(attack.HitVfx == "slash", "Re-enabling restores subsequent card effects");
+            VerifyEffectTiming(assembly, setting);
         }
         finally { setting.SetValue(null, true); }
     }
@@ -916,6 +987,262 @@ class Probe
         hooks.Unpatch(trigger, HarmonyPatchType.Prefix, hooks.Id);
     }
 
+    static readonly List<(Creature target, decimal amount)> harvestBlocks = new();
+    static readonly List<(Creature target, decimal amount)> scarsStrength = new();
+    static bool HarvestBlock(Creature __0, decimal __1, ValueProp __2, CardPlay __3, ref Task<decimal> __result)
+    {
+        if (__2 != ValueProp.Unpowered || __3 != null) throw new Exception("Harvest block must come from a power");
+        harvestBlocks.Add((__0, __1));
+        __result = Task.FromResult(__1);
+        return false;
+    }
+
+    static Task<StrengthPower> RecordScars(PlayerChoiceContext ctx, Creature target, decimal amount,
+        Creature source, CardModel card, bool silent)
+    {
+        scarsStrength.Add((target, amount));
+        return Task.FromResult<StrengthPower>(null);
+    }
+
+    // Only intercept this power's command. Generic PowerCmd.Apply shares code with other powers.
+    static IEnumerable<CodeInstruction> CaptureScars(IEnumerable<CodeInstruction> instructions)
+    {
+        foreach (var op in instructions)
+        {
+            if (op.operand is MethodInfo m && m.DeclaringType == typeof(PowerCmd) && m.Name == "Apply" &&
+                m.ReturnType == typeof(Task<StrengthPower>))
+                op.operand = AccessTools.Method(typeof(Probe), nameof(RecordScars));
+            yield return op;
+        }
+    }
+
+    static int responses;
+    static bool CountResponse(ref Task __result)
+    {
+        responses++;
+        return SkipWait(ref __result);
+    }
+
+    static bool TestTradePrompt(ref MegaCrit.Sts2.Core.Localization.LocString __result)
+    {
+        __result = new MegaCrit.Sts2.Core.Localization.LocString("cards", "TRAINERMOD-EXCHANGE_PREY_TRAINER.selectionScreenPrompt");
+        return false;
+    }
+
+    static bool SelectPrey(Player __1, MegaCrit.Sts2.Core.CardSelection.CardSelectorPrefs __2,
+        Func<CardModel,bool> __3, ref Task<IEnumerable<CardModel>> __result)
+    {
+        if (__2.MinSelect != 1 || __2.MaxSelect != 1) throw new Exception("Exchange must select exactly one card");
+        __result = Task.FromResult<IEnumerable<CardModel>>(__1.PlayerCombatState.Hand.Cards.Where(__3).Take(1).ToList());
+        return false;
+    }
+
+    // No UI in the probe. Keep native owner reassignment and capture the destination pile.
+    static bool GivePrey(CardModel __0, Player __1, PileType __2, ref Task __result)
+    {
+        if (__2 != PileType.Hand || __0.Pile.Type != PileType.Hand) throw new Exception("Exchange must be hand to hand");
+        Move(__0, __1.PlayerCombatState.Hand);
+        __0.GiveToAnotherPlayer(__1);
+        return SkipWait(ref __result);
+    }
+
+    static void VerifyTeammateSkills(CombatState combat, Creature owner, Creature ally, Creature other, Creature dead, Creature pet)
+    {
+        var h = new Harmony("test.trainer.teammate-skills");
+        var mod = typeof(TriggerCard).Assembly;
+        var energy = mod.GetType("TrainerMod.Systems.LastEnergySpent", true);
+        void Mock(MethodInfo method, string name) => h.Patch(method, prefix: new HarmonyMethod(typeof(Probe), name));
+        T Card<T>(Creature c) where T : CardModel
+        {
+            var card = New<T>();
+            Field(card, "<IsMutable>k__BackingField", true);
+            Field(card, "_owner", c.Player);
+            return card;
+        }
+        void Play(CardModel c, Creature target)
+        {
+            var play = New<CardPlay>();
+            Field(play, "<Target>k__BackingField", target);
+            ((Task)AccessTools.Method(c.GetType(), "OnPlay").Invoke(c,
+                new object[] { new BlockingPlayerChoiceContext(), play })).GetAwaiter().GetResult();
+        }
+        try
+        {
+            h.CreateClassProcessor(energy).Patch();
+            Mock(AccessTools.Method(typeof(TriggerCard), "TriggerAsync"), nameof(CountResponse));
+            Mock(AccessTools.Method(mod.GetType("TrainerMod.Systems.InstinctEngine"), "Grant"), nameof(AncientGrant));
+            var response = Card<CallAndResponseTrainer>(owner);
+            var second = Card<CallAndResponseTrainer>(owner);
+            Move(response, owner.Player.PlayerCombatState.DrawPile);
+            Move(second, owner.Player.PlayerCombatState.DiscardPile);
+            combat.RoundNumber = 1;
+            var payment = Card<StrikeTrainer>(ally);
+            void Spend(CardModel source, int spent, int left, bool refund = false)
+            {
+                source.Owner.PlayerCombatState.Energy = left;
+                AccessTools.Method(energy, "Prefix").Invoke(null, new object[] { source, spent });
+                if (refund) source.Owner.PlayerCombatState.Energy = 1;
+                response.AfterEnergySpent(source, spent).GetAwaiter().GetResult();
+                second.AfterEnergySpent(source, spent).GetAwaiter().GetResult();
+            }
+            responses = 0;
+            Spend(Card<StrikeTrainer>(owner), 1, 0);
+            Spend(payment, 0, 0);
+            Spend(payment, 1, 1);
+            Check(responses == 0 && response.MultiplayerConstraint == CardMultiplayerConstraint.MultiplayerOnly,
+                "Call and Response ignores self, zero cost, and partial spends");
+            Spend(payment, 1, 0, true);
+            Check(responses == 2, "Both Call and Response copies see exhaustion before a refund");
+            Spend(Card<StrikeTrainer>(other), 2, 0);
+            Check(responses == 2, "Teammates share one trigger per copy per round");
+            combat.RoundNumber++;
+            Spend(payment, 1, 1);
+            Check(responses == 2, "Reusing the payment card clears the old exhaustion");
+            Spend(payment, 1, 0);
+            Check(responses == 4, "Call and Response resets next round");
+            Field(pet, "<Monster>k__BackingField", New<WolfModel>());
+            Play(response, owner);
+            Check(ancientPlayer == owner.Player && ancientPoints(pet) == 2 && ancientPoints(owner) == 0, "Front beast gains two Instinct");
+            AccessTools.Method(response.GetType(), "OnUpgrade").Invoke(response, null);
+            Play(response, owner);
+            Check(ancientPoints(pet) == 3, "Upgraded front beast gain");
+
+            Mock(AccessTools.PropertyGetter(typeof(CardModel), "SelectionScreenPrompt"), nameof(TestTradePrompt));
+            Mock(AccessTools.Method(typeof(CardSelectCmd), "FromHand"), nameof(SelectPrey));
+            Mock(AccessTools.Method(typeof(CardPileCmd), "GiveToAnotherPlayer"), nameof(GivePrey));
+            Mock(AccessTools.Method(typeof(CardPileCmd), "Draw", new[] { typeof(PlayerChoiceContext), typeof(decimal), typeof(Player), typeof(bool) }), nameof(AncientDraw));
+            var exchange = Card<ExchangePreyTrainer>(owner);
+            var hand = owner.Player.PlayerCombatState.Hand;
+            var playable = AccessTools.PropertyGetter(typeof(ExchangePreyTrainer), "IsPlayable");
+            Move(exchange, hand);
+            Check(exchange.MultiplayerConstraint == CardMultiplayerConstraint.MultiplayerOnly &&
+                exchange.CanonicalKeywords.Contains(CardKeyword.Exhaust) && !(bool)playable.Invoke(exchange, null),
+                "Exchange Prey exhausts and cannot be played alone");
+            foreach (var skill in new TeammateSkill[] { exchange, Card<MinefieldTrainer>(owner) })
+                Check(skill.IsValidTarget(ally) && !skill.IsValidTarget(owner) && !skill.IsValidTarget(dead) &&
+                    !skill.IsValidTarget(pet), skill.GetType().Name + " only targets another living player");
+            ancientDraw = 0;
+            Move(response, hand);
+            Check((bool)playable.Invoke(exchange, null), "Exchange Prey finds another hand card");
+            Play(exchange, ally);
+            Check(response.Owner == ally.Player && response.Pile == ally.Player.PlayerCombatState.Hand &&
+                response.DynamicVars["Instinct"].IntValue == 3 && ancientDraw == 1 && ancientPlayer == owner.Player,
+                "Exchange transfers original upgraded card then draws one for giver");
+            AccessTools.Method(exchange.GetType(), "OnUpgrade").Invoke(exchange, null);
+            Move(second, hand);
+            Play(exchange, dead);
+            Check(second.Owner == owner.Player && ancientDraw == 1, "Exchange has no payout for invalid target");
+            Play(exchange, other);
+            Check(second.Owner == other.Player && ancientDraw == 3 && ancientPlayer == owner.Player,
+                "Upgraded Exchange gives one card and draws two");
+        }
+        finally
+        {
+            foreach (var method in h.GetPatchedMethods().ToList())
+                h.Unpatch(method, HarmonyPatchType.All, h.Id);
+        }
+    }
+
+    static void VerifyTrainerMultiplayer()
+    {
+        var hooks = new Harmony("test.trainer-multiplayer");
+        var block = AccessTools.Method(typeof(CreatureCmd), "GainBlock",
+            new[] {typeof(Creature), typeof(decimal), typeof(ValueProp), typeof(CardPlay), typeof(bool)});
+        var hpChanged = AccessTools.AsyncMoveNext(AccessTools.Method(typeof(ScarsTrainerPower), "AfterCurrentHpChanged"));
+        try
+        {
+            hooks.Patch(block, prefix: new HarmonyMethod(typeof(Probe), nameof(HarvestBlock)));
+            hooks.Patch(hpChanged, transpiler: new HarmonyMethod(typeof(Probe), nameof(CaptureScars)));
+            var combat = New<CombatState>();
+            var allies = new List<Creature>();
+            Field(combat, "_allies", allies);
+            Field(combat, "_enemies", new List<Creature>());
+            var run = New<RunState>();
+            Field(run, "<Rng>k__BackingField", new RunRngSet("shared-harvest"));
+            var players = new List<Player>();
+            Field(run, "_players", players);
+            Creature MakePlayer(int hp)
+            {
+                var p = New<Player>();
+                players.Add(p);
+                var body = new Creature(p, hp, 50) { CombatState = combat };
+                Field(p, "<Creature>k__BackingField", body);
+                Field(p, "_runState", run);
+                Field(p, "<Deck>k__BackingField", new CardPile(PileType.Deck));
+                Field(p, "_relics", new List<RelicModel>());
+                var state = New<PlayerCombatState>();
+                Field(p, "<PlayerCombatState>k__BackingField", state);
+                Field(state, "_player", p);
+                Field(state, "<Hand>k__BackingField", new CardPile(PileType.Hand));
+                foreach (var type in new[] { PileType.Draw, PileType.Discard, PileType.Exhaust, PileType.Play })
+                    Field(state, "<" + type + "Pile>k__BackingField", new CardPile(type));
+                allies.Add(body);
+                return body;
+            }
+            var caster = MakePlayer(50);
+            var pet = new Creature(null, 8, 8) { CombatState = combat };
+            Field(pet, "_petOwner", caster.Player);
+            allies.Add(pet);
+            var ally = MakePlayer(25);
+            var dead = MakePlayer(0);
+            T Attach<T>(int amount) where T : PowerModel
+            {
+                var power = New<T>();
+                Field(power, "<IsMutable>k__BackingField", true);
+                Field(power, "_owner", caster);
+                Field(power, "_amount", amount);
+                Field(power, "_internalData", AccessTools.Method(typeof(T), "InitInternalData").Invoke(power, null));
+                ((List<PowerModel>)caster.Powers).Add(power);
+                return power;
+            }
+            void VerifyCard(CardModel card, int value)
+            {
+                Field(card, "<IsMutable>k__BackingField", true);
+                Check(card.MultiplayerConstraint == CardMultiplayerConstraint.MultiplayerOnly &&
+                    card.DynamicVars["Amount"].BaseValue == value, card.GetType().Name + " multiplayer only, base amount");
+                AccessTools.Method(card.GetType(), "OnUpgrade").Invoke(card, null);
+                Check(card.DynamicVars["Amount"].BaseValue == value + 1, card.GetType().Name + " upgrade");
+            }
+            VerifyCard(New<SharedHarvestTrainer>(), 3);
+            VerifyCard(New<ScarsTrainer>(), 2);
+            var triggered = AccessTools.Method(typeof(TrainerCard).Assembly.GetType("TrainerMod.Systems.InstinctEngine"), "Triggered");
+            void Trigger(Creature c) => ((Task)triggered.Invoke(null, new object[] { null, c.Player })).GetAwaiter().GetResult();
+            var normal = Attach<SharedHarvestTrainerPower>(3);
+            Trigger(ally);
+            Check(normal.DisplayAmount == 3 && normal.InstanceType == PowerInstanceType.Instanced, "Shared Harvest ignores teammate triggers");
+            Trigger(caster);
+            var upgraded = Attach<SharedHarvestTrainerPower>(4);
+            Trigger(caster);
+            Check(normal.DisplayAmount == 1 && upgraded.DisplayAmount == 2 && harvestBlocks.Count == 0, "Shared Harvest independent countdowns");
+            Trigger(caster);
+            Check(normal.DisplayAmount == 3 && upgraded.DisplayAmount == 1 &&
+                harvestBlocks.SequenceEqual(new[] { (caster,3m), (ally,3m) }), "Shared Harvest resets and blocks living players only");
+            Trigger(caster);
+            Check(harvestBlocks.Skip(2).SequenceEqual(new[] { (caster,4m), (ally,4m) }), "Shared Harvest delayed upgraded payout");
+
+            var scars = Attach<ScarsTrainerPower>(2);
+            void Hp(Creature c, int delta) => scars.AfterCurrentHpChanged(c, delta).GetAwaiter().GetResult();
+            Hp(caster, 0); Hp(ally, 4); Hp(pet, -1);
+            Check(scarsStrength.Count == 0, "Scars ignores block, healing and pet HP loss");
+            var rng = new RunRngSet("shared-harvest").CombatTargets;
+            var living = new List<Creature> { caster, ally };
+            Hp(caster, -7);
+            Check(scarsStrength.Single() == (rng.NextItem(living), 2m), "Scars HP loss counts once and excluded events use no RNG");
+            Field(scars, "_amount", 5);
+            Hp(ally, -1); Hp(ally, -1);
+            Check(scarsStrength.Skip(1).SequenceEqual(new[] { (rng.NextItem(living),5m), (rng.NextItem(living),5m) }),
+                "Scars stacks on one synchronized living player per hit");
+            VerifyTeammateSkills(combat, caster, ally, MakePlayer(35), dead, pet);
+        }
+        finally
+        {
+            hooks.Unpatch(block, HarmonyPatchType.Prefix, hooks.Id);
+            hooks.Unpatch(hpChanged, HarmonyPatchType.Transpiler, hooks.Id);
+            harvestBlocks.Clear();
+            scarsStrength.Clear();
+        }
+    }
+
     static void Test()
     {
         VerifyVowExhaustion();
@@ -970,6 +1297,7 @@ class Probe
         VerifyBeastCompatibility();
         VerifyBeastCodex();
         VerifyUndulation();
+        VerifyTrainerMultiplayer();
         VerifyCardEffects();
         h.Unpatch(AccessTools.Method(Assembly.Load("sts2").GetType("MegaCrit.Sts2.Core.Nodes.Combat.NMouseCardPlay"), "_Input"), HarmonyPatchType.Prefix, "StS2Mod");
         Run(true, "CommandDropInput.Prefix=0/1");

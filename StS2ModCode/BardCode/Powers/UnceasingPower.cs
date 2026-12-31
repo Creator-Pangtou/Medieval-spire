@@ -26,10 +26,7 @@ namespace StS2Mod.BardCode.Powers;
 /// "打出不绝后同频仍然消耗活力"就是漏了第 3 条。**新增任何活力/韵律消耗点，
 /// 先来这里查一次 <see cref="ProtectsConsumption"/>。**
 ///
-/// 层数 = 剩余回合数（施加时 3），每次**自己回合结束**减 1；减到 0 时引擎会移除这个 power
-/// （PowerCmd.ModifyAmount 到 0 即消失），于是保护自然到期。
-/// 也就是说"3 回合内"= 打出它的那一回合 + 之后两回合。
-///
+/// 每张不绝提供 1 回合保护，玩家回合结束时扣 1 层。
 /// 到期时**不会**清掉已有的活力和韵律——它们留在身上，只是重新开始被消耗。
 /// </summary>
 public sealed class UnceasingPower : BardPower

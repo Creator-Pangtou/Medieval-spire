@@ -222,8 +222,8 @@ public abstract class BardCard(int cost, CardType type, CardRarity rarity, Targe
         => await TriggerMelody(choiceContext, IsFinale(cardPlay), BardKeywords.Finale, effect);
 
     /// <summary>
-    /// 「滑弦」随机触发手牌中的旋律效果时走这里：**不打出这张牌**，只执行它的
-    /// 升调/降调/落幕效果文本。默认空实现（没有可独立执行效果的牌，例如只有全局
+    /// 只执行指定旋律效果，不打出这张牌。「滑弦」只会选择升调或降调。
+    /// 默认空实现（没有可独立执行效果的牌，例如只有全局
     /// 监听方的「强音」/「安魂曲」，仍会通过 ForceTriggerMelody 的广播触发监听效果）。
     ///
     /// 子类覆写时用 <paramref name="play"/> 取目标（滑弦会为需要目标的牌随机选一个）；
@@ -234,7 +234,7 @@ public abstract class BardCard(int cost, CardType type, CardRarity rarity, Targe
         => Task.CompletedTask;
 
     /// <summary>
-    /// 「滑弦」用：强制触发本牌某个旋律关键词（不检查升调/降调/落幕条件），
+    /// 强制触发本牌某个旋律关键词（不检查升调/降调/落幕条件），
     /// 执行 <see cref="TriggerMelodyEffect"/> 并按合奏形态逐次广播。
     /// 只在牌拥有该关键词时生效。
     /// </summary>
@@ -260,7 +260,7 @@ public abstract class BardCard(int cost, CardType type, CardRarity rarity, Targe
     ///
     /// ⚠️ 广播**在循环里**，每次触发各发一次。曾经放在循环外（整张牌只广播一次），
     /// 那样合奏形态下卡自己的效果结算了 N 次、联动牌却只被通知一次——
-    /// 余音绕梁只回 1 点能量，与"落幕额外触发一次"的语义不符。
+    /// 现在由监听方自行判断是否限次，例如余音绕梁每回合只回能一次。
     /// </summary>
     private async Task TriggerMelody(PlayerChoiceContext choiceContext, bool triggered, CardKeyword keyword, Func<int, Task> effect)
     {

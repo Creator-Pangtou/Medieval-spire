@@ -16,40 +16,28 @@ using MedievalSpire.CardEffects;
 namespace StS2Mod.BardCode.Cards;
 
 /// <summary>
-/// 滑弦（Slide）——1 费攻击（罕见）。
-/// 造成 6（9）点伤害。随机触发一张[gold]手牌[/gold]中的[gold]升调[/gold]、
-/// [gold]降调[/gold]或[gold]落幕[/gold]效果。
-///
-/// 选中的牌**不会被打出**：只执行它的对应旋律效果文本（不检查费用/能量条件），
-/// 牌留在手里。需要目标的牌由本牌按 <c>Rng.CombatTargets</c> 随机选敌；
-/// 依赖该牌主效果数值的旋律（如叙事曲的"未被格挡伤害"）按卡面伤害值近似。
-///
-/// 效果本身走 <see cref="BardCard.ForceTriggerMelody"/>：和真实触发一样吃「合奏形态」的
-/// 额外次数，并逐次广播给手鼓/余音绕梁/休止符/变奏曲等联动方。
-///
-/// 升级：伤害 6 → 9（不再涉及琴音张数）。
+/// 滑弦：造成 9（12）点伤害，随机触发手牌中的一个升调或降调效果。
+/// 选中的牌留在手里，合奏形态仍能增加触发次数。
 /// </summary>
 public sealed class Slide : BardCard
 {
-    /// <summary>三个可触发的旋律关键词（顺序固定，随机候选表两端一致）。</summary>
+    /// <summary>可触发的旋律关键词（顺序固定，随机候选表两端一致）。</summary>
     private static readonly CardKeyword[] TriggerableKeywords =
     [
         BardKeywords.Upbeat,
-        BardKeywords.Downbeat,
-        BardKeywords.Finale
+        BardKeywords.Downbeat
     ];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(6m, ValueProp.Move)
+        new DamageVar(9m, ValueProp.Move)
     ];
 
-    /// <summary>描述里提到三个旋律关键词 → 各挂一个 hover（本牌自身不带这些关键词）。</summary>
+    /// <summary>只显示可选旋律的提示，本牌自身不带这些关键词。</summary>
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
         HoverTipFactory.FromKeyword(BardKeywords.Upbeat),
-        HoverTipFactory.FromKeyword(BardKeywords.Downbeat),
-        HoverTipFactory.FromKeyword(BardKeywords.Finale)
+        HoverTipFactory.FromKeyword(BardKeywords.Downbeat)
     ];
 
     public Slide()
@@ -70,7 +58,7 @@ public sealed class Slide : BardCard
                 .Execute(choiceContext);
         }
 
-        // 候选 = 手牌里每一张带升调/降调/落幕的牌 × 每个它拥有的关键词。
+        // 候选 = 手牌里每一张带升调/降调的牌 × 每个它拥有的关键词。
         // 手牌顺序 + 固定关键词顺序 → 两端候选表一致；随机流走 CombatCardSelection。
         List<(BardCard Card, CardKeyword Keyword)> candidates = [];
         foreach (CardModel card in PileType.Hand.GetPile(owner).Cards)
@@ -146,12 +134,12 @@ public sealed class Slide : BardCard
         };
 #endif
 
-        int pitch = chosenKeyword == BardKeywords.Upbeat ? 1 : chosenKeyword == BardKeywords.Downbeat ? -1 : 0;
+        int pitch = chosenKeyword == BardKeywords.Upbeat ? 1 : -1;
         await CombatFlourish.ReturnNote(owner.Creature, impact, chosen, pitch);
         await chosen.ForceTriggerMelody(choiceContext, chosenKeyword, play);
     }
 
-    /// <summary>升级：伤害 6 → 9。</summary>
+    /// <summary>升级：伤害 9 → 12。</summary>
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(3m);

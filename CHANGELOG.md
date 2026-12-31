@@ -1,5 +1,51 @@
 # 更新日志 / Changelog
 
+## v6.1.4
+
+驯兽师新增 4 张多人专属卡牌
+
+• 「分享收获」为 1 费罕见能力。你每触发 3 张牌，所有玩家获得 3（4）点格挡。每张「分享收获」独立计数，进度跨回合保留。
+• 「呼应」为 2 费罕见技能。你最前排的野兽获得 2（3）点本能。每回合首次有其他玩家耗尽能量时自动触发。
+• 「交换猎物」为 0 费罕见技能。将一张手牌交给另一名玩家，然后自己抽 1（2）张牌。消耗。
+• 「伤疤」为 1 费稀有能力。每当一名玩家失去生命值时，随机一名存活玩家获得 2（3）点力量。多张「伤疤」叠加力量数值，每次失血只随机选择一人。
+
+Four new multiplayer-only cards for the Tamer
+
+• Shared Harvest (1 Energy, Uncommon Power) — Every 3 cards you Trigger, all players gain 3 (4) Block. Each copy counts separately and keeps its progress across turns.
+• Call and Response (2 Energy, Uncommon Skill) — Your frontmost Beast gains 2 (3) Instinct. Triggers the first time each turn another player spends their last Energy.
+• Trade Prey (0 Energy, Uncommon Skill) — Give a card from your hand to another player, then draw 1 (2) cards. Exhaust.
+• Scars (1 Energy, Rare Power) — Whenever a player loses HP, a random living player gains 2 (3) Strength. Multiple copies increase the Strength granted to the same recipient per HP loss.
+
+## v6.1.3
+
+驯兽师
+• 「领军」的格挡从 7（10）降至 5（8）。「雷厉风行」提供的本能从 3（4）降至 2（3）。「投喂」随机分配的力量总数从 4（6）降至 3（5）。
+• 「渴血」和「全体进攻」改为 2 费，升级后降至 1 费。「渴血」升级后不再获得保留。「全体进攻」升级前后均为所有友方单位提供 2 点临时力量。
+• 「布置陷阱」改为 2 费，升级仍移除虚无。精简「陷阱大师」的描述，效果不变。
+
+吟游诗人
+• 「不绝」改为 1（0）费技能牌。本回合内，活力和韵律不会被消耗。打出后消耗。
+• 「滑弦」伤害提高至 9（12），只会随机触发手牌中的升调或降调。「渐强」伤害提高至 3（4）。
+• 「余音绕梁」改为 2 费能力牌。每回合首次触发落幕时获得 1（2）点能量。自身落幕会抽 1 张牌，也能触发回能。多张效果可叠加。
+
+战斗表现
+• 新增驯兽师多张卡牌的特效和兽化形态动画。为「咆哮」和「滚石陷阱」配上狮吼和滚石声，移除滚石陷阱的挥鞭动作。调整快速模式下「定时炸药」的爆炸声。
+• 更新学者「终焉」的画面与音效。关闭「卡牌特效」时，配套音效也会关闭，战斗结算时间不变。
+
+The Tamer
+• Lead the Pack now grants 5 (8) Block, down from 7 (10). Swift Orders grants 2 (3) Instinct, down from 3 (4). Feed the Pack distributes 3 (5) Strength, down from 4 (6).
+• Bloodthirst and All-Out Attack now cost 2 Energy (1 upgraded). Upgrading Bloodthirst no longer adds Retain. Both versions of All-Out Attack grant all allies 2 Strength for the turn.
+• Set Traps now costs 2 Energy and still loses Ethereal when upgraded. Shortened the text of Trap Master without changing its effect.
+
+Bard
+• Unceasing is now a 1 (0) Energy Skill that prevents Vigor and Cadence from being consumed for one turn. Exhaust.
+• Slide now deals 9 (12) damage and can only trigger Upbeat or Downbeat effects from your hand. Crescendo now deals 3 (4) damage.
+• Lingering Echo is now a 2 Energy Power. The first time you trigger Finale each turn, gain 1 (2) Energy. Its own Finale draws 1 card and can trigger the Energy gain. Multiple copies stack.
+
+Combat effects
+• Added Tamer card effects and animations for the Tamer’s beast form. Roar and Boulder Trap now have distinct sounds. Boulder Trap no longer plays the whip animation. Adjusted the explosion sound for Timed Dynamite in Fast Mode.
+• Updated the Scholar’s Finality visuals and audio. Turning off Card Effects also silences their accompanying sounds. Combat timing stays the same.
+
 ## v6.1.2
 
 • 改进吟游诗人「跌宕起伏」的格挡结算。连续改变能量时，按每次变化时的层数依次结算格挡。

@@ -30,6 +30,7 @@ func _init():
     if not transition or not transition.shader or transition.get_shader_parameter("threshold") != 0.0:
         quit(15); return
     var power_icons = [
+        "shared_harvest_trainer_power", "scars_trainer_power",
         "front_rank_power", "middle_rank_power", "back_rank_power",
         "all_out_attack_strength_power", "bear_command_power", "bloodthirst_trainer_power", "effortless_trainer_power", "elephant_command_power", "take_cover_trainer_power", "fervor_power", "flash_trap_trainer_power", "forelimb_power", "forest_deal_trainer_power", "fox_command_power", "hands_on_trainer_power", "hawk_command_power", "ice_trap_strength_power", "lion_command_power", "muster_active_power", "muster_trainer_power", "nature_trainer_power", "next_turn_tangled_power", "passive_income_trainer_power", "primal_form_power", "allosaurus_power", "pteranodon_power", "diplodocus_power", "pursuit_power", "rabbit_command_power", "rat_command_power", "reflex_trainer_power", "scavenge_trainer_power", "set_traps_trainer_power", "stitched_command_power", "stone_toss_power", "swift_orders_power", "trap_master_trainer_power", "turtle_command_power", "watch_fire_power", "wolf_command_power"
     ]
@@ -109,7 +110,9 @@ func _init():
     if not avatar.texture or avatar.texture.get_size()!=Vector2(512,512): quit(9); return
     avatar.free()
     var cards = OS.get_cmdline_user_args().slice(1)
-    if cards.size() != 87: quit(33); return
+    if cards.size() != 91: quit(33); return
+    for required in ["shared_harvest_trainer.png", "scars_trainer.png", "call_and_response_trainer.png", "exchange_prey_trainer.png"]:
+        if required not in cards: quit(33); return
     for file in cards:
         var portrait = load("res://StS2Mod/trainer/images/card_portraits/trainer/" + file)
         if not portrait or portrait.get_width() <= 0: quit(7); return

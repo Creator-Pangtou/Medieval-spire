@@ -124,8 +124,8 @@ def audit(root):
             if name == "RHAPSODY" and "{CalculatedHits:diff()}" not in text:
                 errors.append(f"{lang}/{name}: missing live hit count")
     trainer = list(trainer_cards(root))
-    if len(trainer) != 87:
-        errors.append(f"Expected 87 Trainer cards, found {len(trainer)}")
+    if len(trainer) != 91:
+        errors.append(f"Expected 91 Trainer cards, found {len(trainer)}")
     for path, name, source in trainer:
         source = re.sub(r"new (Trigger|Command)BlockVar\(", "new BlockVar(", source)
         block_count += audit_block(path, source, name, tables, errors, "TRAINERMOD-")

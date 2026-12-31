@@ -32,7 +32,7 @@ public sealed class ThousandNeedles : StS2Card
     {
         if (Owner.Creature.CombatState is not { } combatState) return;
 
-        SfxCmd.Play("event:/sfx/characters/silent/silent_dagger_spray");
+        NeedleVolleyVfx.PlaySound();
         int wave = 0;
         int hits = (int)DynamicVars[_hitsKey].BaseValue;
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue).WithHitCount(hits)

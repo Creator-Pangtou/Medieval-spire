@@ -10,15 +10,7 @@ using StS2Mod.BardCode.Powers;
 
 namespace StS2Mod.BardCode.Cards;
 
-/// <summary>
-/// 不绝（Unceasing）——1（0）费能力（罕见）。
-/// 2 回合内，你的活力和韵律不会被消耗。
-///
-/// 效果全在 <see cref="UnceasingPower"/> 里，这张卡只负责施加。
-/// 层数就是**剩余回合数**（2），每次自己回合结束减 1，减到 0 自动消失。
-///
-/// 描述里提到活力/韵律，但不拥有它们（这张牌自己不产生也不触发），所以只挂 hover。
-/// </summary>
+/// <summary>不绝：本回合保留活力和韵律，打出后消耗。升级只降低费用。</summary>
 public sealed class Unceasing : BardCard
 {
     /// <summary>与 power 层数同名，描述里用 {UnceasingPower:diff()} 显示。</summary>
@@ -26,8 +18,10 @@ public sealed class Unceasing : BardCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new PowerVar<UnceasingPower>(2m)
+        new PowerVar<UnceasingPower>(1m)
     ];
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
@@ -36,7 +30,7 @@ public sealed class Unceasing : BardCard
     ];
 
     public Unceasing()
-        : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
+        : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
 

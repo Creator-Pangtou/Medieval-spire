@@ -164,7 +164,7 @@ public sealed class NatureTrainer() : TrainerCard(1, CardType.Power, CardRarity.
         await PowerCmd.Apply<NatureTrainerPower>(ctx, Owner.Creature, 1, Owner.Creature, this);
 }
 
-public sealed class SetTrapsTrainer() : TrainerCard(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
+public sealed class SetTrapsTrainer() : TrainerCard(2, CardType.Power, CardRarity.Uncommon, TargetType.Self)
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(TrainerKeywords.Trigger)];
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal];
@@ -278,7 +278,10 @@ public sealed class BoulderTrapTrainer() : TriggerCard(2, CardType.Attack, CardR
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (CombatState != null)
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingRandomOpponents(CombatState).WithHitVfxNode(TrapCue.OnHit(this)).Execute(ctx);
+            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play)
+                .WithNoAttackerAnim()
+                .TargetingRandomOpponents(CombatState)
+                .WithHitVfxNode(TrapCue.OnHit(this)).Execute(ctx);
     }
 }
 

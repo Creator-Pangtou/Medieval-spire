@@ -148,6 +148,9 @@ internal static class DynamiteCue
         var tween = layer.CreateTween();
         tween.TweenMethod(Callable.From<float>(Paint), 0f, 1f, Mode == FastModeType.Normal ? .92 : .60);
         tween.TweenCallback(Callable.From(layer.QueueFree));
-        SfxCmd.Play("event:/sfx/enemy/enemy_attacks/magi_knight/magi_knight_attack_bomb");
+        // The knight bomb has ~0.4 s of lead-in. The fast flash peaks after just 0.115 s.
+        SfxCmd.Play(Mode == FastModeType.Fast
+            ? "event:/sfx/enemy/enemy_attacks/living_fog/living_fog_explode"
+            : "event:/sfx/enemy/enemy_attacks/magi_knight/magi_knight_attack_bomb");
     }
 }

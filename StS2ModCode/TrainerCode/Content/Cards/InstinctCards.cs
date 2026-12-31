@@ -201,7 +201,7 @@ public sealed class FeedBeasts() : TrainerCard(1, CardType.Skill, CardRarity.Unc
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [TrainerHoverTips.Beasts, HoverTipFactory.FromPower<StrengthPower>()];
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(4)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(3)];
     protected override void OnUpgrade() => DynamicVars.Strength.UpgradeValueBy(2);
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

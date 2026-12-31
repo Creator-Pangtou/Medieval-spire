@@ -13,40 +13,50 @@ namespace TrainerMod.Patches;
 internal static class TrainerSelectAudio
 {
     // 每段独享播放进度，共用只读音频资源。连击不截断前一段，也不等待音效结束。
-    private static AudioStream? _whip;
-    internal static void PlayWhip(Node actor)
+    private static AudioStream? _whip, _roar, _boulder;
+    internal static void PlayWhip(Node actor) => PlayAttackSound(actor, ref _whip, "trainer_attack.wav", 0f);
+
+    // The wave starts at 19.5% of 1.17s / 0.74s. Skip only the quiet lead-in in fast mode.
+    internal static void PlayRoar(Node actor, bool fast) =>
+        PlayAttackSound(actor, ref _roar, "trainer_roar.wav", fast ? .084f : 0f);
+
+    // The boulder hits on frame 8/35, 66 ms earlier at fast speed.
+    internal static void PlayBoulder(Node actor, bool fast) =>
+        PlayAttackSound(actor, ref _boulder, "trainer_boulder.wav", fast ? .066f : 0f);
+
+    private static void PlayAttackSound(Node actor, ref AudioStream? stream, string file, float start)
     {
+        AudioStreamPlayer? player = null;
         try
         {
-            const string path = Trainer.ResourceRoot + "/sounds/trainer_attack.wav";
+            string path = Trainer.ResourceRoot + "/sounds/" + file;
             var settings = SaveManager.Instance.SettingsSave;
             float gain = settings.VolumeMaster * settings.VolumeSfx;
             if (gain <= 0f) return;
-            _whip ??= ResourceLoader.Load<AudioStream>(path);
-            if (_whip == null)
+            stream ??= ResourceLoader.Load<AudioStream>(path);
+            if (stream == null)
             {
                 GD.PushWarning($"[TrainerAudio] Missing {path}");
                 return;
             }
-            var player = new AudioStreamPlayer
+            player = new AudioStreamPlayer
             {
-                Stream = _whip,
+                Stream = stream,
                 VolumeDb = Mathf.Min(0f, Mathf.LinearToDb(gain) + 4f)
             };
             actor.AddChild(player);
             player.Finished += player.QueueFree;
-            player.Play();
+            player.Play(start);
             if (!player.Playing)
             {
                 player.QueueFree();
-                GD.PushWarning("[TrainerAudio] Whip did not start");
-                return;
+                GD.PushWarning($"[TrainerAudio] {file} did not start");
             }
-            GD.Print($"[TrainerAudio] whip id={player.GetInstanceId()} start=0 length={_whip.GetLength():F3} db={player.VolumeDb:F1}");
         }
         catch (System.Exception ex)
         {
-            GD.PushWarning($"[TrainerAudio] Whip playback failed: {ex.Message}");
+            if (GodotObject.IsInstanceValid(player)) player!.QueueFree();
+            GD.PushWarning($"[TrainerAudio] {file} playback failed: {ex.Message}");
         }
     }
 

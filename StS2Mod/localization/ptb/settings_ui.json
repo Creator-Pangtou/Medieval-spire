@@ -1,7 +1,7 @@
 {
   "STS2MOD.mod_title": "Medieval Spire",
   "STS2MOD-ENABLE_CARD_EFFECTS.title": "Efeitos visuais das cartas",
-  "STS2MOD-ENABLE_CARD_EFFECTS.hover.desc": "Mostra os efeitos visuais das cartas de Medieval Spire. Desative para melhorar o desempenho. Cada jogador pode ajustar essa opção individualmente.",
+  "STS2MOD-ENABLE_CARD_EFFECTS.hover.desc": "Ativa os efeitos visuais das cartas e seus sons. Desativá-los pode melhorar o desempenho sem alterar o ritmo do combate. Cada jogador pode ajustar essa opção individualmente.",
   "STS2MOD-CHARACTERS.title": "Ativação de Personagens",
   "STS2MOD-CHARACTERS.hover.desc": "Desmarcado: após reiniciar, este personagem, seu conjunto de cartas, cartas, relíquias e poções não ficam mais registrados. No multijogador, as opções de todos os jogadores devem corresponder às do anfitrião.",
   "STS2MOD-CHARACTERS_HINT.title": "Personagens desmarcados são removidos por completo após reiniciar: o personagem, o conjunto de cartas, as cartas, as relíquias e as poções não ficam mais registrados, então não aparecem na seleção de personagem, em sorteios aleatórios, no Compêndio nem nas recompensas. Alguns poderes internos referenciados por efeitos aleatórios de outros personagens continuam registrados (eles só aparecem por meio desses efeitos aleatórios, nunca como conteúdo selecionável de personagem). Salvamentos existentes que usam um personagem desativado podem falhar ao carregar; reative-o e reinicie se necessário.",

@@ -82,15 +82,12 @@ public sealed class WildCallTrainer() : TrainerCard(0, CardType.Skill, CardRarit
     }
 }
 
-public sealed class MinefieldTrainer() : TrainerCard(2, CardType.Skill, CardRarity.Rare, TargetType.AnyAlly)
+public sealed class MinefieldTrainer() : TeammateSkill(2, CardRarity.Rare)
 {
-    public override CardMultiplayerConstraint MultiplayerConstraint => CardMultiplayerConstraint.MultiplayerOnly;
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Mines", 4)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => HoverTipFactory.FromCardWithCardHoverTips<LandMineTrainer>(IsUpgraded);
     // The upgrade changes only the generated cards via IsUpgraded.
     protected override void OnUpgrade() { }
-    internal bool CanSelect(Creature? target) =>
-        target is { IsAlive: true, Player: { } ally } && ally != Owner && target.Side == Owner.Creature.Side;
     internal static async Task GiveMines(Player recipient, Player creator, int count, bool upgraded)
     {
         if (recipient.Creature.CombatState is not { } battle) return;

@@ -4,3 +4,5 @@ trainer_select.wav - second whistle from the HQ preview, trimmed, faded, resampl
 trainer_transition.wav - first 1.10 s of the HQ preview, pitch lowered three semitones with tempo compensation, resampled, faded and level adjusted. CC BY 4.0.
 - 鞭子, 耳聆网, sound ID 42530 (user-provided MP3).
 trainer_attack.wav - second whip crack, trimmed, faded and level adjusted. Redistribution license unverified.
+trainer_roar.wav - original lion vocalization generated with OpenAI Sound for Roar, trimmed, pitch lowered, mixed to mono, equalized and faded.
+trainer_boulder.wav - original rolling stone and impact generated with OpenAI Sound for Boulder Trap, layered, retimed, mixed to mono and faded.

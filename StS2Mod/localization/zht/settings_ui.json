@@ -1,7 +1,7 @@
 {
   "STS2MOD.mod_title": "Medieval Spire",
   "STS2MOD-ENABLE_CARD_EFFECTS.title": "卡牌特效",
-  "STS2MOD-ENABLE_CARD_EFFECTS.hover.desc": "顯示中古尖塔的卡牌特效。關閉可減少畫面卡頓。僅影響本機，連線時可單獨設定。",
+  "STS2MOD-ENABLE_CARD_EFFECTS.hover.desc": "控制卡牌特效及配套音效。關閉可減少畫面卡頓，結算時間不變。連線時可各自設定。",
   "STS2MOD-CHARACTERS.title": "角色開關",
   "STS2MOD-CHARACTERS.hover.desc": "取消勾選 = 重啟後該角色及其卡池、卡牌、遺物、藥水不再註冊。多人聯機時所有玩家的角色開關必須與主機完全一致。",
   "STS2MOD-CHARACTERS_HINT.title": "取消勾選的角色在重啟遊戲後會完全移除：角色本體、卡池、卡牌、遺物、藥水都不再註冊，選人、隨機角色、圖鑑與獎勵裡都不會出現。極少數被其他角色隨機效果引用的內部能力 會保留（只會在那些隨機效果裡出現，不會作為可選角色內容出現）。使用該角色的舊存檔可能無法讀取；需要時重新勾選並重啟。",

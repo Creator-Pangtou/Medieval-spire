@@ -15,7 +15,7 @@ namespace StS2Mod.BardCode.Cards;
 
 /// <summary>
 /// 渐强（Crescendo）——1 费攻击（稀有）。
-/// 造成 2（3）点伤害。获得等同于**未被格挡伤害**的活力（不算被格挡的，也不算过量击杀）。
+/// 造成 3（4）点伤害。获得等同于**未被格挡伤害**的活力（不算被格挡的，也不算过量击杀）。
 ///
 /// 定位是自我增幅：打出的活力加在下一击上，一击比一击响——名字取的就是音乐里的渐强记号。
 /// 带「回声」让它打完回手：本体的伤害只是"抽水机"，真正涨起来的是每轮循环叠的活力
@@ -44,7 +44,7 @@ public sealed class Crescendo : BardCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(2m, ValueProp.Move)
+        new DamageVar(3m, ValueProp.Move)
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
@@ -79,7 +79,7 @@ public sealed class Crescendo : BardCard
         await PowerCmd.Apply<VigorPower>(choiceContext, owner.Creature, dealt, owner.Creature, this);
     }
 
-    /// <summary>升级：伤害 2 → 3（+1；活力按实际伤害算，会跟着一起涨）。</summary>
+    /// <summary>升级：伤害 3 → 4（+1；活力按实际伤害算，会跟着一起涨）。</summary>
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(1m);
