@@ -129,6 +129,8 @@ public sealed class RoarTrainer() : TrainerCommandCard(3, CardType.Attack, CardR
 
 public sealed class ScavengeTrainer() : TrainerCard(1, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
+    public override bool CanBeGeneratedInCombat => false;
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [EnergyHoverTip];
     protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(1)];
     protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);

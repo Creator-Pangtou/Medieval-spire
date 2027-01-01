@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Enchantments;
 using MegaCrit.Sts2.Core.Models.Enchantments;
+using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
@@ -191,6 +192,7 @@ public static class BeastCommands
         // 提交后才清理一次性减费。下游效果失败不应重复返还资源或撤销已执行的指令。
         Patches.CommandDiagnostics.Trace(card, $"assigned replaced={replaced}", beast);
         OnDelivered(card);
+        if (manual) await ConsumeBrilliantScarf(choiceContext, card, beast);
         const float flightSeconds = 0.85f;
         if (replaced && old?.LiveCard is { } outgoing)
         {
@@ -210,6 +212,22 @@ public static class BeastCommands
         await InstinctEngine.Delivered(choiceContext, owner, beast, spent, replaced);
     }
 
+
+    // 交付不广播出牌事件。仅在围巾已提供免费机会时通知它一次，避免换回的指令继续免费。
+    private static Task ConsumeBrilliantScarf(PlayerChoiceContext context, TrainerCommandCard card, Creature beast)
+    {
+        foreach (var relic in card.Owner.Relics)
+        {
+            if (relic is not BrilliantScarf { IsMelted: false } scarf ||
+                scarf.DisplayAmount != scarf.DynamicVars.Cards.BaseValue - 1m) continue;
+            return scarf.AfterCardPlayed(context, new CardPlay
+            {
+                Card = card, Player = card.Owner, Target = beast, ResultPile = CommandPile.CommandPileType,
+                Resources = default, IsAutoPlay = false, PlayIndex = 0, PlayCount = 1
+            });
+        }
+        return Task.CompletedTask;
+    }
 
     // 只有成功交付后才用掉沉眠精华积累的减费，不清除整场战斗或整回合的修正。
     internal static void OnDelivered(TrainerCommandCard live)

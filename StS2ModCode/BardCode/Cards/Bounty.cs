@@ -34,6 +34,8 @@ namespace StS2Mod.BardCode.Cards;
 /// </summary>
 public sealed class Bounty : BardCard
 {
+    public override bool CanBeGeneratedInCombat => false;
+
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>

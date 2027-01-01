@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)][string]$GameData,
     [Parameter(Mandatory)][string]$ModDll,
-    [string]$BaseLibDll = "$HOME/.nuget/packages/alchyr.sts2.baselib/3.4.10/lib/net9.0/BaseLib.dll"
+    [string]$BaseLibDll = "$HOME/.nuget/packages/alchyr.sts2.baselib/3.4.10/lib/net9.0/BaseLib.dll",
+    [string]$RelicChoicesDll
 )
 $ErrorActionPreference = 'Stop'
 $out = Join-Path $PSScriptRoot '../../../builds/review/command-tests'
@@ -18,5 +19,7 @@ $refs = Get-ChildItem "$out/*.dll" | Where-Object {
 } | ForEach-Object { "/reference:$($_.FullName)" }
 dotnet $csc /nologo /noconfig /nostdlib /target:exe "/out:$out/Commands.dll" @refs "$PSScriptRoot/Commands.cs.txt"
 if ($LASTEXITCODE) { throw 'Command tests failed to compile' }
-dotnet exec --runtimeconfig "$out/Commands.runtimeconfig.json" "$out/Commands.dll"
+$optional = @()
+if ($RelicChoicesDll) { $optional += (Resolve-Path -LiteralPath $RelicChoicesDll).Path }
+dotnet exec --runtimeconfig "$out/Commands.runtimeconfig.json" "$out/Commands.dll" @optional
 if ($LASTEXITCODE) { throw 'Command tests failed' }

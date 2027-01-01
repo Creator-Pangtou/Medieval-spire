@@ -1,4 +1,6 @@
 {
+  "SQUANDER_SKIP.title": "유물 선택을 건너뛸까요?",
+  "SQUANDER_SKIP.description": "이 보물 상자의 유물을 모두 포기하면 [gold]{FromCard}[/gold] 카드가 즉시 [gold]{ToCard}[/gold] 카드로 변합니다. 카드가 변한 후에는 선택을 바꿀 수 없습니다.",
   "RELIC_REWARD.title": "유물 보상",
   "RELIC_REWARD.description": "전투에서 승리한 후 얻을 수 있는 유물입니다.",
   "UNKNOWN_ROOM.title": "? 방",

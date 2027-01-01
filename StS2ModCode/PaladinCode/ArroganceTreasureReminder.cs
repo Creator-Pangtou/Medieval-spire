@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -6,8 +7,8 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
-using MegaCrit.Sts2.Core.Rooms;
 using StS2Mod.PaladinCode.Cards;
+using StS2Mod.StS2ModCode;
 
 namespace StS2Mod.PaladinCode;
 
@@ -17,10 +18,8 @@ namespace StS2Mod.PaladinCode;
 /// 只在**本机玩家**的牌组里有「傲慢」（<see cref="Squander"/>）时显示；多人各看各的，
 /// 纯本地视觉，不发网络消息、不改任何模型状态（不参与校验和）。
 ///
-/// 显示/清理时机：由 <see cref="Squander.AfterRoomEntered"/> 在每次进房时调用——
-///  · 进宝箱房且本机牌组有傲慢 → 显示；
-///  · 进其他房间 → 清理。
-/// 因此读档回到宝箱房会重新显示，离开宝箱房（进入下一个房间）会清掉。
+/// 在宝箱房内变牌或进入下一房间前清理旧提醒。
+/// <see cref="Squander.AfterRoomEntered"/> 在进入宝箱房后为仍在牌组里的傲慢显示提醒。
 /// </summary>
 internal static class ArroganceTreasureReminder
 {
@@ -39,20 +38,19 @@ internal static class ArroganceTreasureReminder
 
     private static NCard? _card;
 
-    /// <summary>由 <see cref="Squander.AfterRoomEntered"/> 调用（每张傲慢各调一次，幂等）。</summary>
-    public static void OnRoomEntered(AbstractRoom room, Squander card)
+    public static void SetVisible(Squander card, bool visible)
     {
-        if (room.RoomType != RoomType.Treasure)
+        // 提醒失败不能打断变牌、白银熔炉计数和宝箱遗物生成。
+        try
         {
-            Hide();
-            return;
+            if (!LocalContext.IsMine(card)) return;
+            if (visible) Show();
+            else Hide();
         }
-
-        //本机玩家自己的傲慢才显示；远端玩家的傲慢只会在它自己的客户端弹。
-        //（调用方 Squander.AfterRoomEntered 已经先做过 IsInDeck 检查。）
-        if (!LocalContext.IsMine(card)) return;
-
-        Show();
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[{MainFile.ModId}] 傲慢宝箱提醒更新失败（不影响房间流程）: {e.Message}");
+        }
     }
 
     private static void Show()
@@ -143,7 +141,7 @@ internal static class ArroganceTreasureReminder
         return DefaultTopBarBottom;
     }
 
-    public static void Hide()
+    private static void Hide()
     {
         if (_card != null && GodotObject.IsInstanceValid(_card))
             _card.QueueFreeSafely();

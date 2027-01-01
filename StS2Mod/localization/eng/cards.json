@@ -574,7 +574,7 @@
   "STS2MOD-FAITH.title": "Faith",
   "STS2MOD-FAITH.description": "#Can be prayed for at [gold]Rest Sites[/gold].",
   "STS2MOD-SQUANDER.title": "Arrogance",
-  "STS2MOD-SQUANDER.description": "#After voluntarily skipping the relic in a Treasure room, transform this card into [gold]Abandon Holy Light[/gold] upon entering the next room.",
+  "STS2MOD-SQUANDER.description": "#When you skip all relics in a Treasure room, this card immediately transforms into [gold]Abandon Holy Light[/gold].",
   "STS2MOD-SELF_TRANSCENDENCE.title": "Self-Transcendence",
   "STS2MOD-SELF_TRANSCENDENCE.description": "#After winning 1 Boss combat, gain an extra card reward and transform this card into [gold]Divine Body[/gold].",
   "STS2MOD-ABANDON_HOLY_LIGHT.title": "Abandon Holy Light",

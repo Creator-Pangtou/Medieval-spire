@@ -1,4 +1,6 @@
 {
+  "SQUANDER_SKIP.title": "Skip this relic choice?",
+  "SQUANDER_SKIP.description": "If you skip all relics in this chest, [gold]{FromCard}[/gold] immediately transforms into [gold]{ToCard}[/gold]. You can't change your choice after the transformation.",
   "RELIC_REWARD.title": "Relic Reward",
   "RELIC_REWARD.description": "A relic you can obtain after winning a combat.",
   "UNKNOWN_ROOM.title": "? Room",

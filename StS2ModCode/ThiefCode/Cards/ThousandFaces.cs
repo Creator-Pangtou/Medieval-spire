@@ -64,6 +64,10 @@ public sealed class ThousandFaces : ThiefCard
     {
     }
 
+    // 千面允许先古稀有度，仍须尊重每张牌自己的战斗生成限制。
+    private static bool IsGeneratableAncient(CardModel card) =>
+        card.Rarity == CardRarity.Ancient && card.CanBeGeneratedInCombat;
+
     /// <summary>
     /// 第一回合**抽手牌之前**弹三选一。为什么是这个钩子而不是 `BeforeCombatStart`、
     /// 为什么必须是抽牌堆里的战斗克隆 —— 全部同 <see cref="WingIt"/>，见那张卡的类注释。
@@ -94,8 +98,8 @@ public sealed class ThousandFaces : ThiefCard
         // 随机走 RunState.Rng 保证多人确定性；TakeRandom 内部是 UnstableShuffle + Take，
         // 候选不足 3 张也不会炸。
         List<CardModel> candidates = ModelDb.AllCards
-            .Where(card => card.Rarity == CardRarity.Ancient
-                           && card.Id != Id
+            .Where(IsGeneratableAncient)
+            .Where(card => card.Id != Id
                            && CardUsability.IsNonBlack(card, owner.Creature))
             .WhereUsable(owner)
             .TakeRandom(OptionCount, owner.RunState.Rng.CombatCardGeneration)

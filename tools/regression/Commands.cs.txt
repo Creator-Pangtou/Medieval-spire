@@ -24,6 +24,17 @@ using MegaCrit.Sts2.Core.Settings;
 using MegaCrit.Sts2.Core.ValueProps;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Runs.History;
+using ChestSync = MegaCrit.Sts2.Core.Multiplayer.Game.TreasureRoomRelicSynchronizer;
+using RewardsSync = MegaCrit.Sts2.Core.Multiplayer.Game.RewardsSetSynchronizer;
+using MegaCrit.Sts2.Core.Rewards;
+using Squander = StS2Mod.PaladinCode.Cards.Squander;
+using AbandonHolyLight = StS2Mod.PaladinCode.Cards.AbandonHolyLight;
+using PickRelicAction = MegaCrit.Sts2.Core.GameActions.PickRelicAction;
+using AttackCommand = MegaCrit.Sts2.Core.Commands.Builders.AttackCommand;
+using DoctorCards = StS2Mod.StS2ModCode.Cards;
+using ThiefCards = StS2Mod.ThiefCode.Cards;
+using ScholarCards = StS2Mod.ScholarCode.Cards;
 using StrengthPower = MegaCrit.Sts2.Core.Models.Powers.StrengthPower;
 
 class Probe
@@ -329,6 +340,7 @@ class Probe
         CommandPile.CommandPileType = (PileType)400;
         var resolve = AccessTools.Method(typeof(CommandPile), "Resolve");
         player = New<Player>();
+        Field(player, "_relics", new List<RelicModel>());
         var state = New<PlayerCombatState>();
         Field(player, "<PlayerCombatState>k__BackingField", state);
         Field(state, "_player", player);
@@ -481,6 +493,37 @@ class Probe
         Check(stitched.X >= 190 && eagle.X <= -190 && stitched.Y <= -400 && eagle.Y <= -400,
             "Kaiser Crab: flyers clear central command slot and ground row");
         Check(Position(0, 2, true).X - Position(1, 2, true).X >= 380, "Kaiser Crab: paired flyers");
+    }
+
+    static void VerifyCombatGeneration()
+    {
+        CardModel[] runRewards =
+        {
+            new ScavengeTrainer(), new ForestDealTrainer(), new DoctorCards.TissueCollection(),
+            new DoctorCards.BatchBrew(), new DoctorCards.Refine(), new DoctorCards.UnexpectedFinding(),
+            new StS2Mod.BardCode.Cards.Bounty(), new StS2Mod.PaladinCode.Cards.MilitaryPay(),
+            new ThiefCards.IllGottenGains(), new ScholarCards.MidasTouch(),
+            new ScholarCards.ElderCodex(), new ScholarCards.ForbiddenBook()
+        };
+        foreach (CardModel card in runRewards)
+            Check(!card.CanBeGeneratedInCombat, "combat generation excludes " + card.GetType().Name);
+
+        CardModel[] allowed =
+        {
+            new ThiefCards.Pickpocket(), new ThiefCards.Plagiarize(),
+            new ThiefCards.WantedPoster(), new ThiefCards.Seek(),
+            new DoctorCards.Endure(), new StS2Mod.PaladinCode.Cards.Blessing(),
+            new CookThroughTrainer(), new DoctorCards.Everlasting()
+        };
+        var actual = MegaCrit.Sts2.Core.Factories.CardFactory.FilterForCombat(
+            runRewards.Concat(allowed).Append(new ThiefCards.Lockpick()));
+        Check(actual.SequenceEqual(allowed), "combat generation keeps Thief reward cards, healing, regen and combat-only growth");
+
+        var ancient = AccessTools.Method(typeof(ThiefCards.ThousandFaces), "IsGeneratableAncient")
+            .CreateDelegate<Func<CardModel, bool>>();
+        var arpeggio = new StS2Mod.BardCode.Cards.Arpeggio();
+        Check(runRewards.Concat(allowed).Append(arpeggio).Where(ancient).Single() == arpeggio,
+            "Thousand Faces respects combat generation exclusions within the Ancient pool");
     }
 
     static void VerifyVowExhaustion()
@@ -672,6 +715,366 @@ class Probe
             VerifyEffectTiming(assembly, setting);
         }
         finally { setting.SetValue(null, true); }
+    }
+
+    // Reflection writes to RelicModel run its Godot StringName initializer outside the game.
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_owner")]
+    static extern ref Player RelicOwner(RelicModel relic);
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_isMelted")]
+    static extern ref bool RelicMelted(RelicModel relic);
+
+    static void VerifyBrilliantScarf()
+    {
+        var manager = CombatManager.Instance;
+        var slot = AccessTools.Field(typeof(CombatManager), "_turnState");
+        var previous = slot.GetValue(manager);
+        var turn = RuntimeHelpers.GetUninitializedObject(slot.FieldType);
+        Field(turn, "<IsInProgress>k__BackingField", true);
+        var owner = New<Player>();
+        var beast = new Creature(owner, 12, 12);
+        var card = New<RushTrainer>();
+        var scarf = New<MegaCrit.Sts2.Core.Models.Relics.BrilliantScarf>();
+        Field(owner, "_relics", new List<RelicModel> { scarf });
+        Field(card, "<IsMutable>k__BackingField", true);
+        Field(card, "_owner", owner);
+        Field(scarf, "<IsMutable>k__BackingField", true);
+        RelicOwner(scarf) = owner;
+        var consume = AccessTools.Method(typeof(TrainerMod.Systems.BeastCommands), "ConsumeBrilliantScarf");
+        void Deliver() => ((Task)consume.Invoke(null, new object[] { new BlockingPlayerChoiceContext(), card, beast })).GetAwaiter().GetResult();
+        try
+        {
+            slot.SetValue(manager, turn);
+            Field(scarf, "_cardsPlayedThisTurn", 4);
+            Deliver();
+            Check(scarf.DisplayAmount == 4, "Delivery does not charge Brilliant Scarf");
+            Field(scarf, "_cardsPlayedThisTurn", 5);
+            Deliver();
+            Check(scarf.DisplayAmount == 6, "Manual delivery consumes active Brilliant Scarf");
+            Deliver();
+            Check(scarf.DisplayAmount == 6, "Repeated swaps cannot reuse Brilliant Scarf");
+            Field(scarf, "_cardsPlayedThisTurn", 5);
+            RelicMelted(scarf) = true;
+            Deliver();
+            Check(scarf.DisplayAmount == 5, "Melted Brilliant Scarf ignored");
+        }
+        finally { slot.SetValue(manager, previous); }
+    }
+
+    static TaskCompletionSource<CardPileAddResult?> transformGate;
+    static int transformations;
+    static bool CaptureTransform(CardModel __0, ref Task<CardPileAddResult?> __result)
+    {
+        if (__0 is not Squander) return true;
+        transformations++;
+        __result = transformGate.Task;
+        return false;
+    }
+
+    static void VerifyTreasureSkip(Assembly mod)
+    {
+        var args = Environment.GetCommandLineArgs();
+        var choices = args.Length > 1 ? Assembly.LoadFrom(args[1]) : null;
+        var hooks = new Harmony("test.squander");
+        var patch = mod.GetType("StS2Mod.PaladinCode.Patches.SquanderTreasureSkipInferencePatch", true);
+        var votePatch = mod.GetType("StS2Mod.PaladinCode.Patches.SquanderSkipVotePatch", true);
+        var confirmation = mod.GetType("StS2Mod.PaladinCode.Patches.TreasureSkipConfirmationPatch", true);
+        var run = New<RunState>();
+        var history = new List<MapPointHistoryEntry> { null };
+        Field(run, "_mapPointHistory", new List<List<MapPointHistoryEntry>> { history });
+        var players = new List<Player>();
+        var cards = new List<Squander>();
+        for (int i = 0; i < 2; i++)
+        {
+            var p = New<Player>();
+            Field(p, "_runState", run);
+            Field(p, "<NetId>k__BackingField", (ulong)(i + 1));
+            Field(p, "_relics", new List<RelicModel>());
+            Field(p, "<Deck>k__BackingField", new CardPile(PileType.Deck));
+            var c = New<Squander>();
+            Field(c, "<IsMutable>k__BackingField", true);
+            Field(c, "_owner", p);
+            c.StS2Mod_SkippedFloor = -1;
+            ((List<CardModel>)p.Deck.Cards).Add(c);
+            players.Add(p);
+            cards.Add(c);
+        }
+        var sync = New<ChestSync>();
+        Field(sync, "_runState", run);
+        var offered = New<MegaCrit.Sts2.Core.Models.Relics.BrilliantScarf>();
+        Field(offered, "<Id>k__BackingField", new ModelId("RELIC", "BRILLIANT_SCARF"));
+        var votes = new List<ChestSync.PlayerVote>();
+        Field(sync, "_votes", votes);
+        void Begin(int count = 2)
+        {
+            Field(run, "_players", players.Take(count).ToList());
+            Field(sync, "_rounds", 1);
+            Field(sync, "_currentRound", 0);
+            foreach (var card in cards) card.StS2Mod_SkippedFloor = -1;
+            votes.Clear();
+            while (votes.Count < count) votes.Add(new ChestSync.PlayerVote());
+            Field(sync, "_currentRelics", new List<RelicModel> { offered });
+            AccessTools.Method(patch, "Begin").Invoke(null, new object[] { sync, players.Take(count).ToList() });
+        }
+        void Pick(int slot, int? index) => votes[slot] = new ChestSync.PlayerVote { voteReceived = true, index = index };
+        void Round() => AccessTools.Method(patch, "RecordRound").Invoke(null, new object[] { sync, votes, true });
+        void Finish()
+        {
+            Field(sync, "_currentRelics", null);
+            AccessTools.Method(patch, "Picked").Invoke(null, new object[] { sync, players[1], votes, true, false, true });
+        }
+        Task ExecuteVote(int slot, int? index, int round = 0)
+        {
+            var action = new PickRelicAction(players[slot], index, round) { TestSynchronizer = sync };
+            return (Task)AccessTools.Method(typeof(PickRelicAction), "ExecuteAction").Invoke(action, null);
+        }
+        bool Marked(int i) => cards[i].StS2Mod_SkippedFloor == 1;
+        try
+        {
+            hooks.Patch(AccessTools.Constructor(typeof(MegaCrit.Sts2.Core.Logging.Logger),
+                new[] { typeof(string), typeof(MegaCrit.Sts2.Core.Logging.LogType) }),
+                prefix: new HarmonyMethod(typeof(Probe), nameof(Skip)));
+            hooks.Patch(AccessTools.Method(typeof(MegaCrit.Sts2.Core.Logging.Logger), "Info"),
+                prefix: new HarmonyMethod(typeof(Probe), nameof(Skip)));
+            hooks.Patch(AccessTools.Method(typeof(MegaCrit.Sts2.Core.Logging.Logger), "Debug"),
+                prefix: new HarmonyMethod(typeof(Probe), nameof(Skip)));
+            Field(sync, "_logger", StS2Mod.StS2ModCode.MainFile.Logger);
+            hooks.CreateClassProcessor(patch).Patch();
+            hooks.CreateClassProcessor(votePatch).Patch();
+            hooks.CreateClassProcessor(mod.GetType("StS2Mod.PaladinCode.Patches.SquanderPickActionPatch", true)).Patch();
+            var transform = typeof(CardCmd).GetMethods().Single(m => m.Name == "TransformTo" && m.IsGenericMethodDefinition);
+            hooks.Patch(transform.MakeGenericMethod(typeof(AbandonHolyLight)), prefix: new HarmonyMethod(typeof(Probe), nameof(CaptureTransform)));
+            hooks.CreateClassProcessor(confirmation).Patch();
+            hooks.CreateClassProcessor(mod.GetType("StS2Mod.PaladinCode.Patches.SquanderPersonalSkipConfirmationPatch", true)).Patch();
+            hooks.CreateClassProcessor(mod.GetType("StS2Mod.PaladinCode.Patches.SquanderPersonalChestPatch", true)).Patch();
+            var button = AccessTools.Method(typeof(MegaCrit.Sts2.Core.Nodes.Rooms.NTreasureRoom), "OnProceedButtonReleased");
+            Check(Harmony.GetPatchInfo(button)?.Owners.Contains(hooks.Id) == true, "Skip confirmation hooks the treasure button");
+            var confirm = AccessTools.Method(confirmation, "ConfirmedForCurrentOffer")
+                .CreateDelegate<Func<ChestSync, Task<bool>, Task, Task<bool>>>();
+            var pending = new TaskCompletionSource();
+            var offer = new List<RelicModel> { offered, offered };
+            Field(sync, "_currentRelics", offer);
+            Check(!confirm(sync, Task.FromResult(false), pending.Task).Result, "Cancel keeps the relic choice open");
+            Check(confirm(sync, Task.FromResult(true), pending.Task).Result, "Confirm accepts the current relic choice");
+            Check(!confirm(sync, new TaskCompletionSource<bool>().Task, Task.CompletedTask).Result, "Closing popup cancels skip");
+            var answer = new TaskCompletionSource<bool>();
+            var waiting = confirm(sync, answer.Task, pending.Task);
+            offer.RemoveAt(0);
+            answer.SetResult(true);
+            Check(!waiting.Result, "Previous confirmation cannot skip the next round");
+            answer = new TaskCompletionSource<bool>();
+            waiting = confirm(sync, answer.Task, pending.Task);
+            Field(sync, "_currentRelics", new List<RelicModel> { offered });
+            answer.SetResult(true);
+            Check(!waiting.Result, "Previous confirmation cannot skip another chest");
+            Field(sync, "_currentRelics", null);
+            Check(!confirm(sync, Task.FromResult(true), pending.Task).Result, "Finished relic picking rejects skip");
+            Begin(); Pick(0, null); Pick(1, 0); Round(); Finish();
+            Check(Marked(0) && !Marked(1), "Treasure skip credits first voter only");
+            sync.OnRoomExited();
+            Check(Marked(0), "Confirmed skip survives room exit");
+            Begin(); Pick(0, null); Pick(0, 0); Pick(1, 0); Round(); Finish(); sync.OnRoomExited();
+            Check(!Marked(0) && !Marked(1), "Changing vote and losing contest are not skips");
+            Begin(); Pick(0, 0); Pick(1, null); Round(); Pick(0, null); Pick(1, null); Round(); Finish(); sync.OnRoomExited();
+            Check(!Marked(0) && Marked(1), "Multi-round chest requires skipping every round");
+            Begin(); Pick(0, null); Pick(1, null); Field(sync, "_currentRelics", null); sync.OnRoomExited();
+            Check(Marked(0) && Marked(1), "Exit recovers missing final callback for all players");
+            Begin(); Pick(0, null); sync.OnRoomExited();
+            Check(!Marked(0) && !Marked(1), "Incomplete votes and absent rewards cannot imply skip");
+            Begin(); Pick(0, null); Pick(1, 0); Finish();
+            ((List<RelicModel>)players[0].Relics).Add(offered);
+            sync.OnRoomExited();
+            Check(!Marked(0), "Late relic receipt cancels same-floor skip");
+            Begin(); Pick(0, null); Pick(1, 0); Round(); Finish();
+            var extra = New<MegaCrit.Sts2.Core.Models.Relics.BurningSticks>();
+            Field(extra, "<Id>k__BackingField", new ModelId("RELIC", "BURNING_STICKS"));
+            ((List<RelicModel>)players[0].Relics).Add(extra);
+            sync.OnRoomExited();
+            Check(Marked(0), "Unrelated room reward preserves confirmed skip");
+            Begin();
+            AccessTools.Method(patch, "Picked").Invoke(null, new object[] { sync, players[1], votes, false, false, true });
+            sync.OnRoomExited();
+            Check(!Marked(0) && Marked(1) == (choices == null), "Three-choice protocol messages never imply skip");
+            Begin(1); Field(sync, "_singleplayerSkipped", true); sync.OnRoomExited();
+            Check(Marked(0), "Singleplayer skip captured before cleanup");
+            Begin();
+            transformations = 0;
+            transformGate = new TaskCompletionSource<CardPileAddResult?>();
+            var skipping = ExecuteVote(0, null);
+            Check(!votes[1].voteReceived && !skipping.IsCompleted && transformations == 1,
+                "Synchronized skip awaits transformation before teammate votes");
+            transformGate.SetResult(new CardPileAddResult { success = true, cardAdded = New<AbandonHolyLight>() });
+            skipping.GetAwaiter().GetResult();
+            ExecuteVote(0, 0).GetAwaiter().GetResult();
+            Check(votes[0].voteReceived && votes[0].index == null && transformations == 1,
+                "Committed skip rejects queued changes without a second transformation");
+            sync.OnRoomExited();
+            Begin(1);
+            ExecuteVote(0, null).GetAwaiter().GetResult();
+            Check(transformations == 2, "Solo skip transforms before leaving chest");
+            sync.OnRoomExited();
+            Begin(); Field(sync, "_rounds", 2);
+            ExecuteVote(0, null).GetAwaiter().GetResult();
+            Check(transformations == 2, "First skip in two-round chest cannot complete vow");
+            Field(sync, "_currentRound", 1);
+            votes[0].voteReceived = false;
+            ExecuteVote(0, null, 1).GetAwaiter().GetResult();
+            Check(transformations == 3, "Last skip in two-round chest completes vow");
+            sync.OnRoomExited();
+            Begin();
+            transformGate = new TaskCompletionSource<CardPileAddResult?>();
+            transformGate.SetResult(null);
+            ExecuteVote(1, null).GetAwaiter().GetResult();
+            Check(Marked(1) && transformations == 4, "Failed immediate transformation retains retry marker");
+            sync.OnRoomExited();
+            if (choices != null)
+                VerifyRelicChoices(choices, mod, hooks, run, players, sync, () => Begin(), (slot, index) => ExecuteVote(slot, index));
+            Begin(); Pick(0, null); Pick(1, null); history.Add(null); Finish(); sync.OnRoomExited();
+            Check(cards.All(c => c.StS2Mod_SkippedFloor < 0), "Stale chest cannot mark next floor");
+        }
+        finally { hooks.UnpatchAll(hooks.Id); }
+    }
+
+    // Optional integration test. Only replace Godot room lookup, rendering and the animated award hand-off.
+    static object sharedRoom;
+    static bool CurrentRoom(ref object __result) { __result = sharedRoom; return false; }
+    static bool FinishDraft(object __0)
+    {
+        var draft = AccessTools.Field(__0.GetType(), "Draft").GetValue(__0);
+        if ((bool)AccessTools.Property(draft.GetType(), "Ready").GetValue(draft))
+        {
+            var winners = new Dictionary<int, int>();
+            for (int i = 0; i < 2; i++)
+                if (AccessTools.Method(draft.GetType(), "Vote").Invoke(draft, new object[] { i }) is int slot)
+                    winners.TryAdd(slot, i);
+            AccessTools.Method(draft.GetType(), "FinishRound").Invoke(draft, new object[] { winners });
+            AccessTools.Method(__0.GetType().DeclaringType, "ResetVotes").Invoke(null, new[] { __0 });
+        }
+        return false;
+    }
+
+    static void VerifyRelicChoices(Assembly choices, Assembly mod, Harmony hooks, RunState run, List<Player> players,
+        ChestSync sync, Action begin, Func<int, int?, Task> vote)
+    {
+        Type R(string name) => choices.GetType("RelicRewardChoices." + name, true);
+        object Create(Type type, params object[] args) => Activator.CreateInstance(type,
+            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, args, null);
+        var coordinator = R("Multiplayer.SharedTreasureCoordinator");
+        var compat = mod.GetType("StS2Mod.PaladinCode.Patches.SquanderRelicChoices", true);
+        int? OfferRound() => (int?)AccessTools.Method(compat, "OfferRound").Invoke(null, new[] { sharedRoom });
+        var active = AccessTools.Field(coordinator, "_active");
+        var room = New<MegaCrit.Sts2.Core.Nodes.Rooms.NTreasureRoom>();
+        GC.SuppressFinalize(room);
+        Field(room, "_runState", run);
+        sharedRoom = Create(active.FieldType);
+        Field(sharedRoom, "Room", room);
+        Field(sharedRoom, "Sync", sync);
+        hooks.Patch(AccessTools.Method(coordinator, "Current"), prefix: new HarmonyMethod(typeof(Probe), nameof(CurrentRoom)));
+        hooks.Patch(AccessTools.Method(coordinator, "Refresh"), prefix: new HarmonyMethod(typeof(Probe), nameof(Skip)));
+        hooks.Patch(AccessTools.Method(coordinator, "TryResolve"), prefix: new HarmonyMethod(typeof(Probe), nameof(FinishDraft)));
+        hooks.CreateClassProcessor(R("Patches.SharedTreasureRemotePickPatch")).Patch();
+        hooks.CreateClassProcessor(R("Patches.SharedTreasureSkipPatch")).Patch();
+        transformGate = new TaskCompletionSource<CardPileAddResult?>();
+        transformGate.SetResult(new CardPileAddResult { success = true, cardAdded = New<AbandonHolyLight>() });
+        void Submit(int slot, int code) => vote(slot, code).GetAwaiter().GetResult();
+        foreach (bool ten in new[] { false, true })
+        {
+            var barrierType = R("Multiplayer.SharedTreasureBarrier");
+            var barrier = Create(barrierType, 2);
+            Field(sharedRoom, "Barrier", barrier);
+            var draftType = R("Multiplayer.SharedTreasureDraft");
+            var draft = Create(draftType, new[] { 0, 1 }, ten ? 10 : 4, ten);
+            Field(sharedRoom, "Draft", draft);
+            active.SetValue(null, sharedRoom);
+            begin();
+            int Code(int? slot) => (int)AccessTools.Method(draftType, "Encode").Invoke(draft, new object[] { slot });
+            Field(sharedRoom, "Failure", new Exception("retry"));
+            Check(OfferRound() == null, "Shared chest retry bypasses skip confirmation");
+            Field(sharedRoom, "Failure", null);
+            var initialRound = OfferRound();
+            int before = transformations;
+            Submit(0, Code(null));
+            Check(transformations == before + 1, $"Shared draft skip before other vote (ten={ten})");
+            Submit(0, Code(0));
+            Check(AccessTools.Method(draftType, "Vote").Invoke(draft, new object[] { 0 }) == null,
+                "Shared draft cannot take a relic after confirming skip");
+            Submit(1, Code(null));
+            Check(transformations == before + 2, "Last shared vote survives reset");
+            Check(initialRound == 0 && OfferRound() != initialRound, "Previous shared confirmation cannot skip another round");
+            AccessTools.Method(barrierType, "Start").Invoke(barrier, new object[] { 1 });
+            int packet = (int)AccessTools.Property(barrierType, "Packet").GetValue(barrier);
+            Submit(0, packet);
+            Submit(1, packet);
+            Check((bool)AccessTools.Property(barrierType, "Ready").GetValue(barrier) && transformations == before + 2,
+                "Skipping players still acknowledge the end of shared animations");
+            sync.OnRoomExited();
+            draft = Create(draftType, new[] { 0, 1 }, ten ? 1 : 4, ten);
+            Field(sharedRoom, "Draft", draft);
+            begin();
+            Submit(0, Code(0));
+            Submit(1, Code(0));
+            Check(transformations == before + 2, "Contested relic is not an explicit skip");
+            if (!ten)
+            {
+                Submit(1, Code(null));
+                Check(transformations == before + 3, "Losing player can decline remaining draft");
+            }
+            Field(sync, "_currentRelics", null);
+            sync.OnRoomExited();
+            Check(players.SelectMany(p => p.Deck.Cards.OfType<Squander>()).All(c => c.StS2Mod_SkippedFloor < 0),
+                "Draft reset and forced passes cannot mark a skip on exit");
+        }
+        active.SetValue(null, null);
+        sharedRoom = null;
+
+        var rs = New<RewardsSync>();
+        Field(rs, "_rewardStates", Activator.CreateInstance(AccessTools.Field(typeof(RewardsSync), "_rewardStates").FieldType));
+        Field(rs, "_playerCollection", run);
+        Field(rs, "_logger", StS2Mod.StS2ModCode.MainFile.Logger);
+        var type = R("Rewards.RelicRewardChoiceReward");
+        var owner = players[1];
+        void Personal(string scenario, bool expected)
+        {
+            var set = new RewardsSet(owner, rs);
+            var reward = (Reward)RuntimeHelpers.GetUninitializedObject(type);
+            Field(reward, "<Player>k__BackingField", owner);
+            var candidates = (System.Collections.IList)Activator.CreateInstance(AccessTools.Field(type, "_candidates").FieldType);
+            if (scenario != "empty") candidates.Add(RuntimeHelpers.GetUninitializedObject(candidates.GetType().GetGenericArguments()[0]));
+            Field(reward, "_candidates", candidates);
+            if (scenario != "elite")
+                Field(reward, "<TreasureLifetime>k__BackingField", Create(R("Multiplayer.TreasureRoomLifetime"), run, room, rs));
+            Field(reward, "_state", Enum.Parse(R("Rewards.RewardChoiceState"), "CandidatesReserved"));
+            Field(reward, "_poolsReturned", true); // No game relic pools in this process.
+            Field(reward, "_obtainCompleted", scenario == "recovered");
+            set.Rewards.Add(reward);
+            if (scenario == "claimed")
+            {
+                Field(reward, "<SuccessfullySelected>k__BackingField", true);
+                var gold = New<GoldReward>();
+                Field(gold, "<Player>k__BackingField", owner);
+                set.Rewards.Add(gold);
+            }
+            int before = transformations;
+            var skip = new MegaCrit.Sts2.Core.Multiplayer.Messages.Game.Sync.RewardSetSkippedMessage();
+            if (scenario == "buffered") rs.HandleRewardSetSkippedMessage(skip, owner.NetId);
+            var task = rs.BeginRewardsSet(set);
+            if (scenario == "skip")
+                Check(!task.IsCompleted && transformations == before &&
+                    (bool)AccessTools.Method(compat, "CanSkip").Invoke(null, new object[] { reward }),
+                    "Returning to personal reward screen keeps choice pending");
+            if (scenario != "buffered")
+            {
+                skip.setId = set.Id;
+                rs.HandleRewardSetSkippedMessage(skip, owner.NetId);
+            }
+            task.GetAwaiter().GetResult();
+            Check(transformations == before + (expected ? 1 : 0), "Personal reward " + scenario);
+        }
+        Personal("buffered", true);
+        Personal("skip", true);
+        Personal("claimed", false);
+        Personal("recovered", false);
+        Personal("empty", false);
+        Personal("elite", false);
     }
 
     static void VerifyUndulation()
@@ -1143,6 +1546,80 @@ class Probe
         }
     }
 
+    static bool SkipAttack(AttackCommand __instance, ref Task<AttackCommand> __result)
+    {
+        __result = Task.FromResult(__instance);
+        return false;
+    }
+
+    // Run both OnPlay methods. Stub the picker UI, attack execution and pile animations.
+    static void VerifyShiftMastery(Player owner, Creature target)
+    {
+        var hooks = new Harmony("test.shift-mastery");
+        var state = owner.PlayerCombatState;
+        Field(owner, "<Character>k__BackingField", New<MegaCrit.Sts2.Core.Models.Characters.Ironclad>());
+        void Mock(MethodInfo m, string method) => hooks.Patch(m, prefix: new HarmonyMethod(typeof(Probe), method));
+        T Card<T>(CardType type) where T : CardModel
+        {
+            var card = New<T>();
+            Field(card, "<IsMutable>k__BackingField", true);
+            Field(card, "<Type>k__BackingField", type);
+            Field(card, "_owner", owner);
+            return card;
+        }
+        void Play(CardModel card)
+        {
+            var play = New<CardPlay>();
+            Field(play, "<Target>k__BackingField", target);
+            Field(play, "<Card>k__BackingField", card);
+            ((Task)AccessTools.Method(card.GetType(), "OnPlay").Invoke(card,
+                new object[] { new BlockingPlayerChoiceContext(), play })).GetAwaiter().GetResult();
+        }
+        try
+        {
+            Mock(AccessTools.PropertyGetter(typeof(CardModel), "SelectionScreenPrompt"), nameof(TestTradePrompt));
+            Mock(AccessTools.Method(typeof(CardSelectCmd), "FromHand"), nameof(SelectPrey));
+            Mock(AccessTools.Method(typeof(AttackCommand), "Execute"), nameof(SkipAttack));
+            Mock(AccessTools.Method(typeof(MegaCrit.Sts2.Core.Hooks.Hook), "ModifyKeywordsInCombat"), nameof(Skip));
+            Mock(typeof(CardPileCmd).GetMethods().Single(m => m.Name == "Add" && m.GetParameters()[0].ParameterType == typeof(CardModel)
+                && m.GetParameters()[1].ParameterType == typeof(PileType)), nameof(ToPile));
+            var shift = Card<DoctorCards.Shift>(CardType.Attack);
+            var plain = Card<DoctorCards.StrikePlagueDoctor>(CardType.Attack);
+            var trained = Card<DoctorCards.StrikePlagueDoctor>(CardType.Attack);
+            Move(plain, state.DiscardPile);
+            Move(trained, state.Hand);
+            Play(Card<DoctorCards.Practice>(CardType.Skill));
+            Move(trained, state.DiscardPile);
+            Play(shift);
+            Check(state.Hand.Cards.SingleOrDefault() == trained && plain.Pile == state.DiscardPile,
+                "Shift retrieves the exact Strike marked by Practice");
+            Move(trained, state.ExhaustPile);
+            var block = Card<DoctorCards.DefendPlagueDoctor>(CardType.Skill);
+            Move(block, state.DiscardPile);
+            Play(shift);
+            Check(state.Hand.Cards.Count == 0, "Shift ignores plain cards and exhausted practiced cards");
+            var skill = Card<DoctorCards.DefendPlagueDoctor>(CardType.Skill);
+            Move(skill, state.Hand);
+            Play(Card<DoctorCards.Practice>(CardType.Skill));
+            Move(skill, state.DiscardPile);
+            Play(shift);
+            Check(state.Hand.Cards.SingleOrDefault() == skill && block.Pile == state.DiscardPile,
+                "Shift retrieves a practiced skill without Layered Defenses");
+            Move(skill, state.ExhaustPile);
+            var power = New<StS2Mod.StS2ModCode.Powers.LayeredDefensesPower>();
+            Field(power, "_amount", 1);
+            Field(power, "_owner", owner.Creature);
+            ((List<PowerModel>)owner.Creature.Powers).Add(power);
+            var innate = Card<DoctorCards.PotionBottle>(CardType.Skill);
+            Move(innate, state.DiscardPile);
+            AccessTools.Method(shift.GetType(), "OnUpgrade").Invoke(shift, null);
+            Play(shift);
+            Check(state.Hand.Cards.Count == 2 && block.Pile == state.Hand && innate.Pile == state.Hand,
+                "Shift+ retrieves both innate and Layered Defenses mastery");
+        }
+        finally { hooks.UnpatchAll(hooks.Id); }
+    }
+
     static void VerifyTrainerMultiplayer()
     {
         var hooks = new Harmony("test.trainer-multiplayer");
@@ -1233,6 +1710,7 @@ class Probe
             Check(scarsStrength.Skip(1).SequenceEqual(new[] { (rng.NextItem(living),5m), (rng.NextItem(living),5m) }),
                 "Scars stacks on one synchronized living player per hit");
             VerifyTeammateSkills(combat, caster, ally, MakePlayer(35), dead, pet);
+            VerifyShiftMastery(MakePlayer(50).Player, pet);
         }
         finally
         {
@@ -1245,6 +1723,7 @@ class Probe
 
     static void Test()
     {
+        VerifyCombatGeneration();
         VerifyVowExhaustion();
         VerifyCrabLayout();
         var slot = AccessTools.Method(typeof(TriggerCard).Assembly.GetType("TrainerMod.UI.CommandSlotBar"), "DiplodocusPosition");
@@ -1297,6 +1776,8 @@ class Probe
         VerifyBeastCompatibility();
         VerifyBeastCodex();
         VerifyUndulation();
+        VerifyBrilliantScarf();
+        VerifyTreasureSkip(mod);
         VerifyTrainerMultiplayer();
         VerifyCardEffects();
         h.Unpatch(AccessTools.Method(Assembly.Load("sts2").GetType("MegaCrit.Sts2.Core.Nodes.Combat.NMouseCardPlay"), "_Input"), HarmonyPatchType.Prefix, "StS2Mod");

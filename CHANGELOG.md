@@ -1,5 +1,19 @@
 # 更新日志 / Changelog
 
+## v6.1.5
+
+• 圣骑士持有「傲慢」时，跳过宝箱遗物前会弹出确认框。确认放弃全部遗物后，「傲慢」立即变为「抛弃圣光」。修复了联机时跳过遗物后不变牌的问题，并适配「遗物三选一」。
+• 修复驯兽师借助「艳丽围巾」反复免费替换指令的问题。
+• 瘟疫医生的「挪动」现在也能从弃牌堆拿回通过「练习」等效果获得熟练的牌。
+• 战斗中不再随机生成「食腐」「不义之财」「意外发现」「批量制药」「炼化」「收集组织」「犒赏」和「点金术」。「千面」也会排除禁止在战斗中生成的先古牌，包括「古老法典」和「禁忌之书」。
+• 更新了 7 张卡牌插画。
+
+• The Paladin now gets a confirmation prompt before skipping chest relics with Arrogance in the deck. Giving up all relics immediately turns Arrogance into Abandon Holy Light. Fixed missed transformations in multiplayer and added support for Relic Reward Choices.
+• Fixed a bug that let the Tamer swap Commands for free repeatedly with Brilliant Scarf.
+• The Plague Doctor’s Shift can now retrieve cards that gained Mastery from Practice or similar effects.
+• Random card generation in combat no longer offers Scavenge, Ill-Gotten Gains, Unexpected Finding, Batch Brew, Refine, Tissue Collection, Bounty or Midas Touch. Thousand Faces now respects combat generation restrictions on Ancient cards, including Elder Codex and Forbidden Book.
+• Updated 7 card illustrations.
+
 ## v6.1.4
 
 驯兽师新增 4 张多人专属卡牌

@@ -574,7 +574,7 @@
   "STS2MOD-FAITH.title": "信仰",
   "STS2MOD-FAITH.description": "#[gold]休憩所[/gold]で祈ることができる。",
   "STS2MOD-SQUANDER.title": "傲慢",
-  "STS2MOD-SQUANDER.description": "#宝物部屋でレリックを任意でスキップした後、次の部屋に入るとこのカードは[gold]聖光放棄[/gold]に変化する。",
+  "STS2MOD-SQUANDER.description": "#宝物部屋のレリックをすべてスキップすると、このカードは即座に[gold]聖光放棄[/gold]に変化する。",
   "STS2MOD-SELF_TRANSCENDENCE.title": "自己超越",
   "STS2MOD-SELF_TRANSCENDENCE.description": "#ボス戦闘に1回勝利すると、追加のカード報酬を得て、このカードは[gold]聖なる肉体[/gold]に変化する。",
   "STS2MOD-ABANDON_HOLY_LIGHT.title": "聖光放棄",

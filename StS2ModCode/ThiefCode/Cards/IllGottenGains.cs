@@ -35,6 +35,8 @@ namespace StS2Mod.ThiefCode.Cards;
 /// </summary>
 public sealed class IllGottenGains : ThiefCard
 {
+    public override bool CanBeGeneratedInCombat => false;
+
     /// <summary>获得的赃物层数：基础 100，升级 150（设计稿的 `100（150）`）。</summary>
     private const string LootKey = "Loot";
 

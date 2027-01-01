@@ -574,7 +574,7 @@
   "STS2MOD-FAITH.title": "信念",
   "STS2MOD-FAITH.description": "#能在[gold]休息處[/gold]被禱告。",
   "STS2MOD-SQUANDER.title": "傲慢",
-  "STS2MOD-SQUANDER.description": "#主動放棄寶箱房間裡的遺物，並在進入下一個房間後，這張牌變化為[gold]拋棄聖光[/gold]。",
+  "STS2MOD-SQUANDER.description": "#主動放棄寶箱房間裡的所有遺物時，這張牌立即變化為[gold]拋棄聖光[/gold]。",
   "STS2MOD-SELF_TRANSCENDENCE.title": "突破自我",
   "STS2MOD-SELF_TRANSCENDENCE.description": "#贏得1場頭目戰鬥後，額外獲得1次卡牌獎勵，這張牌變化為[gold]神聖之軀[/gold]。",
   "STS2MOD-ABANDON_HOLY_LIGHT.title": "拋棄聖光",

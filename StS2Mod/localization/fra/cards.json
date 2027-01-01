@@ -574,7 +574,7 @@
   "STS2MOD-FAITH.title": "Foi",
   "STS2MOD-FAITH.description": "#Peut être priée dans les [gold]Sites de repos[/gold].",
   "STS2MOD-SQUANDER.title": "Arrogance",
-  "STS2MOD-SQUANDER.description": "#Après avoir volontairement ignoré la relique d'une salle au trésor, transformez cette carte en [gold]Renoncement à la Sainte Lumière[/gold] en entrant dans la salle suivante.",
+  "STS2MOD-SQUANDER.description": "#Si vous renoncez à toutes les reliques d'une salle au trésor, cette carte se transforme immédiatement en [gold]Renoncement à la Sainte Lumière[/gold].",
   "STS2MOD-SELF_TRANSCENDENCE.title": "Dépassement de soi",
   "STS2MOD-SELF_TRANSCENDENCE.description": "#Après avoir gagné 1 combat de Boss, gagnez une récompense de carte supplémentaire et transformez cette carte en [gold]Corps divin[/gold].",
   "STS2MOD-ABANDON_HOLY_LIGHT.title": "Renoncement à la Sainte Lumière",

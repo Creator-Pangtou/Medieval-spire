@@ -16,12 +16,7 @@ using StS2Mod.StS2ModCode;
 namespace StS2Mod.PaladinCode.Cards;
 
 /// <summary>
-/// 傲慢（Squander）——誓言牌。主动跳过宝箱房间的遗物后，在**进入下一个房间**时
-/// 变化为「抛弃圣光」。
-///
-/// 不在点跳过的瞬间变化：跳过之后仍可以返回拿遗物，只有真的进入别的房间才算数。
-/// 投票由 <c>Patches/SquanderSkipVotePatch</c> 记录在
-/// <see cref="StS2Mod_SkippedFloor"/>（[SavedProperty]，跨存档/跨联机一致）。
+/// 傲慢：原版同步动作确认放弃本箱全部遗物后立即变化为「抛弃圣光」。
 /// </summary>
 [Pool(typeof(PaladinVowCardPool))]
 public sealed class Squander : PaladinVowCard
@@ -36,8 +31,7 @@ public sealed class Squander : PaladinVowCard
 
     /// <summary>
     /// 主动跳过宝箱遗物时所在的楼层（<c>RunState.TotalFloor</c>）；-1 = 没有待生效的跳过。
-    /// 只有进入**其他楼层**才变化——停留在同一间宝箱房（含读档回来）不触发，
-    /// 因为跳过之后还可以反悔拿遗物，那时投票补丁会把它清回 -1。
+    /// 兼容旧存档、第三方宝箱离房判定以及变牌失败后的重试。
     /// </summary>
     [SavedProperty]
     public int StS2Mod_SkippedFloor
@@ -50,27 +44,34 @@ public sealed class Squander : PaladinVowCard
         }
     }
 
-    public override async Task AfterRoomEntered(AbstractRoom room)
+    public override Task AfterRoomEntered(AbstractRoom room)
     {
-        if (!IsInDeck) return;
+        if (room.RoomType == RoomType.Treasure && IsInDeck)
+            ArroganceTreasureReminder.SetVisible(this, true);
+        return Task.CompletedTask;
+    }
 
-        //堕落线提醒：进宝箱房时在屏幕右上角贴出这张牌；进其他房间时清掉。
-        //⚠️ 必须单独兜异常：卡牌和遗物共用同一条 AfterRoomEntered 链（`RunState.IterateHookListeners`
-        //先牌后遗物），这里的任何异常都会打断后面所有监听者——包括白银熔炉的宝箱计数
-        //（`SilverCrucible.AfterRoomEntered`）和 `TreasureRoom.EnterInternal` 里的
-        //`BeginRelicPicking()`，表现就是"宝箱永远是空的"。
-        try
-        {
-            ArroganceTreasureReminder.OnRoomEntered(room, this);
-        }
-        catch (Exception e)
-        {
-            MainFile.Logger.Warn($"[{MainFile.ModId}] 傲慢宝箱提醒显示失败（不影响房间流程）: {e.Message}");
-        }
+    // CombatRoom 在 AfterRoomEntered 前就已把牌组复制进抽牌堆，必须在建堆前完成变化。
+    public override Task BeforeRoomEntered(AbstractRoom room)
+    {
+        if (!IsInDeck) return Task.CompletedTask;
+        ArroganceTreasureReminder.SetVisible(this, false);
+        return StS2Mod_SkippedFloor >= 0 && Owner.RunState.TotalFloor != StS2Mod_SkippedFloor
+            ? TransformMarked() : Task.CompletedTask;
+    }
 
-        if (StS2Mod_SkippedFloor < 0) return;
-        if (Owner is not { } owner) return;
-        if (owner.RunState.TotalFloor == StS2Mod_SkippedFloor) return;
+    internal static async Task CompleteSkip(Player player, int floor)
+    {
+        foreach (var card in player.Deck.Cards.OfType<Squander>().ToArray())
+        {
+            if (!card.IsInDeck || card.StS2Mod_SkippedFloor != floor) continue;
+            ArroganceTreasureReminder.SetVisible(card, false);
+            await card.TransformMarked();
+        }
+    }
+
+    private async Task TransformMarked()
+    {
 
         //⚠️ 变化失败时要保留标记、下一个房间重试。
         //`CardCmd.TransformTo` 中途会走 `Hook.ModifyCardBeingAddedToDeck` / `Hook.AfterCardChangedPiles`，
@@ -106,8 +107,7 @@ public sealed class Squander : PaladinVowCard
     }
 
     /// <summary>
-    /// 由 <c>Patches/SquanderSkipVotePatch</c> 在宝箱遗物投票确认后调用：
-    /// 跳过 = 记下当前楼层；拿了遗物（包括跳过后反悔）= 清掉待生效标记。
+    /// 只更新本层记录。上个宝箱变化失败时保留原楼层供后续重试。
     /// </summary>
     public static void OnRelicVote(Player player, bool skipped)
     {
@@ -118,16 +118,16 @@ public sealed class Squander : PaladinVowCard
         foreach (Squander card in deck.Cards.OfType<Squander>().ToList())
         {
             if (card.Pile?.Type != PileType.Deck) continue;
+            if (card.StS2Mod_SkippedFloor >= 0 && card.StS2Mod_SkippedFloor != floor) continue;
+            if (card.StS2Mod_SkippedFloor == (skipped ? floor : -1)) continue;
             card.StS2Mod_SkippedFloor = skipped ? floor : -1;
             marked++;
         }
 
-        //只有牌组里真有傲慢时才打日志（其他角色/没有傲慢的玩家不刷屏），用于排查
-        //"跳过了遗物但傲慢没变化"的报告：有这行 = OnPicked 走到了；没有 = 投票/跳过路径没到。
         if (marked > 0)
         {
             MainFile.Logger.Info(
-                $"[{MainFile.ModId}] 傲慢记录宝箱遗物投票: 跳过={skipped}, 楼层={floor}, 份数={marked}");
+                $"[{MainFile.ModId}] 傲慢记录宝箱遗物投票: 玩家={player.NetId}, 跳过={skipped}, 楼层={floor}, 份数={marked}");
         }
     }
 }

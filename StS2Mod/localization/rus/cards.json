@@ -574,7 +574,7 @@
   "STS2MOD-FAITH.title": "Убеждение",
   "STS2MOD-FAITH.description": "#В [gold]местах отдыха[/gold] можно помолиться.",
   "STS2MOD-SQUANDER.title": "Гордыня",
-  "STS2MOD-SQUANDER.description": "#Если добровольно отказаться от реликвии в сокровищнице, в следующей комнате карта превратится в «[gold]Отречение от света[/gold]».",
+  "STS2MOD-SQUANDER.description": "#Если отказаться от всех реликвий в сокровищнице, эта карта сразу превратится в «[gold]Отречение от света[/gold]».",
   "STS2MOD-SELF_TRANSCENDENCE.title": "Превзойти себя",
   "STS2MOD-SELF_TRANSCENDENCE.description": "#После 1 победы над боссом даёт дополнительную карту в награду и превращается в «[gold]Святое тело[/gold]».",
   "STS2MOD-ABANDON_HOLY_LIGHT.title": "Отречение от света",

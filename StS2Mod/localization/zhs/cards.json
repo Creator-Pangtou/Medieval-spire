@@ -574,7 +574,7 @@
   "STS2MOD-FAITH.title": "信念",
   "STS2MOD-FAITH.description": "#能在[gold]休息处[/gold]被祷告。",
   "STS2MOD-SQUANDER.title": "傲慢",
-  "STS2MOD-SQUANDER.description": "#主动放弃宝箱房间里的遗物，并在进入下一个房间后，这张牌变化为[gold]抛弃圣光[/gold]。",
+  "STS2MOD-SQUANDER.description": "#主动放弃宝箱房间里的全部遗物时，这张牌立即变化为[gold]抛弃圣光[/gold]。",
   "STS2MOD-SELF_TRANSCENDENCE.title": "突破自我",
   "STS2MOD-SELF_TRANSCENDENCE.description": "#赢得1场Boss战斗后，额外获得1次卡牌奖励，这张牌变化为[gold]神圣之躯[/gold]。",
   "STS2MOD-ABANDON_HOLY_LIGHT.title": "抛弃圣光",

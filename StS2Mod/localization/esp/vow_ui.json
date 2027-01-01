@@ -1,4 +1,6 @@
 {
+  "SQUANDER_SKIP.title": "¿Omitir la selección de reliquia?",
+  "SQUANDER_SKIP.description": "Si renuncias a todas las reliquias de este cofre, [gold]{FromCard}[/gold] se transforma de inmediato en [gold]{ToCard}[/gold]. Después no podrás cambiar tu elección.",
   "RELIC_REWARD.title": "Recompensa de reliquia",
   "RELIC_REWARD.description": "Una reliquia que puedes obtener tras ganar un combate.",
   "UNKNOWN_ROOM.title": "? Sala",

@@ -17,6 +17,8 @@ namespace StS2Mod.StS2ModCode.Cards;
 /// </summary>
 public sealed class BatchBrew : StS2Card
 {
+    public override bool CanBeGeneratedInCombat => false;
+
     /// <summary>升级标记（0/1，1 = 不限品质）。用 DynamicVar 而不是 IsUpgraded——模组卡该属性会被误判为已升级。</summary>
     private const string _rarityUpKey = "RarityUp";
 

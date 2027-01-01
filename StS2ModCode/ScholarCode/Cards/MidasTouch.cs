@@ -27,6 +27,8 @@ namespace StS2Mod.ScholarCode.Cards;
 /// </summary>
 public sealed class MidasTouch : ScholarCard
 {
+    public override bool CanBeGeneratedInCombat => false;
+
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
         [ScholarKeywords.Spell, CardKeyword.Exhaust];
 

@@ -28,6 +28,8 @@ namespace StS2Mod.ScholarCode.Cards;
 /// </summary>
 public sealed class ForbiddenBook : ScholarCard
 {
+    public override bool CanBeGeneratedInCombat => false;
+
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
         [ScholarKeywords.Hoard];
 

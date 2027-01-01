@@ -1,4 +1,6 @@
 {
+  "SQUANDER_SKIP.title": "Passer ce choix de relique ?",
+  "SQUANDER_SKIP.description": "Si vous renoncez à toutes les reliques de ce coffre, [gold]{FromCard}[/gold] se transforme immédiatement en [gold]{ToCard}[/gold]. Ce choix devient alors définitif.",
   "RELIC_REWARD.title": "Récompense de relique",
   "RELIC_REWARD.description": "Une relique que vous pouvez obtenir après avoir remporté un combat.",
   "UNKNOWN_ROOM.title": "? Salle",

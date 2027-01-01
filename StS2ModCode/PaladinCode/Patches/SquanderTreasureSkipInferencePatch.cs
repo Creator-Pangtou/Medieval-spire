@@ -1,118 +1,206 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using HarmonyLib;
-using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Runs;
 using StS2Mod.PaladinCode.Cards;
 using StS2Mod.StS2ModCode;
+using Vote = MegaCrit.Sts2.Core.Multiplayer.Game.TreasureRoomRelicSynchronizer.PlayerVote;
 
 namespace StS2Mod.PaladinCode.Patches;
 
-/// <summary>
-/// 「傲慢」多人跳过宝箱的**兜底判据**（兼容接管宝箱 UI 的第三方模组，如 RelicRewardChoices）。
-///
-/// 主判据 <see cref="SquanderSkipVotePatch"/> 只认本体
-/// <c>TreasureRoomRelicSynchronizer.OnPicked(player, null)</c>。宝箱遗物展示一旦被第三方模组
-/// 接管（SharedDraft 等），玩家点「跳过」就不走本体投票：既不调 <c>OnPicked(null)</c>，
-/// 甚至会用本体 action 传自己的索引——傲慢永远收不到跳过记录（2026-12-06 玩家日志实锤：
-/// 宝箱频繁出现 <c>shared chest final unclaimed</c>，而我们的投票日志全是 跳过=False）。
-///
-/// 通用判据：**离开宝箱房时，该玩家没有获得本次宝箱的任何一件新遗物 = 跳过了宝箱**。
-///  · <c>BeginRelicPicking</c> 生成本次宝箱遗物时，为牌组里有「傲慢」的玩家快照其已有遗物；
-///  · <c>OnRoomExited</c>（<c>TreasureRoom.Exit</c> 触发，各端都会执行，此时楼层尚未 +1）时，
-///    若玩家遗物列表没有任何新增 → 按跳过记录；
-///  · 拿到遗物（含安慰奖）不算跳过；空箱（0 件）不记录；楼层已变（不是本次宝箱退出）不记录。
-///
-/// 判定只读玩家遗物列表（各端由同步命令保持一致），写入也走
-/// <see cref="Squander.OnRelicVote"/>，与主判据同口径。
-/// </summary>
 [HarmonyPatch(typeof(TreasureRoomRelicSynchronizer))]
 internal static class SquanderTreasureSkipInferencePatch
 {
-    private sealed class ChestSnapshot
+    private sealed class Snapshot(Player player, int slot, HashSet<ModelId> offered)
     {
-        public int Floor;
-        public HashSet<ModelId> OwnedBefore = [];
+        public readonly Player Player = player;
+        public readonly int Slot = slot;
+        public readonly int Floor = player.RunState.TotalFloor;
+        public readonly HashSet<RelicModel> Owned = new(player.Relics, ReferenceEqualityComparer.Instance);
+        public bool ReceivedReward(bool custom) =>
+            Player.Relics.Any(r => !Owned.Contains(r) && (custom || offered.Contains(r.Id)));
+        public bool CustomPick;
+        public bool SeparateRewards;
+        public bool TookOrChose;
+        public bool Locked;
+        public bool Pending;
+
+        public Vote? Confirmed(List<Vote> votes) =>
+            Slot < votes.Count && votes[Slot].voteReceived ? votes[Slot] : null;
     }
 
-    private static readonly Dictionary<ulong, ChestSnapshot> Snapshots = new();
+    private static readonly ConditionalWeakTable<TreasureRoomRelicSynchronizer, List<Snapshot>> Chests = new();
 
-    /// <summary>
-    /// 宝箱遗物生成时（可能先有一次 0 件的空会话，那一次不记）给相关玩家拍快照。
-    /// </summary>
-    [HarmonyPatch(nameof(TreasureRoomRelicSynchronizer.BeginRelicPicking)), HarmonyPostfix]
-    private static void CaptureSnapshot()
+    // 0.111 只有一轮，0.113 记录剩余轮数，0.114 起改用从 0 开始的轮次。
+    private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+    private static readonly FieldInfo? RoundsLeft = typeof(TreasureRoomRelicSynchronizer).GetField("_roundsLeft", Fields);
+    private static readonly FieldInfo? Rounds = typeof(TreasureRoomRelicSynchronizer).GetField("_rounds", Fields);
+    private static readonly FieldInfo? Round = typeof(TreasureRoomRelicSynchronizer).GetField("_currentRound", Fields);
+
+    internal static bool LastRound(TreasureRoomRelicSynchronizer sync)
+    {
+        if (RoundsLeft?.GetValue(sync) is int left) return left == 1;
+        if (Rounds?.GetValue(sync) is int total) return Round?.GetValue(sync) is int current && current + 1 == total;
+        return true;
+    }
+
+    internal static bool Locked(TreasureRoomRelicSynchronizer sync, Player player) =>
+        Chests.TryGetValue(sync, out var entries) && entries.Any(e => e.Player == player && e.Locked);
+
+    internal static void UsePersonalChest(TreasureRoomRelicSynchronizer sync, Player player)
+    {
+        if (!Chests.TryGetValue(sync, out var entries)) return;
+        entries.RemoveAll(entry => entry.Player == player);
+    }
+
+    // 共享三选一在 BeginRelicPicking 的后置补丁中扩充候选并建立投票。
+    [HarmonyPatch(nameof(TreasureRoomRelicSynchronizer.BeginRelicPicking)), HarmonyPostfix, HarmonyPriority(Priority.Last)]
+    private static void CaptureSnapshot(TreasureRoomRelicSynchronizer __instance)
     {
         try
         {
-            Snapshots.Clear();
-
-            if (RunManager.Instance?.State is not { } runState) return;
-            IReadOnlyList<RelicModel>? current =
-                RunManager.Instance.TreasureRoomRelicSynchronizer.CurrentRelics;
-            if (current is not { Count: > 0 }) return;
-
-            foreach (Player player in runState.Players)
-            {
-                if (PileType.Deck.GetPile(player)?.Cards.OfType<Squander>().Any() != true)
-                    continue;
-
-                Snapshots[player.NetId] = new ChestSnapshot
-                {
-                    Floor = player.RunState.TotalFloor,
-                    OwnedBefore = player.Relics.Select(r => r.Id).ToHashSet()
-                };
-            }
+            Chests.Remove(__instance);
+            if (__instance.CurrentRelics is not { Count: > 0 } || RunManager.Instance.State is not { } run) return;
+            Begin(__instance, run.Players);
         }
-        catch (Exception e)
-        {
-            MainFile.Logger.Warn($"[{MainFile.ModId}] 傲慢宝箱跳过兜底记录失败: {e.Message}");
-        }
+        catch (Exception e) { Warn(e); }
     }
 
-    /// <summary>
-    /// 离开宝箱房时逐玩家判定：本次宝箱期间没有任何新遗物 → 视为跳过。
-    /// </summary>
-    [HarmonyPatch(nameof(TreasureRoomRelicSynchronizer.OnRoomExited)), HarmonyPostfix]
-    private static void InferSkipOnExit()
+    private static void Begin(TreasureRoomRelicSynchronizer sync, IReadOnlyList<Player> players)
     {
-        try
+        if (sync.CurrentRelics is not { Count: > 0 } relics) return;
+        var offered = relics.Select(r => r.Id).ToHashSet();
+        var entries = new List<Snapshot>();
+        for (int i = 0; i < players.Count; i++)
         {
-            if (Snapshots.Count == 0) return;
-            if (RunManager.Instance?.State is not { } runState) return;
-
-            foreach (Player player in runState.Players)
-            {
-                if (!Snapshots.TryGetValue(player.NetId, out ChestSnapshot? snapshot))
-                    continue;
-                //楼层已经变过 = 不是这次宝箱房的退出，不记。
-                if (player.RunState.TotalFloor != snapshot.Floor)
-                    continue;
-                if (PileType.Deck.GetPile(player)?.Cards.OfType<Squander>().Any() != true)
-                    continue;
-
-                //本次宝箱期间拿到了任何新遗物（含安慰奖 / 第三方 UI 发的奖励）就不算跳过。
-                bool gainedRelic = player.Relics.Any(r => !snapshot.OwnedBefore.Contains(r.Id));
-                if (gainedRelic)
-                    continue;
-
-                Squander.OnRelicVote(player, skipped: true);
-                MainFile.Logger.Info(
-                    $"[{MainFile.ModId}] 傲慢兜底：离开宝箱房时未获得新遗物，按跳过宝箱记录"
-                    + $"（玩家 {player.NetId} 楼层 {snapshot.Floor}）");
-            }
+            var player = players[i];
+            if (player.Deck.Cards.OfType<Squander>().Any()) entries.Add(new Snapshot(player, i, offered));
         }
-        catch (Exception e)
+        if (entries.Count == 0) return;
+        if (SquanderRelicChoices.Session(sync) != null)
+            foreach (var entry in entries) entry.SeparateRewards = true;
+        Chests.Add(sync, entries);
+    }
+
+    internal static bool AllowPick(TreasureRoomRelicSynchronizer sync, Player player, int? index, out bool sharedSkip)
+    {
+        sharedSkip = false;
+        if (!Chests.TryGetValue(sync, out var entries) ||
+            entries.Find(e => e.Player == player) is not { } entry) return true;
+        if (SquanderRelicChoices.Session(sync) is not { } session) return !entry.Locked;
+        entry.SeparateRewards = true;
+        var vote = SquanderRelicChoices.ReadVote(session, entry.Slot, index, entry.Locked);
+        sharedSkip = vote == SquanderRelicChoices.SharedVote.Skip;
+        return !entry.Locked || vote == SquanderRelicChoices.SharedVote.Other;
+    }
+
+    internal static void SharedSkip(TreasureRoomRelicSynchronizer sync, Player player, List<Vote> votes)
+    {
+        if (!Chests.TryGetValue(sync, out var entries) ||
+            entries.Find(e => e.Player == player) is not { Locked: false } entry ||
+            entry.Confirmed(votes) is not { index: null } || player.RunState.TotalFloor != entry.Floor) return;
+        QueueSkip(entry);
+    }
+
+    private static void QueueSkip(Snapshot entry)
+    {
+        Squander.OnRelicVote(entry.Player, true);
+        entry.Locked = true;
+        entry.Pending = true;
+    }
+
+    // 0.111 至 0.115 的 RelicsAwarded 签名不同。这里在每轮分配时读取已确认的票，
+    // 避开 GetPlayerVote 对本机预测票的优先处理，也不让下一轮跳过覆盖上轮已选。
+    [HarmonyPatch("AwardRelics"), HarmonyPostfix]
+    private static void RecordRound(TreasureRoomRelicSynchronizer __instance, List<Vote> ____votes, bool __runOriginal)
+    {
+        if (!__runOriginal || !Chests.TryGetValue(__instance, out var entries)) return;
+        foreach (var entry in entries)
+            if (entry.Confirmed(____votes)?.index != null) entry.TookOrChose = true;
+    }
+
+    internal static void Picked(TreasureRoomRelicSynchronizer sync, Player player, List<Vote> votes, bool original,
+        bool soloSkip, bool lastRound)
+    {
+        if (!Chests.TryGetValue(sync, out var entries)) return;
+        if (!original)
         {
-            MainFile.Logger.Warn($"[{MainFile.ModId}] 傲慢宝箱跳过兜底判定失败: {e.Message}");
+            // 三选一的模式协商、重试、动画同步都借用 OnPicked；拦截本身不是跳过证据。
+            if (SquanderRelicChoices.HasProtocol) return;
+            foreach (var entry in entries)
+                if (entry.Player == player) entry.CustomPick = true;
+            return;
         }
-        finally
+        // 原版单人跳过只置标记。多人在最后一轮收到自己的正式跳过票即可，不等其他玩家。
+        if (sync.CurrentRelics == null)
         {
-            Snapshots.Clear();
+            if (votes.Count > 0 && votes.All(v => v.voteReceived))
+                Reconcile(entries, votes, false, true, false);
+        }
+        else if (soloSkip || lastRound)
+        {
+            Reconcile(entries, votes, soloSkip, true, false, player);
         }
     }
+
+    // OnPicked 是同步回调，变牌则必须由外层 PickRelicAction 等待。一次动作可能冲刷多张缓冲票。
+    internal static async Task FinishPicks(TreasureRoomRelicSynchronizer sync, Task action)
+    {
+        await action;
+        if (!Chests.TryGetValue(sync, out var entries)) return;
+        foreach (var entry in entries)
+        {
+            if (!entry.Pending) continue;
+            entry.Pending = false;
+            if (entry.Player.RunState.TotalFloor == entry.Floor)
+                await Squander.CompleteSkip(entry.Player, entry.Floor);
+        }
+    }
+
+    // 单人跳过不发放遗物，原版会在 OnRoomExited 中清空该标记，必须提前读取。
+    [HarmonyPatch(nameof(TreasureRoomRelicSynchronizer.OnRoomExited)), HarmonyPrefix]
+    private static void InferSkipOnExit(TreasureRoomRelicSynchronizer __instance, List<Vote> ____votes,
+        bool ____singleplayerSkipped)
+    {
+        if (!Chests.TryGetValue(__instance, out var entries)) return;
+        Chests.Remove(__instance);
+        bool complete = __instance.CurrentRelics == null && ____votes.Count > 0 && ____votes.All(v => v.voteReceived);
+        Reconcile(entries, ____votes, ____singleplayerSkipped, complete, true);
+    }
+
+    private static void Reconcile(List<Snapshot> entries, List<Vote> votes, bool soloSkip, bool complete, bool exiting,
+        Player? voter = null)
+    {
+        foreach (var entry in entries)
+        {
+            try
+            {
+                var player = entry.Player;
+                if (entry.SeparateRewards) continue;
+                if (voter != null && voter != player) continue;
+                if (entry.Locked && !exiting) continue;
+                if (player.RunState.TotalFloor != entry.Floor) continue;
+                var vote = entry.Confirmed(votes);
+                bool custom = exiting && entry.CustomPick && vote == null;
+                bool skipped = entry.Locked || (complete && vote is { index: null }) ||
+                    (votes.Count == 1 && soloSkip && vote == null) || custom;
+                // 发放动画异步执行，离房时才核对本箱的遗物，排除开箱前的额外奖励。
+                // 第三方接管分配时可能替换候选池，保守地核对所有新增遗物。
+                if (entry.TookOrChose || (exiting && skipped && entry.ReceivedReward(custom))) skipped = false;
+                if (skipped && !exiting) QueueSkip(entry);
+                else Squander.OnRelicVote(player, skipped);
+            }
+            catch (Exception e) { Warn(e); }
+        }
+    }
+
+    private static void Warn(Exception e) =>
+        MainFile.Logger.Warn($"[{MainFile.ModId}] 傲慢核对宝箱投票失败: {e.Message}");
 }

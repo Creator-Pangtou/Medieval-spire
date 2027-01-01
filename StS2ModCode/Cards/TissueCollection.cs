@@ -15,6 +15,8 @@ namespace StS2Mod.StS2ModCode.Cards;
 /// </summary>
 public sealed class TissueCollection : StS2Card
 {
+    public override bool CanBeGeneratedInCombat => false;
+
     private const string _hpKey = "Hp";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>

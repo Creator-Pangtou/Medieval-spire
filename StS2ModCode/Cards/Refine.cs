@@ -19,6 +19,8 @@ namespace StS2Mod.StS2ModCode.Cards;
 /// </summary>
 public sealed class Refine : StS2Card
 {
+    public override bool CanBeGeneratedInCombat => false;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(11m, ValueProp.Move)

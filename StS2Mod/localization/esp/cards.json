@@ -574,7 +574,7 @@
   "STS2MOD-FAITH.title": "Fe",
   "STS2MOD-FAITH.description": "#Se puede rezar en los [gold]puntos de descanso[/gold].",
   "STS2MOD-SQUANDER.title": "Arrogancia",
-  "STS2MOD-SQUANDER.description": "#Tras omitir voluntariamente la reliquia en una sala del tesoro, transformas esta carta en [gold]Abandonar la luz sagrada[/gold] al entrar en la siguiente sala.",
+  "STS2MOD-SQUANDER.description": "#Si renuncias a todas las reliquias de una sala del tesoro, esta carta se transforma de inmediato en [gold]Abandonar la luz sagrada[/gold].",
   "STS2MOD-SELF_TRANSCENDENCE.title": "Autotrascendencia",
   "STS2MOD-SELF_TRANSCENDENCE.description": "#Tras ganar 1 combate de jefe, obtienes una carta recompensa adicional y transformas esta carta en [gold]Cuerpo divino[/gold].",
   "STS2MOD-ABANDON_HOLY_LIGHT.title": "Abandonar la luz sagrada",

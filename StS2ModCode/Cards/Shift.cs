@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
-using StS2Mod.StS2ModCode.Keywords;
+using StS2Mod.StS2ModCode.Powers;
 
 namespace StS2Mod.StS2ModCode.Cards;
 
@@ -41,9 +41,9 @@ public sealed class Shift : StS2Card
 
         if (Owner is not { } owner) return;
 
-        //从弃牌堆随机挑熟练牌回手（没有候选就只打伤害）。
+        // 与内啡肽、医用手套共用判定，包含练习和多重抵御赋予的熟练。
         List<CardModel> pool = PileType.Discard.GetPile(owner).Cards
-            .Where(card => card.Keywords.Contains(PlagueDoctorKeywords.Mastery))
+            .Where(MasteryHelper.IsMasteryCard)
             .ToList();
         if (pool.Count == 0) return;
 

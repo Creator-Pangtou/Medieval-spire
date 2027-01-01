@@ -1,4 +1,6 @@
 {
+  "SQUANDER_SKIP.title": "Pular a escolha de relíquia?",
+  "SQUANDER_SKIP.description": "Se você abrir mão de todas as relíquias deste baú, [gold]{FromCard}[/gold] se transforma imediatamente em [gold]{ToCard}[/gold]. Depois disso, não será possível mudar de escolha.",
   "RELIC_REWARD.title": "Recompensa de Relíquia",
   "RELIC_REWARD.description": "Uma relíquia que você pode obter após vencer um combate.",
   "UNKNOWN_ROOM.title": "? Sala",

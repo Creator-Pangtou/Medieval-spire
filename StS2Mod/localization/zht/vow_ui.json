@@ -1,4 +1,6 @@
 {
+  "SQUANDER_SKIP.title": "跳過遺物？",
+  "SQUANDER_SKIP.description": "放棄本寶箱的所有遺物後，[gold]{FromCard}[/gold]將立即變化為[gold]{ToCard}[/gold]。變牌後無法反悔。",
   "RELIC_REWARD.title": "遺物獎勵",
   "RELIC_REWARD.description": "贏得戰鬥後可以獲得的遺物。",
   "UNKNOWN_ROOM.title": "?房間",

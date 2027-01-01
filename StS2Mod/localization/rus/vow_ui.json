@@ -1,4 +1,6 @@
 {
+  "SQUANDER_SKIP.title": "Пропустить выбор реликвии?",
+  "SQUANDER_SKIP.description": "Если вы откажетесь от всех реликвий в этом сундуке, карта [gold]«{FromCard}»[/gold] сразу превратится в [gold]«{ToCard}»[/gold]. После этого изменить выбор нельзя.",
   "RELIC_REWARD.title": "Награда: реликвия",
   "RELIC_REWARD.description": "Реликвия, которую можно получить за победу в бою.",
   "UNKNOWN_ROOM.title": "Комната «?»",

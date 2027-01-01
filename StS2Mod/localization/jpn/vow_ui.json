@@ -1,4 +1,6 @@
 {
+  "SQUANDER_SKIP.title": "レリックをスキップしますか？",
+  "SQUANDER_SKIP.description": "この宝箱のレリックをすべてスキップすると、[gold]{FromCard}[/gold]が即座に[gold]{ToCard}[/gold]に変化します。変化後は選び直せません。",
   "RELIC_REWARD.title": "レリック報酬",
   "RELIC_REWARD.description": "戦闘に勝利した後に獲得できるレリック。",
   "UNKNOWN_ROOM.title": "「？」部屋",

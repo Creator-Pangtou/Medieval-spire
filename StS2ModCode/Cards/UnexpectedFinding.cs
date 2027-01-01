@@ -21,6 +21,8 @@ namespace StS2Mod.StS2ModCode.Cards;
 /// </summary>
 public sealed class UnexpectedFinding : StS2Card
 {
+    public override bool CanBeGeneratedInCombat => false;
+
     /// <summary>打出后广播（供外部移除器监听——预留；当前由 None 归位直接移除）。</summary>
     public static event Action<UnexpectedFinding>? PlayedSignal;
 

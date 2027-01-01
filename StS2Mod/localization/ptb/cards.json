@@ -574,7 +574,7 @@
   "STS2MOD-FAITH.title": "Fé",
   "STS2MOD-FAITH.description": "#Pode ser alvo de oração nos [gold]Locais de Descanso[/gold].",
   "STS2MOD-SQUANDER.title": "Arrogância",
-  "STS2MOD-SQUANDER.description": "#Após pular voluntariamente a relíquia de uma Sala de Tesouro, transforme esta carta em [gold]Abandonar a Luz Sagrada[/gold] ao entrar na próxima sala.",
+  "STS2MOD-SQUANDER.description": "#Ao abrir mão de todas as relíquias de uma Sala de Tesouro, esta carta se transforma imediatamente em [gold]Abandonar a Luz Sagrada[/gold].",
   "STS2MOD-SELF_TRANSCENDENCE.title": "Autotranscendência",
   "STS2MOD-SELF_TRANSCENDENCE.description": "#Após vencer 1 combate de Chefe, receba uma recompensa de carta extra e transforme esta carta em [gold]Corpo Divino[/gold].",
   "STS2MOD-ABANDON_HOLY_LIGHT.title": "Abandonar a Luz Sagrada",
